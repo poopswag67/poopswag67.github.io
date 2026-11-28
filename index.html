@@ -401,6 +401,14 @@ input.name:hover,input.name:focus{border-bottom-color:var(--line)}
 .restctl{display:flex;gap:8px;flex:1 1 100%;flex-wrap:wrap}.restctl[hidden]{display:none}.restctl select{flex:1 1 150px}
 #srest[aria-pressed=true]{background:var(--sel);color:var(--title);border-color:var(--gold)}
 [data-skin=wow] #srest[aria-pressed=true]{background:linear-gradient(#4a3418,#2a1d12);color:#ffd100}
+.fsb{margin-left:auto}.fsb+.dfbtn{margin-left:0}
+.fsb[aria-pressed=true]{background:var(--gold);color:#1d1530}
+.fswin{max-width:440px;text-align:center}.fswin h3{font:600 24px var(--fh);color:var(--title);margin:4px 0}
+.fslist{display:grid;gap:8px;text-align:left}
+.fsopt{display:grid;gap:3px;padding:12px 14px;min-height:0;text-align:left;line-height:1.25}
+.fsopt b{font-size:16px}.fsopt small{font-weight:400;color:var(--mute)}
+.fsopt.last{border-color:var(--gold);background:var(--sel)}
+[data-skin=wow] .fsb[aria-pressed=true]{background:linear-gradient(#ffe066,#b8860b);color:#2a1a08}
 </style>
 </head>
 <body>
@@ -443,7 +451,7 @@ input.name:hover,input.name:focus{border-bottom-color:var(--line)}
 </div>
 
 <section class="panel" id="board" data-fold="journal">
-  <div class="sh"><h2 data-t="journal">Journal</h2><button id="dfbtn" class="dfbtn" data-t="df">Duty Finder</button></div>
+  <div class="sh"><h2 data-t="journal">Journal</h2><button id="fsbtn" class="dfbtn fsb" data-t="focus">Focus session</button><button id="dfbtn" class="dfbtn" data-t="df">Duty Finder</button></div>
   <div class="tabs" role="tablist" id="tabs"></div>
   <ul id="quests"></ul>
   <div id="cleared"></div>
@@ -455,7 +463,7 @@ input.name:hover,input.name:focus{border-bottom-color:var(--line)}
 </section>
 
 <section class="panel" data-fold="scenario">
-  <div class="sh"><h2 data-t="scenario">Main Scenario</h2></div>
+  <div class="sh"><h2 data-t="scenario">Main Scenario</h2><button id="fsbtn2" class="dfbtn fsb" data-t="focus">Focus session</button></div>
   <div id="arcs"></div>
 </section>
 
@@ -538,11 +546,17 @@ input.name:hover,input.name:focus{border-bottom-color:var(--line)}
 </section>
 </div>
 
+<div class="timer" id="fbar" role="status"><div class="tt"><small data-t="focus">Focus session</small><span id="fname">Timer running</span></div><span class="clock" id="fclock">0:00</span><button id="fend" data-t="focusEnd">End</button><button class="x" id="fcancel">Cancel</button></div>
 <div class="timer" id="rbar" role="status"><div class="tt"><small data-t="resting">Resting</small><span id="rname"></span></div><span class="clock" id="rclock">0:00</span><button id="rstop" data-t="restStop">Set out again</button></div>
 <div class="timer" id="timer" role="status"><div class="tt"><small>Quest in progress</small><span id="tname"></span></div><span class="clock" id="tclock">0:00</span><button id="tstop">Finish</button><button class="x" id="tcancel">Cancel</button></div>
 <div class="toasts" id="toasts" aria-live="polite"></div>
 <div class="cheer" id="cheer" aria-hidden="true"><div class="bubble" id="cheertxt"></div><svg id="cheersp" viewBox="-2 -7 18 22" shape-rendering="crispEdges"></svg></div>
 <div class="modal" id="lvm" role="dialog" aria-modal="true" aria-labelledby="mh"><div class="panel lvlup"><div class="px" style="font-size:18px" data-t="lvlup">LEVEL UP!</div><h3 id="mh">Lv 2</h3><p id="mp"></p><button id="mclose">Continue</button></div></div>
+<div class="modal" id="fsm" role="dialog" aria-modal="true" aria-labelledby="fsh"><div class="panel fswin">
+  <h3 id="fsh" data-t="focusQ">What was this for?</h3><p class="dfmeta" id="fsp"></p>
+  <div class="fslist" id="fslist"></div>
+  <div class="row" style="justify-content:center;margin-top:12px"><button id="fskeep">Keep going</button><button id="fsdrop" class="danger">Discard</button></div>
+</div></div>
 <div class="modal" id="dfm" role="dialog" aria-modal="true" aria-labelledby="dfh"><div class="panel dfwin">
   <div class="dfready" data-t="dfReady">Duty ready!</div>
   <h3 id="dfh"></h3><p class="dfmeta" id="dfp"></p>
@@ -583,17 +597,17 @@ const TERMS={
  ff:{character:'Character',journal:'Journal',today:'Duty List',daily:'Daily Duties',weekly:'Challenge Log',main:'Main Scenario',side:'Side Quests',boss:'Trials',bossOne:'Trial',
   scenario:'Main Scenario',playtime:'Total Play Time',coffers:'Treasure Coffers',summary:'Summary',config:'System Configuration',achievements:'Achievements',
   xp:'EXP',cur:'GIL',done:'Quest complete',bossDone:'Duty complete',lvlup:'LEVEL UP!',lvl:a=>`You attain level ${a}. `,ach:n=>`You obtained the achievement “${n}”.`,
-  loot:t=>`You obtain: ${t}.`,lootUp:'Coffer unlocked: ',statUp:(n,l)=>`${n} has reached level ${l}.`,undo:'Quest abandoned',rest:'Retire to Sanctuary',restStop:'Set out again',resting:'Resting',restDone:m=>`You feel well rested. ${m} min of rest logged.`,dc:'Data Center: ',fly:'Take flight',land:'Land',summon:'Summon: ',df:'Duty Finder',dfReady:'Duty ready!',dfGo:'Commence',dfNo:'Withdraw',dfRe:'Requeue',dfBonus:'Duty Finder bonus',rested:'Rested EXP',minions:'Minions',newMinion:'New minion: ',noMinion:'No minion',
+  loot:t=>`You obtain: ${t}.`,lootUp:'Coffer unlocked: ',statUp:(n,l)=>`${n} has reached level ${l}.`,undo:'Quest abandoned',focus:'Focus session',focusQ:'What was this for?',focusEnd:'End',rest:'Retire to Sanctuary',restStop:'Set out again',resting:'Resting',restDone:m=>`You feel well rested. ${m} min of rest logged.`,dc:'Data Center: ',fly:'Take flight',land:'Land',summon:'Summon: ',df:'Duty Finder',dfReady:'Duty ready!',dfGo:'Commence',dfNo:'Withdraw',dfRe:'Requeue',dfBonus:'Duty Finder bonus',rested:'Rested EXP',minions:'Minions',newMinion:'New minion: ',noMinion:'No minion',
   ph:{today:'New daily duty…',daily:'New daily duty…',weekly:'New weekly challenge…',main:'New main scenario…',side:'New side quest…',boss:'New trial…'}},
  wow:{character:'Character Info',journal:'Quest Log',today:'Quest Tracker',daily:'Daily Quests',weekly:'Weekly Quests',main:'Campaign',side:'Side Quests',boss:'Raid Bosses',bossOne:'Boss',
   scenario:'Campaign',playtime:'Time Played',coffers:'Loot',summary:'Statistics',config:'Interface Options',achievements:'Achievements',
   xp:'XP',cur:'GOLD',done:'Quest complete',bossDone:'Boss defeated',lvlup:'DING!',lvl:a=>`Congratulations, you have reached level ${a}! `,ach:n=>`Achievement earned: ${n}`,
-  loot:t=>`You receive loot: ${t}.`,lootUp:'Loot unlocked: ',statUp:(n,l)=>`Your skill in ${n} has increased to ${l}.`,undo:'Quest abandoned',rest:'Rest at the Inn',restStop:'Leave the Inn',resting:'Resting at the Inn',restDone:m=>`You feel rested. ${m} min logged.`,dc:'Realm: ',fly:'Take flight',land:'Land',summon:'Summon: ',df:'Dungeon Finder',dfReady:'Your group is ready!',dfGo:'Enter',dfNo:'Leave queue',dfRe:'Requeue',dfBonus:'Random dungeon bonus',rested:'Rested',minions:'Pets',newMinion:'New pet: ',noMinion:'No pet',
+  loot:t=>`You receive loot: ${t}.`,lootUp:'Loot unlocked: ',statUp:(n,l)=>`Your skill in ${n} has increased to ${l}.`,undo:'Quest abandoned',focus:'Scenario session',focusQ:'Which campaign was this for?',focusEnd:'End',rest:'Rest at the Inn',restStop:'Leave the Inn',resting:'Resting at the Inn',restDone:m=>`You feel rested. ${m} min logged.`,dc:'Realm: ',fly:'Take flight',land:'Land',summon:'Summon: ',df:'Dungeon Finder',dfReady:'Your group is ready!',dfGo:'Enter',dfNo:'Leave queue',dfRe:'Requeue',dfBonus:'Random dungeon bonus',rested:'Rested',minions:'Pets',newMinion:'New pet: ',noMinion:'No pet',
   ph:{today:'New daily quest…',daily:'New daily quest…',weekly:'New weekly quest…',main:'New campaign…',side:'New side quest…',boss:'New raid boss…'}},
  pixel:{character:'Character',journal:'Quest board',today:'Today',daily:'Daily',weekly:'Weekly',main:'Main story',side:'Side',boss:'Boss',bossOne:'Boss',
   scenario:'Story arcs',playtime:'Time played',coffers:'Loot table',summary:'Summary',config:'Settings',achievements:'Achievements',
   xp:'XP',cur:'GOLD',done:'Quest done',bossDone:'Boss down',lvlup:'LEVEL UP!',lvl:a=>`You reached level ${a}! `,ach:n=>`Achievement: ${n}`,
-  loot:t=>`Loot claimed: ${t}`,lootUp:'Loot unlocked: ',statUp:(n,l)=>`${n} reached Lv ${l}`,undo:'Undone',rest:'Rest at camp',restStop:'Back to questing',resting:'Resting',restDone:m=>`${m} min of rest logged.`,dc:'Sync: ',fly:'Fly',land:'Land',summon:'Mount: ',df:'Pick for me',dfReady:'Quest ready!',dfGo:'Go',dfNo:'Not now',dfRe:'Another',dfBonus:'Pick bonus',rested:'Rest bonus',minions:'Pets',newMinion:'New pet: ',noMinion:'No pet',
+  loot:t=>`Loot claimed: ${t}`,lootUp:'Loot unlocked: ',statUp:(n,l)=>`${n} reached Lv ${l}`,undo:'Undone',focus:'Focus',focusQ:'What was this for?',focusEnd:'Done',rest:'Rest at camp',restStop:'Back to questing',resting:'Resting',restDone:m=>`${m} min of rest logged.`,dc:'Sync: ',fly:'Fly',land:'Land',summon:'Mount: ',df:'Pick for me',dfReady:'Quest ready!',dfGo:'Go',dfNo:'Not now',dfRe:'Another',dfBonus:'Pick bonus',rested:'Rest bonus',minions:'Pets',newMinion:'New pet: ',noMinion:'No pet',
   ph:{today:'New daily quest…',daily:'New daily quest…',weekly:'New weekly quest…',main:'New story arc…',side:'New side quest…',boss:'New boss…'}}};
 const skin=()=>TERMS[(S&&S.prefs&&TERMS[S.prefs.theme])?S.prefs.theme:'ff'];
 const T=k=>skin()[k];
@@ -622,7 +636,7 @@ function fresh(){
 function norm(d){
  const f=fresh();d.v=2;d.start=d.start||(d.log&&d.log.length?dk(new Date(d.log[d.log.length-1].at)):today());
  d.min=d.min||0;d.wk=d.wk||{};d.ach=d.ach||{};d.cnt=d.cnt||{};d.title=d.title||'';d.rewards=d.rewards||[];d.log=d.log||[];
- d.prefs=Object.assign({theme:'ff'},d.prefs||{});d.look=Object.assign({race:'lala',job:'drk'},d.look||{});d.restPrefs=Object.assign({act:'auto',spot:'auto'},d.restPrefs||{});d.restS=d.restS||null;d.rest=Object.assign({pool:0,from:null},d.rest||{});d.lastActive=d.lastActive||(d.log&&d.log[0]?dk(new Date(d.log[0].at)):null);d.pdl=d.pdl||[];d.chl=d.chl||[];d.scene=Object.assign({zone:'auto',mount:'foot',fly:false,minion:''},d.scene||{});d.seen=Object.assign({zones:[],mounts:[],fly:0},d.seen||{});
+ d.prefs=Object.assign({theme:'ff'},d.prefs||{});d.look=Object.assign({race:'lala',job:'drk'},d.look||{});d.restPrefs=Object.assign({act:'auto',spot:'auto'},d.restPrefs||{});d.restS=d.restS||null;d.focus=d.focus||null;d.lastFocus=d.lastFocus||'';d.rest=Object.assign({pool:0,from:null},d.rest||{});d.lastActive=d.lastActive||(d.log&&d.log[0]?dk(new Date(d.log[0].at)):null);d.pdl=d.pdl||[];d.chl=d.chl||[];d.scene=Object.assign({zone:'auto',mount:'foot',fly:false,minion:''},d.scene||{});d.seen=Object.assign({zones:[],mounts:[],fly:0},d.seen||{});
  d.streak=Object.assign({n:0,best:0,last:null,sh:2,shm:null},d.streak||{});d.streak.best=Math.max(d.streak.best||0,d.streak.n||0);
  d.stats=(d.stats&&d.stats.length?d.stats:f.stats).map(s=>Object.assign({min:0,xp:0},s,s.short==='GOLD'?{short:'GIL'}:{}));
  d.quests=(d.quests||[]).map(x=>Object.assign({min:PRESET[x.type]?PRESET[x.type][1]:0,link:null,why:'',cx:0,ch:0,lm:0},x));
@@ -685,6 +699,9 @@ const ACH=[
  ['mall','Stable master','Ride every mount','shield',5,()=>S.seen.mounts.filter(m=>m!=='foot').length,'The Stable Master'],
  ['fly1','Look, no ground','Take to the skies','star',1,()=>S.seen.fly?1:0],
  ['rest1','Take five','Finish a rest of 5+ minutes','clock',1,()=>C('rest')],
+ ['deep1','Deep work','Finish a 50+ minute focus session','clock',1,()=>C('deep')],
+ ['fs25','Scholar','Finish 25 focus sessions','book',25,()=>C('focus')],
+ ['fs100h','Ten thousand hours…','Spend 100 hours in focus sessions','clock',6000,()=>C('focusMin'),'The Scholar',1],
  ['rest10','Professional napper','Rest for 10 hours in total','clock',600,()=>C('restMin'),'The Well-Rested',1]
 ].map(([id,n,d,ic,t,f,title,hrs])=>({id,n,d,ic,t,f,title,hrs}));
 function checkAch(quiet){const got=[];for(const a of ACH){if(!S.ach[a.id]&&a.f()>=a.t){S.ach[a.id]=today();got.push(a)}}
@@ -797,8 +814,8 @@ const PER=[['today','Today'],['week','This week'],['month','This month'],['all',
 let sper='week';try{sper=localStorage.getItem(K+'-sper')||'week'}catch(e){}
 function perStart(p){const d=new Date();d.setHours(0,0,0,0);if(p==='today')return d.getTime();if(p==='week'){d.setDate(d.getDate()-(d.getDay()+6)%7);return d.getTime()}if(p==='month'){d.setDate(1);return d.getTime()}return 0}
 function renderSummary(){
- const from=perStart(sper),fromK=dk(new Date(from||0)),X=S.log.filter(e=>e.at>=from),L=X.filter(e=>e.q!=='extra'&&e.ty!=='rest');
- const xp=L.reduce((a,e)=>a+(e.xp|0),0),mins=X.reduce((a,e)=>a+(e.m|0),0),days=new Set(X.map(e=>dk(new Date(e.at)))).size;
+ const from=perStart(sper),fromK=dk(new Date(from||0)),X=S.log.filter(e=>e.at>=from),L=X.filter(e=>e.q!=='extra'&&e.ty!=='rest'&&e.ty!=='focus'),FS=X.filter(e=>e.ty==='focus');
+ const xp=L.concat(FS).reduce((a,e)=>a+(e.xp|0),0),mins=X.reduce((a,e)=>a+(e.m|0),0),days=new Set(X.map(e=>dk(new Date(e.at)))).size;
  $('#sper').innerHTML=PER.map(([k,l])=>`<button class="tab" role="tab" data-act="sper" data-k="${k}" aria-selected="${k===sper}">${l}</button>`).join('');
  const tile=(l,v)=>`<div><small>${l}</small><b>${v}</b></div>`;
  $('#sumtiles').innerHTML=tile('Quests complete',L.length)+tile(T('xp')+' earned',xp.toLocaleString())+tile('Play time',hm(mins))+tile('Days active',days);
@@ -811,13 +828,16 @@ function renderSummary(){
  const ac=ACH.filter(a=>S.ach[a.id]&&S.ach[a.id]>=fromK);if(ac.length)hl.push(['check',`Achievements: ${ac.map(a=>a.n).join(', ')}`]);
  const co=S.rewards.filter(r=>r.claimed&&(r.claimedAt||0)>=from&&(from||r.claimed));if(co.length)hl.push(['chest',`Coffers opened: ${co.map(r=>r.t).join(', ')}`]);
  const cnt={};L.forEach(e=>{cnt[e.t]=(cnt[e.t]||0)+1});const fav=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];if(fav&&fav[1]>1)hl.push(['check',`Favourite duty: ${fav[0]} (×${fav[1]})`]);
+ if(FS.length)hl.push(['book',`${FS.length} focus session${FS.length>1?'s':''} · ${hm(FS.reduce((a,e)=>a+(e.m|0),0))}`]);
  {const rm=X.filter(e=>e.ty==='rest').reduce((a,e)=>a+(e.m|0),0);if(rm)hl.push(['clock',`Rested for ${hm(rm)}`])}
  if(sper==='all'&&S.streak.best)hl.push(['flame',`Best streak: ${S.streak.best} day${S.streak.best>1?'s':''}`]);
  $('#sumhl').innerHTML=hl.length?hl.map(([i,t])=>`<li>${icon(i)}<span>${esc(t)}</span></li>`).join(''):'<li class="empty">Nothing yet. The Duty List awaits.</li>';
  const order=['boss','main','side','weekly','daily'],grp={};
  L.forEach(e=>{const ty=type(e)||'daily';const g=grp[ty]=grp[ty]||{};const k=e.t;g[k]=g[k]||{n:0,s:e.s};g[k].n++});
  const scol=sh=>{const st=S.stats.find(v=>v.short===sh||((sh==='GOLD'||sh==='GIL')&&v.id==='gold'));return col(st?st.color:'#888888')};
- $('#sumdone').innerHTML=order.filter(k=>grp[k]).map(k=>`<div class="dg"><b>${esc(T(k))}</b><div class="dchips">${Object.entries(grp[k]).sort((a,b)=>b[1].n-a[1].n).map(([t,v])=>`<span class="dchip" style="--c:${scol(v.s)}">${esc(t)}${v.n>1?`<em>×${v.n}</em>`:''}</span>`).join('')}</div></div>`).join('')||'<p class="empty" style="margin:0">Nothing done yet.</p>';
+ const fsg={};FS.forEach(e=>{const g=fsg[e.t]=fsg[e.t]||{n:0,m:0,s:e.s};g.n++;g.m+=e.m|0});
+ const fsHtml=FS.length?`<div class="dg"><b>${esc(T('focus'))}s</b><div class="dchips">${Object.entries(fsg).sort((a,b)=>b[1].m-a[1].m).map(([t,v])=>`<span class="dchip" style="--c:${scol(v.s)}">${esc(t)}<em>${v.n} session${v.n>1?'s':''} · ${hm(v.m)}</em></span>`).join('')}</div></div>`:'';
+ $('#sumdone').innerHTML=(fsHtml+order.filter(k=>grp[k]).map(k=>`<div class="dg"><b>${esc(T(k))}</b><div class="dchips">${Object.entries(grp[k]).sort((a,b)=>b[1].n-a[1].n).map(([t,v])=>`<span class="dchip" style="--c:${scol(v.s)}">${esc(t)}${v.n>1?`<em>×${v.n}</em>`:''}</span>`).join('')}</div></div>`).join(''))||'<p class="empty" style="margin:0">Nothing done yet.</p>';
  const bys={};X.forEach(e=>{const k=(e.s==='GOLD'||e.s==='GIL')?T('cur'):e.s;bys[k]=(bys[k]||0)+(e.m|0)});
  const mx=Math.max(1,...Object.values(bys));
  $('#sumsplit').innerHTML=S.stats.map(s=>[s,bys[s.short]||0]).sort((a,b)=>b[1]-a[1]).map(([s,m])=>`<div class="r"><b>${esc(s.short)}</b><div class="bar" style="height:10px"><i style="width:${m/mx*100}%;background:${col(s.color)}"></i></div><span>${hm(m)}</span></div>`).join('');
@@ -852,7 +872,7 @@ function render(){
  $('#qt').placeholder=T('ph')[tab]||'New quest…';
  // arcs
  const ms=mains();
- $('#arcs').innerHTML=ms.length?ms.map(m=>{const linked=S.quests.filter(x=>x.link===m.id).length,d=isDone(m);return `<div class="arc"${d?' style="opacity:.6"':''}><h3 data-act="edit" data-id="${esc(m.id)}" tabindex="0" role="button">${d?'✓ ':''}${esc(m.t)}</h3>${m.why?`<p class="why">${esc(m.why)}</p>`:''}<div class="bar"><i style="width:${(m.cx||0)/CH*100}%"></i></div><div class="row2"><span>Chapter ${(m.ch||0)+1} · ${m.cx|0}/${CH} ${T('xp')}</span><span>${hm(m.lm||0)} invested · ${linked} linked</span></div></div>`}).join(''):'<p class="empty">No story arcs yet. Add a Main story quest, then link dailies and weeklies to it.</p>';
+ $('#arcs').innerHTML=ms.length?ms.map(m=>{const linked=S.quests.filter(x=>x.link===m.id).length,d=isDone(m);return `<div class="arc"${d?' style="opacity:.6"':''}><h3 data-act="edit" data-id="${esc(m.id)}" tabindex="0" role="button">${d?'✓ ':''}${esc(m.t)}</h3>${m.why?`<p class="why">${esc(m.why)}</p>`:''}<div class="bar"><i style="width:${(m.cx||0)/CH*100}%"></i></div><div class="row2"><span>Chapter ${(m.ch||0)+1} · ${m.cx|0}/${CH} ${T('xp')}</span><span>${hm(m.lm||0)} invested · ${linked} linked${m.fs?` · ${m.fs} session${m.fs>1?'s':''}`:''}</span></div></div>`}).join(''):'<p class="empty">No story arcs yet. Add a Main story quest, then link dailies and weeklies to it.</p>';
  // time
  $('#pbig').textContent=playWords(S.min);
  const wn=week(),wkeys=[];for(let i=7;i>=0;i--)wkeys.push(wkOf(Date.now()-i*7*864e5));
@@ -878,7 +898,8 @@ function render(){
  // log
  renderSummary();renderMinions();
  $('#ren').innerHTML=S.stats.map((s,i)=>`<div><label class="l" for="sn${i}">${esc(s.short)} name</label><input id="sn${i}" data-stat="${i}" value="${esc(s.name)}" maxlength="18"></div>`).join('');
- renderTimer();renderRest();
+ renderTimer();renderRest();renderFocus();
+ $('#fsbtn').textContent=$('#fsbtn2').textContent=S.focus?T('focusEnd')+' · '+T('focus'):T('focus');$('#fsbtn').setAttribute('aria-pressed',!!S.focus);$('#fsbtn2').setAttribute('aria-pressed',!!S.focus);
  applyScene();
 }
 
@@ -935,7 +956,7 @@ function renderRest(){
  if(!on){clearInterval(rtick);rtick=null;return}
  const up=()=>{if(!S.restS)return;const s=Math.min(10800,Math.max(0,Math.floor((Date.now()-S.restS.at)/1000)));$('#rclock').textContent=(s>=3600?Math.floor(s/3600)+':'+String(Math.floor(s/60)%60).padStart(2,'0'):Math.floor(s/60))+':'+String(s%60).padStart(2,'0')};
  up();if(!rtick)rtick=setInterval(up,1000)}
-function startRest(){if(S.timer){toast('Finish or cancel the current quest first');return}S.restS={at:Date.now()};save();render()}
+function startRest(){if(S.timer){toast('Finish or cancel the current quest first');return}if(S.focus){toast('End your focus session first');return}S.restS={at:Date.now()};save();render()}
 function stopRest(){
  const r=S.restS;if(!r)return;S.restS=null;const mins=Math.min(180,Math.round((Date.now()-r.at)/60000));
  if(mins>=1){const st=S.stats.find(v=>v.id==='wis')||S.stats[0],now=Date.now();addTime(st,null,null,mins,1,now);
@@ -947,12 +968,13 @@ function renderTimer(){const t=S.timer,x=t&&qOf(t.id);
  $('#tname').textContent=x.t;$('#timer').classList.add('on');
  const up=()=>{const s=Math.max(0,Math.floor((Date.now()-S.timer.at)/1000));$('#tclock').textContent=(s>=3600?Math.floor(s/3600)+':'+String(Math.floor(s/60)%60).padStart(2,'0'):Math.floor(s/60))+':'+String(s%60).padStart(2,'0')};
  up();if(!tick)tick=setInterval(()=>{if(S.timer)up()},1000)}
-function startTimer(id,df){if(S.restS){toast('Set out from your rest first');return}if(S.timer&&S.timer.id!==id){toast('Finish or cancel the current quest first');return}S.timer={id,at:Date.now(),df:df?1:0};save();render();toast('Timer started')}
+function startTimer(id,df){if(S.restS){toast('Set out from your rest first');return}if(S.focus){toast('End your focus session first');return}if(S.timer&&S.timer.id!==id){toast('Finish or cancel the current quest first');return}S.timer={id,at:Date.now(),df:df?1:0};save();render();toast('Timer started')}
 // Duty Finder: the app picks your next quest so you don't have to
 let dfPick=null,dfT=null,dfLast='';
 function dutyFinder(){
  if(S.timer){toast('Finish or cancel the current quest first');return}
  if(S.restS){toast('Set out from your rest first');return}
+ if(S.focus){toast('End your focus session first');return}
  const W={daily:1};
  let pool=S.quests.filter(x=>W[x.type]&&!isDone(x));if(pool.length>1)pool=pool.filter(x=>x.id!==dfLast);
  if(!pool.length){toast('All daily duties are done. All clear!');return}
@@ -973,6 +995,47 @@ $('#tstop').onclick=()=>{const t=S.timer,x=t&&qOf(t.id);if(!x)return;const viaDF
  if(isDone(x)){const st=statOf(x.stat);addTime(st,x.link&&qOf(x.link),x,mins,1,Date.now());inc('tm');if(mins>=60)inc('tmL');S.log.unshift({q:'extra',k:'',t:x.t+' (extra session)',s:st.short,xp:0,m:mins,at:Date.now()});toast(`+${mins}m played`);checkAch(false)}
  else complete(x,mins,true,viaDF);save();render()};
 $('#rstop').onclick=stopRest;
+// focus sessions: start now, say which Main Scenario it was for when you end it
+let ftick=null,fsMins=0;
+const activeArcs=()=>S.quests.filter(x=>x.type==='main'&&!isDone(x));
+const focusExp=mins=>{const base=Math.round(mins/1.5),b=mins>=50?.2:mins>=25?.1:0;return{base,fb:Math.round(base*b),pct:Math.round(b*100)}};
+function renderFocus(){const on=!!S.focus;$('#fbar').classList.toggle('on',on);
+ if(!on){clearInterval(ftick);ftick=null;return}
+ const up=()=>{if(!S.focus)return;const s=Math.min(10800,Math.max(0,Math.floor((Date.now()-S.focus.at)/1000)));$('#fclock').textContent=(s>=3600?Math.floor(s/3600)+':'+String(Math.floor(s/60)%60).padStart(2,'0'):Math.floor(s/60))+':'+String(s%60).padStart(2,'0')};
+ up();if(!ftick)ftick=setInterval(up,1000)}
+function startFocus(){
+ if(S.timer){toast('Finish or cancel the current quest first');return}if(S.restS){toast('Set out from your rest first');return}
+ if(S.focus){endFocus();return}
+ if(!activeArcs().length){toast('Add a Main Scenario first');return}
+ S.focus={at:Date.now()};save();render();toast('Focus session started')}
+function endFocus(){
+ if(!S.focus)return;fsMins=Math.min(180,Math.round((Date.now()-S.focus.at)/60000));const arcs=activeArcs();
+ if(fsMins>=5&&arcs.length===1){logFocus(arcs[0].id);return}
+ const e=focusExp(fsMins);
+ if(fsMins<5){$('#fsp').textContent=`${fsMins} min so far. Sessions under 5 minutes don't count.`;$('#fslist').innerHTML=''}
+ else{$('#fsp').textContent=`${hm(fsMins)} · +${e.base+e.fb} ${T('xp')}${e.pct?` (includes +${e.pct}% focus bonus)`:''}`;
+  const list=arcs.slice().sort((a,b)=>(b.id===S.lastFocus)-(a.id===S.lastFocus));
+  $('#fslist').innerHTML=list.map(m=>{const add=e.base+e.fb,cx=m.cx|0,ch=(m.ch||0)+1,to=cx+add;return `<button class="fsopt${m.id===S.lastFocus?' last':''}" data-act="fspick" data-id="${esc(m.id)}"><b>${esc(m.t)}</b><small>+${add} ${T('xp')} · Chapter ${ch}: ${cx} → ${Math.min(to,CH)}${to>=CH?' (chapter clear!)':' / '+CH}</small></button>`}).join('')}
+ $('#fsm').classList.add('on');setTimeout(()=>{const f=$('#fslist button')||$('#fskeep');f&&f.focus()},50)}
+function logFocus(arcId){
+ const m=qOf(arcId);if(!m||!S.focus)return;$('#fsm').classList.remove('on');
+ const mins=fsMins,st=statOf(m.stat),e=focusExp(mins),base=e.base+e.fb,rb=Math.min(S.rest.pool|0,base),gain=base+rb,now=Date.now();
+ const before=lvl(S.xp).l,sb=slvl(st.xp).l;S.rest.pool=Math.max(0,(S.rest.pool|0)-rb);
+ S.xp+=gain;st.xp+=gain;addTime(st,m,null,mins,1,now);S.lastActive=today();S.lastFocus=m.id;m.fs=(m.fs||0)+1;
+ S.log.unshift({q:'focus',k:'',t:m.t,s:st.short,xp:gain,m:mins,at:now,ty:'focus',rb,arc:m.id});S.log=S.log.slice(0,3000);
+ inc('focus');inc('focusMin',mins);if(mins>=50)inc('deep');
+ m.cx=(m.cx||0)+base;while(m.cx>=CH){m.cx-=CH;m.ch=(m.ch||0)+1;inc('ch');S.chl.push({at:now,t:m.t,ch:m.ch});S.chl=S.chl.slice(-500);const c=m.ch;setTimeout(()=>toast(`${m.t}: Chapter ${c} cleared`,'gold'),600)}
+ S.focus=null;
+ toast(`${T('focus')} · ${m.t} · +${gain} ${T('xp')} · ${mins}m`);if(e.fb)toast(`Focus bonus +${e.fb}`);if(rb)toast(`${T('rested')} +${rb}`);cheer(false);
+ const sa=slvl(st.xp).l;if(sa>sb)setTimeout(()=>toast(T('statUp')(st.name,sa)),350);
+ const got=checkAch(false),after=lvl(S.xp).l;if(after>before)levelUp(before,after,got);
+ save();render()}
+$('#fsbtn').onclick=startFocus;$('#fsbtn2').onclick=startFocus;
+$('#fend').onclick=endFocus;
+$('#fcancel').onclick=()=>{S.focus=null;save();render();toast('Focus session cancelled')};
+$('#fskeep').onclick=()=>$('#fsm').classList.remove('on');
+$('#fsdrop').onclick=()=>{$('#fsm').classList.remove('on');S.focus=null;save();render();toast('Session discarded')};
+$('#fsm').onclick=e=>{if(e.target.id==='fsm')$('#fsm').classList.remove('on')};
 $('#tcancel').onclick=()=>{S.timer=null;save();render()};
 
 // editor
@@ -1095,6 +1158,7 @@ document.addEventListener('click',e=>{
  else if(a==='delr'){S.rewards=S.rewards.filter(x=>x.id!==id);save();render()}
  else if(a==='sper'){sper=b.dataset.k;try{localStorage.setItem(K+'-sper',sper)}catch(e){}renderSummary()}
  else if(a==='minion'){S.scene.minion=S.scene.minion===id?'':id;applyScene();checkAch(false);save();render()}
+ else if(a==='fspick')logFocus(id);
  else if(a==='claim'){const r=S.rewards.find(x=>x.id===id);if(r){r.claimed=true;r.claimedAt=Date.now();inc('loot');toast(T('loot')(r.t));checkAch(false);save();render()}}
 });
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-act=edit]')){e.preventDefault();openEdit(e.target.dataset.id)}
