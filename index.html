@@ -922,13 +922,13 @@ function startTimer(id,df){if(S.timer&&S.timer.id!==id){toast('Finish or cancel 
 let dfPick=null,dfT=null,dfLast='';
 function dutyFinder(){
  if(S.timer){toast('Finish or cancel the current quest first');return}
- const W={daily:3,weekly:2,side:2,boss:1};
+ const W={daily:1};
  let pool=S.quests.filter(x=>W[x.type]&&!isDone(x));if(pool.length>1)pool=pool.filter(x=>x.id!==dfLast);
- if(!pool.length){toast('Nothing left to queue for. All clear!');return}
+ if(!pool.length){toast('All daily duties are done. All clear!');return}
  let r=Math.random()*pool.reduce((a,x)=>a+W[x.type],0);dfPick=pool.find(x=>(r-=W[x.type])<0)||pool[0];dfLast=dfPick.id;
  const st=statOf(dfPick.stat),bonus=Math.max(1,Math.round(dfPick.xp*.2));
  $('#dfh').textContent=dfPick.t;
- $('#dfp').textContent=`${dfPick.type==='boss'?T('bossOne'):T(dfPick.type)} · ${st.short} · +${dfPick.xp} ${T('xp')} (+${bonus} bonus)${dfPick.min?` · ${dfPick.min}m`:''}`;
+ $('#dfp').textContent=`${T('daily')} · ${st.short} · +${dfPick.xp} ${T('xp')} (+${bonus} bonus)${dfPick.min?` · ${dfPick.min}m`:''}`;
  $('#dfm').classList.add('on');$('#dfgo').focus();
  const bar=$('#dfi');bar.style.transition='none';bar.style.width='100%';void bar.offsetWidth;bar.style.transition='width 30s linear';bar.style.width='0%';
  clearTimeout(dfT);dfT=setTimeout(dfClose,30000)}
