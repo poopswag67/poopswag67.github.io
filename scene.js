@@ -323,6 +323,8 @@
       } else {
         for (const [a, b, c] of SWORD) P(a, b + lag, c);
       }
+      if (onAnchor) { const top = J.hat ? -5 : R.style === 'cat' ? -2 : 0, ax = (hx + 7 * ps) / W, ay = (hy + top * ps - 3) / H;
+        if (Math.abs(ax - lastA[0]) > .001 || Math.abs(ay - lastA[1]) > .001) { lastA = [ax, ay]; onAnchor(ax, ay); } }
       embers = embers.filter(p => (p.life -= dt) > 0);
       for (const p of embers) { p.y += p.vy * dt; x.fillStyle = p.life > .5 ? '#ffd166' : '#ff7a2a'; x.fillRect(Math.round(p.x), Math.round(p.y), 1, 1); }
     }
@@ -333,13 +335,15 @@
     }
     const setMount = id => { mount = MOUNTS.find(m => m.id === id) || MOUNTS[0]; dust = []; };
     const setFly = on => { flying = !!on; dust = []; };
+    let onAnchor = null, lastA = [-1, -1];
+    const setAnchor = fn => { onAnchor = fn; lastA = [-1, -1]; };
     const setMinion = id => { minion = MINIONS[id] ? id : ''; };
     const setLook = l => { look = Object.assign({ race: 'lala', job: 'drk' }, l || {}); embers = []; };
     const pause = () => { running = false; cancelAnimationFrame(raf); };
     const resume = () => { if (running) return; running = true; last = performance.now(); raf = requestAnimationFrame(loop); };
     setZone('meadow');
     raf = requestAnimationFrame(loop);
-    return { setZone, setMount, setFly, setLook, setMinion, pause, resume, ZONES, MOUNTS, zoneForLevel };
+    return { setZone, setMount, setFly, setLook, setMinion, setAnchor, pause, resume, ZONES, MOUNTS, zoneForLevel };
   };
   window.QuestScene.ZONES = ZONES;
   window.QuestScene.MOUNTS = MOUNTS;

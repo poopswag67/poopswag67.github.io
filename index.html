@@ -6,7 +6,8 @@
 <title>Quest Log v2</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#16112a">
-<link rel="icon" href="icon-192.png">
+<link rel="icon" href="favicon-64.png" sizes="64x64">
+<link rel="icon" href="icon-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -389,6 +390,13 @@ input.name:hover,input.name:focus{border-bottom-color:var(--line)}
 [data-skin=wow] .dfbar i{background:linear-gradient(#ffe066,#b8860b)}
 [data-skin=wow] .restbar{background:repeating-linear-gradient(90deg,rgba(80,140,255,.6) 0 6px,rgba(80,140,255,.35) 6px 12px)}
 [data-skin=wow] .restt{color:#6aa8ff}
+.nameplate{position:absolute;z-index:2;left:50%;top:0;transform:translate(-50%,-100%);display:grid;justify-items:center;pointer-events:none;white-space:nowrap;line-height:1.15;color:#fff;font:700 clamp(12px,1.6vw,15px) var(--fb);text-shadow:0 0 2px #000,0 1px 2px #000,1px 0 1px #000,-1px 0 1px #000}
+.nameplate small{font-size:.8em;font-weight:700;color:#e8d29c}
+.nameplate small:empty{display:none}
+[data-skin=pixel] .nameplate{font-family:var(--fh);font-weight:600}
+[data-skin=pixel] .nameplate small{color:#ffe27a}
+[data-skin=wow] .nameplate{font-family:var(--fh);font-weight:400;color:#7fb2ff}
+[data-skin=wow] .nameplate small{color:#ffd100}
 </style>
 </head>
 <body>
@@ -401,10 +409,11 @@ input.name:hover,input.name:focus{border-bottom-color:var(--line)}
     <div class="badge px">LV<b id="lv">1</b></div>
     <div class="daytag">DAY<b id="day">1</b></div>
     <div class="zname" id="zname"></div>
+    <div class="nameplate" id="nameplate" aria-hidden="true"><small id="nptitle"></small><span id="npname"></span></div>
     <div class="zbanner" id="zbanner" role="status"></div>
   </div>
   <div class="sheet" data-fold="character">
-    <div class="sh charhead"><input class="name" id="name" aria-label="Character name" maxlength="28"></div>
+    <div class="sh charhead"><h2 data-t="character">Character</h2></div>
     <div class="rank" id="rank">Novice</div>
     <div class="xpline"><span id="xptext">0 / 100 XP</span><span class="restt" id="restt" hidden></span><span id="tonext"></span></div>
     <div class="bar big"><i id="xpbar" style="width:0"></i><b class="restbar" id="restbar"></b></div>
@@ -503,6 +512,7 @@ input.name:hover,input.name:focus{border-bottom-color:var(--line)}
         <div class="row"><button id="schr">Use synced save</button><button id="schl">Use this device's</button></div>
       </div>
     </div>
+    <div class="row" style="margin:0 0 14px"><label class="l" for="name" style="margin:0">Character name</label><input id="name" maxlength="24" autocomplete="off" style="width:auto;flex:1 1 220px"></div>
     <div class="row" style="margin:0 0 14px"><label class="l" for="skin" style="margin:0">Theme</label><select id="skin" style="width:auto;flex:1 1 220px"><option value="ff">Eorzea (FF14-style)</option><option value="wow">Azeroth (WoW-style)</option><option value="pixel">Classic pixel</option></select></div>
     <label class="row" style="margin:0 0 14px;font-weight:700"><input type="checkbox" id="cheeron" style="width:22px;min-height:22px;margin:0"> Cheer when I complete a quest</label>
     <div class="ren" id="ren"></div>
@@ -563,17 +573,17 @@ const week=()=>wkOf(Date.now());
 const month=()=>today().slice(0,7);
 const gapDays=(a,b)=>Math.round((new Date(b+'T12:00')-new Date(a+'T12:00'))/864e5);
 const TERMS={
- ff:{journal:'Journal',today:'Duty List',daily:'Daily Duties',weekly:'Challenge Log',main:'Main Scenario',side:'Side Quests',boss:'Trials',bossOne:'Trial',
+ ff:{character:'Character',journal:'Journal',today:'Duty List',daily:'Daily Duties',weekly:'Challenge Log',main:'Main Scenario',side:'Side Quests',boss:'Trials',bossOne:'Trial',
   scenario:'Main Scenario',playtime:'Total Play Time',coffers:'Treasure Coffers',summary:'Summary',config:'System Configuration',achievements:'Achievements',
   xp:'EXP',cur:'GIL',done:'Quest complete',bossDone:'Duty complete',lvlup:'LEVEL UP!',lvl:a=>`You attain level ${a}. `,ach:n=>`You obtained the achievement “${n}”.`,
   loot:t=>`You obtain: ${t}.`,lootUp:'Coffer unlocked: ',statUp:(n,l)=>`${n} has reached level ${l}.`,undo:'Quest abandoned',dc:'Data Center: ',fly:'Take flight',land:'Land',summon:'Summon: ',df:'Duty Finder',dfReady:'Duty ready!',dfGo:'Commence',dfNo:'Withdraw',dfRe:'Requeue',dfBonus:'Duty Finder bonus',rested:'Rested EXP',minions:'Minions',newMinion:'New minion: ',noMinion:'No minion',
   ph:{today:'New daily duty…',daily:'New daily duty…',weekly:'New weekly challenge…',main:'New main scenario…',side:'New side quest…',boss:'New trial…'}},
- wow:{journal:'Quest Log',today:'Quest Tracker',daily:'Daily Quests',weekly:'Weekly Quests',main:'Campaign',side:'Side Quests',boss:'Raid Bosses',bossOne:'Boss',
+ wow:{character:'Character Info',journal:'Quest Log',today:'Quest Tracker',daily:'Daily Quests',weekly:'Weekly Quests',main:'Campaign',side:'Side Quests',boss:'Raid Bosses',bossOne:'Boss',
   scenario:'Campaign',playtime:'Time Played',coffers:'Loot',summary:'Statistics',config:'Interface Options',achievements:'Achievements',
   xp:'XP',cur:'GOLD',done:'Quest complete',bossDone:'Boss defeated',lvlup:'DING!',lvl:a=>`Congratulations, you have reached level ${a}! `,ach:n=>`Achievement earned: ${n}`,
   loot:t=>`You receive loot: ${t}.`,lootUp:'Loot unlocked: ',statUp:(n,l)=>`Your skill in ${n} has increased to ${l}.`,undo:'Quest abandoned',dc:'Realm: ',fly:'Take flight',land:'Land',summon:'Summon: ',df:'Dungeon Finder',dfReady:'Your group is ready!',dfGo:'Enter',dfNo:'Leave queue',dfRe:'Requeue',dfBonus:'Random dungeon bonus',rested:'Rested',minions:'Pets',newMinion:'New pet: ',noMinion:'No pet',
   ph:{today:'New daily quest…',daily:'New daily quest…',weekly:'New weekly quest…',main:'New campaign…',side:'New side quest…',boss:'New raid boss…'}},
- pixel:{journal:'Quest board',today:'Today',daily:'Daily',weekly:'Weekly',main:'Main story',side:'Side',boss:'Boss',bossOne:'Boss',
+ pixel:{character:'Character',journal:'Quest board',today:'Today',daily:'Daily',weekly:'Weekly',main:'Main story',side:'Side',boss:'Boss',bossOne:'Boss',
   scenario:'Story arcs',playtime:'Time played',coffers:'Loot table',summary:'Summary',config:'Settings',achievements:'Achievements',
   xp:'XP',cur:'GOLD',done:'Quest done',bossDone:'Boss down',lvlup:'LEVEL UP!',lvl:a=>`You reached level ${a}! `,ach:n=>`Achievement: ${n}`,
   loot:t=>`Loot claimed: ${t}`,lootUp:'Loot unlocked: ',statUp:(n,l)=>`${n} reached Lv ${l}`,undo:'Undone',dc:'Sync: ',fly:'Fly',land:'Land',summon:'Mount: ',df:'Pick for me',dfReady:'Quest ready!',dfGo:'Go',dfNo:'Not now',dfRe:'Another',dfBonus:'Pick bonus',rested:'Rest bonus',minions:'Pets',newMinion:'New pet: ',noMinion:'No pet',
@@ -714,6 +724,7 @@ const SCK=K+'-scene-hidden';
 let scene=null,shown={z:'',m:'',f:null};
 try{if(window.QuestScene)scene=QuestScene($('#scene'))}catch(e){scene=null}
 if(!scene)$('#hero').classList.add('noscene');
+else if(scene.setAnchor)scene.setAnchor((fx,fy)=>{const n=$('#nameplate');n.style.left=(fx*100).toFixed(2)+'%';n.style.top=(fy*100).toFixed(2)+'%'});
 const sceneZone=()=>{const Z=QuestScene.ZONES;return S.scene.zone==='auto'?QuestScene.zoneForLevel(lvl(S.xp).l):(Z.find(z=>z.id===S.scene.zone)||Z[0])};
 function applyScene(){
  if(!scene)return false;const z=sceneZone();
@@ -801,6 +812,7 @@ function render(){
  const ta=ACH.find(a=>a.id===S.title&&S.ach[a.id]);
  $('#rank').textContent=(ta?ta.title:rank(L.l))+' · Level '+L.l;
  if(document.activeElement!==$('#name'))$('#name').value=S.name;
+ $('#npname').textContent=S.name;{const ta=ACH.find(a=>a.id===S.title&&S.ach[a.id]);$('#nptitle').textContent=ta?'«'+ta.title+'»':''}
  $('#xptext').textContent=`${T('xp')} ${L.into} / ${L.need}`;$('#tonext').textContent=`${L.need-L.into} ${T('xp')} to Lv ${L.l+1}`;
  $('#xpbar').style.width=(L.into/L.need*100)+'%';
  {const rp=S.rest.pool|0,a=L.into/L.need*100,w=Math.min(100-a,rp/L.need*100);$('#restbar').style.left=a+'%';$('#restbar').style.width=(rp?w:0)+'%';$('#restt').hidden=!rp;$('#restt').textContent=`${T('rested')} +${rp}`;$('#restt').title='Your next quests earn double until this runs out'}
