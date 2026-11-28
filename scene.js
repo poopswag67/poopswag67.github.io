@@ -26,6 +26,73 @@
   const HEAD = ['.....HHHH.....', '...HHhhHhhHH..', '..HhhhhHhhhH..', '.HhhhhhHhhhhH.', '.HhhhhhHhhhhH.', '.HhhhhhhhhhhH.', '..HhhhhhhhhH..', '...HHHHHHHH...', '......ss......', '....aaaaaa....', '...aAaaaaAa...', '....aaaaaa....', '....bbbbbb....'];
   const LEG = { A: ['....ll..ll....', '....kk..ll....', '........kk....'], B: ['....ll..ll....', '....ll..kk....', '....kk........'], N: ['....ll..ll....', '....kk..kk....', '..............'] };
   const HC = { h: '#f4a9c8', H: '#d987ab', r: '#ff5d73', s: '#f2c7a5', a: '#3a3f5c', A: '#7a83a6', b: '#8a5a2b', l: '#2c2f45', k: '#1d1530' };
+  // ---- appearance: race (hair, ears, tail, height) and job (outfit, weapon) ----
+  const RACES = {
+    lala: { name: 'Lalafell', hair: ['#f4a9c8', '#d987ab'], style: 'twintails', tall: 0 },
+    miqo: { name: "Miqo'te", hair: ['#f3f3f8', '#c3c6d6'], style: 'cat', tall: 1 },
+    high: { name: 'Highlander', hair: ['#d0482f', '#8c2717'], style: 'ponytail', tall: 2 }
+  };
+  const ROBE_LEGS = { A: '....kk........', B: '........kk....', N: '....kk..kk....' };
+  const JOBS = {
+    drk: { name: 'Dark Knight', main: 'a', pal: { a: '#3a3f5c', A: '#7a83a6', b: '#8a5a2b', l: '#2c2f45', k: '#1d1530' },
+      torso: ['....aaaaaa....', '...aAaaaaAa...', '....aaaaaa....', '....bbbbbb....'],
+      legs: (leg, tall) => { const L = LEG[leg]; return [L[0]].concat(Array(tall).fill('....ll..ll....'), L.slice(1)); } },
+    whm: { name: 'White Mage', main: 'c', hood: 1, staff: { wood: '#c9a46a', kind: 'leaf' }, pal: { c: '#f4f1ea', C: '#d6cfbf', t: '#5fae6a', k: '#7a5a3a' },
+      torso: ['....cccccc....', '...cCccccCc...', '....cccccc....', '....cttttc....'],
+      legs: (leg, tall) => ['...cccccccc...'].concat(Array(tall).fill('...cccccccc...'), ['..cccccccccc..', '..tttttttttt..', ROBE_LEGS[leg]]) },
+    blm: { name: 'Black Mage', main: 'c', hat: 1, staff: { wood: '#3a2a1e', kind: 'fire' }, pal: { c: '#2c2f6b', C: '#474c94', t: '#d9b86a', k: '#1d1530' },
+      torso: ['....cccccc....', '...cCccccCc...', '....cccccc....', '....cttttc....'],
+      legs: (leg, tall) => ['...cccccccc...'].concat(Array(tall).fill('...cccccccc...'), ['..cccccccccc..', '..tttttttttt..', ROBE_LEGS[leg]]) }
+  };
+  const HEAD_PLAIN = ['.....HHHH.....', '...HHhhhhHH...', '..HhhhhhhhhH..', '.HhhhhhhhhhhH.', '.HhhhhhhhhhhH.', '.HhhhhhhhhhhH.', '..HhhhhhhhhH..', '...HHHHHHHH...'];
+  const HAT = ['.........zz...', '.......zzz....', '......zZzz....', '.....zZzzz....', '....zZzzzz....', '....zzzzzzz...', '...yyyyyyyy...', '.zzzzzzzzzzzz.', 'zzzzzzzzzzzzzz'];
+  const HAT_PAL = { z: '#2d2550', Z: '#40366f', y: '#d9b86a' };
+  function backRows(R, J, leg) {
+    const rows = (R.style === 'twintails' ? HEAD.slice(0, 8) : HEAD_PLAIN.slice());
+    rows.push(R.style === 'cat' ? '.....HhhH.....' : J.hood ? '.....cCCc.....' : '......ss......');
+    rows.push(J.torso[0], J.torso[1], J.torso[2]);
+    for (let i = 0; i < R.tall; i++) rows.push(J.torso[2]);
+    rows.push(J.torso[3]);
+    const upper = rows.length;
+    return { rows: rows.concat(J.legs(leg, R.tall)), upper };
+  }
+  // Front-facing chibi for the cheer pop-up, matching the chosen race and job.
+  function cheerSVG(look) {
+    const R = RACES[look && look.race] || RACES.lala, J = JOBS[look && look.job] || JOBS.drk;
+    const pal = Object.assign({ H: R.hair[1], h: R.hair[0], s: '#f2c7a5', e: '#1d1530', p: '#f3a0a0', m: '#b0505a', r: '#ff5d73' }, J.pal, HAT_PAL);
+    const head = ['....HHHHHH....', '..HHhhhhhhHH..', '.HhhhhhhhhhhH.', '.HhhhhhhhhhhH.', '.HhhsssssshhH.', '.HhsesssseshH.', '.HhspssssmpshH', '..HhsssssshH..'];
+    const body = J.main === 'a' ? ['...aaaaaaaa...', '..aaAaaaaAaa..', '..aaaaaaaaaa..', '...bbbbbbbb...', '...ll....ll...', '...kk....kk...']
+      : ['...cccccccc...', '..ccCccccCcc..', '..cccccccccc..', '...cttttttc...', '..cccccccccc..', '..tttttttttt..', '...kk....kk...'];
+    let o = ''; const px = (x, y, c) => { if (c) o += '<rect x="' + x + '" y="' + y + '" width="1.02" height="1.02" fill="' + c + '"/>'; };
+    if (R.style === 'twintails') { for (let i = 0; i < 6; i++) { px(-1, 3 + i, i > 4 ? pal.H : pal.h); px(0, 3 + i, pal.H); px(14, 3 + i, i > 4 ? pal.H : pal.h); px(13, 3 + i, pal.H); } }
+    if (R.style === 'ponytail') { for (let i = 0; i < 6 + R.tall; i++) { px(1, 4 + i, pal.H); px(12, 4 + i, pal.H); } }
+    head.concat(body).forEach((r, y) => { for (let x = 0; x < 14; x++) { const c = r[x]; if (c && c !== '.') px(x, y, pal[c]); } });
+    if (R.style === 'twintails') { px(0, 2, pal.r); px(1, 2, pal.r); px(12, 2, pal.r); px(13, 2, pal.r); }
+    if (J.hat) HAT.forEach((r, i) => { for (let x = 0; x < 14; x++) { const c = r[x]; if (c !== '.') px(x, i - 5, HAT_PAL[c]); } });
+    if (R.style === 'cat') { [[3, -2, 'H'], [3, -1, 'H'], [4, -1, 'p'], [3, 0, 'H'], [4, 0, 'h'], [10, -2, 'H'], [10, -1, 'H'], [9, -1, 'p'], [10, 0, 'H'], [9, 0, 'h']].forEach(([x, y, c]) => px(x, y, pal[c])); }
+    const sl = pal[J.main], sk = pal.s;
+    px(1, 9, sl); px(1, 10, sl); px(1, 11, sk);
+    px(12, 9, sl); px(13, 8, sl); px(14, 7, sk); px(15, 7, sk); px(14, 6, sk); px(14, 5, sk);
+    return { viewBox: '-2 -7 18 22', svg: o };
+  }
+
+  // ---- minions: tiny companions that tag along beside the hero ----
+  const MINIONS = {
+    slime: { name: 'Blue slime', rows: ['..bb..', '.bbbb.', 'bbBbbb', 'bbbbbb', '.bbbb.'], pal: { b: '#4fa3ff', B: '#cfe8ff' } },
+    chick: { name: 'Tiny chick', rows: ['..yy..', '.yyyy.', 'yyyyyy', '.yyyy.', '..oo..'], pal: { y: '#ffd95e', o: '#ff9a3c' } },
+    cactus: { name: 'Walking cactus', rows: ['..g..', 'g.g.g', 'ggggg', '..g..', '.k.k.'], pal: { g: '#4f8f45', k: '#6b4a2b' } },
+    shroom: { name: 'Mushroom buddy', rows: ['.mmmm.', 'mmWmmm', 'mmmmmm', '..ss..', '..ss..'], pal: { m: '#e05a4f', W: '#ffffff', s: '#f2e6c8' } },
+    wisp: { name: 'Friendly wisp', float: 1, rows: ['.www.', 'wwwww', 'wWwWw', 'wwwww', 'w.w.w'], pal: { w: '#e9ecff', W: '#9aa6ff' } },
+    cat: { name: 'Black cat', rows: ['e....e', 'ee..ee', 'eeeeee', 'eeeeee', '.eeee.'], pal: { e: '#2a2238' }, tail: '#2a2238' },
+    dragon: { name: 'Baby dragon', rows: ['..rr..', '.rrrr.', 'wrrrrw', '.rrrr.', '..rr..'], pal: { r: '#e0503a', w: '#ff9a7a' }, flap: 1 },
+    golem: { name: 'Pebble golem', rows: ['.gggg.', 'gGggGg', 'gggggg', '.g..g.', '.g..g.'], pal: { g: '#8b8a94', G: '#b9b8c2' } }
+  };
+  function minionSVG(id, locked) {
+    const m = MINIONS[id]; if (!m) return { viewBox: '0 0 6 6', svg: '' };
+    let o = ''; m.rows.forEach((r, y) => { for (let x = 0; x < r.length; x++) { const c = m.pal[r[x]]; if (c) o += '<rect x="' + x + '" y="' + y + '" width="1.02" height="1.02" fill="' + (locked ? '#6d6880' : c) + '"/>'; } });
+    return { viewBox: '-0.5 -0.5 ' + (m.rows[0].length + 1) + ' ' + (m.rows.length + 1), svg: o };
+  }
+
   const zoneForLevel = lv => { let z = ZONES[0]; for (const k of ZONES) if (lv >= k.from) z = k; return z; };
 
   // The sword never changes shape, so work out its pixels once.
@@ -103,7 +170,7 @@
     fit();
     try { new ResizeObserver(fit).observe(canvas); } catch (e) { addEventListener('resize', fit); }
     const rnd = (a, b) => a + Math.random() * (b - a);
-    let Zn = ZONES[0], mount = MOUNTS[0], flying = false, running = true, props = [], dets = [], flakes = [], dust = [], lastLeg = '', last = performance.now(), t0 = last, raf = 0;
+    let Zn = ZONES[0], mount = MOUNTS[0], minion = '', look = { race: 'lala', job: 'drk' }, embers = [], flying = false, running = true, props = [], dets = [], flakes = [], dust = [], lastLeg = '', last = performance.now(), t0 = last, raf = 0;
     const reduce = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
     const spawn = far => ({ X: (Math.random() < .5 ? -1 : 1) * rnd(36, 90 + Math.max(0, W - 128)), z: far ? rnd(10, 14) : rnd(1, 14), k: Zn.props[Math.floor(Math.random() * Zn.props.length)] });
     const spawnD = far => { const on = Math.random() < .45; return { X: on ? rnd(-26, 26) : (Math.random() < .5 ? -1 : 1) * rnd(34, 70), z: far ? rnd(8, 12) : rnd(.6, 12), path: on }; };
@@ -164,11 +231,14 @@
         sprite(SP[p.k], sx, y, d * SH[p.k], p.k === 'torch' && flick ? PC_FLICK : PC);
       });
       if (Zn.flakes) { x.fillStyle = '#ffffff'; for (const f of flakes) { f.y += f.v * dt * (still ? 0 : 1); f.x += Math.sin(t + f.v) * dt * 3; if (f.y > H) { f.y = 0; f.x = rnd(0, W); } x.fillRect(Math.round(f.x), Math.round(f.y), 1, 1); } }
-      // hero (on foot or mounted, grounded or flying)
+      // hero (on foot or mounted, grounded or flying), built from race + job
       const M = mount, ps = 2, fly = flying, fi = still ? 1 : Math.abs(Math.floor(t * M.fps)) % 4;
       const leg = fly ? 'N' : ['A', 'N', 'B', 'N'][fi];
       const bob = (still || fly) ? 0 : M.bob[fi], up = bob < 0;
       const lift = fly ? Math.round(10 + (still ? 0 : Math.sin(t * 2.2) * 1.5)) : 0;
+      const R = RACES[look.race] || RACES.lala, J = JOBS[look.job] || JOBS.drk;
+      const pal = Object.assign({ h: R.hair[0], H: R.hair[1], s: HC.s, r: HC.r }, J.pal);
+      const body = backRows(R, J, leg), onFoot = M.id === 'foot';
       if (!fly && leg !== lastLeg && leg !== 'N' && !still && M.dust) {
         const fx = leg === 'A' ? CX + 3 : CX - 5;
         for (let i = 0; i < 3 * M.dust; i++) dust.push({ x: fx + rnd(-3, 3), y: H - 3, vx: rnd(-8, 8), vy: rnd(-9, -3), life: .5 });
@@ -180,35 +250,81 @@
       const shw = fly ? Math.round((mw * 2 - 8) * .6) : mw * 2 - 8;
       x.fillStyle = fly ? 'rgba(20,10,40,.16)' : 'rgba(20,10,40,.25)'; x.fillRect(CX - (shw >> 1), H - 3, shw, 2); x.fillRect(CX - (shw >> 1) + 2, H - 4, Math.max(2, shw - 4), 1);
       if (M.trail && !fly) { x.fillStyle = 'rgba(255,255,255,.35)'; x.fillRect(CX - 6, H - 3, 12, 3); }
-      const wob = M.id === 'foot' && !fly ? (leg === 'A' ? -1 : leg === 'B' ? 1 : 0) : 0;
-      const hx = CX - 14 + wob, hy = (M.id === 'foot' ? H - 35 - lift : my - 11 * ps) + bob;
+      const wob = onFoot && !fly ? (leg === 'A' ? -1 : leg === 'B' ? 1 : 0) : 0;
+      const hx = CX - 14 + wob, hy = (onFoot ? H - 3 - body.rows.length * ps - lift : my - (body.upper - 2) * ps) + bob;
       const P = (a, b, c) => { x.fillStyle = c; x.fillRect(hx + Math.round(a) * ps, hy + Math.round(b) * ps, ps, ps); };
-      const Q = (a, b, c) => { x.fillStyle = c; x.fillRect(mx + Math.round(a) * ps, my + Math.round(b) * ps + (M.id === 'foot' ? 0 : Math.round(bob / 2)), ps, ps); };
-      const map = (rows, pal, oy) => { for (let r = 0; r < rows.length; r++) for (let c = 0; c < rows[r].length; c++) { const ch = rows[r][c]; if (pal[ch]) Q(c, r + (oy || 0), pal[ch]); } };
+      const Q = (a, b, c) => { x.fillStyle = c; x.fillRect(mx + Math.round(a) * ps, my + Math.round(b) * ps + (onFoot ? 0 : Math.round(bob / 2)), ps, ps); };
+      const map = (rows, mp, oy) => { for (let r = 0; r < rows.length; r++) for (let c = 0; c < rows[r].length; c++) { const ch = rows[r][c]; if (mp[ch]) Q(c, r + (oy || 0), mp[ch]); } };
       const wings = (D, lc, rc, row) => {
-        const w = WING[(still ? 0 : Math.floor(t * 6) % 2) ? 'up' : 'down'], pal = { W: '#ffffff', w: '#d6e0ef' };
-        for (let r = 0; r < 3; r++) for (let c = 0; c < 5; c++) { const ch = w[r][c]; if (!pal[ch]) continue; D(lc - 4 + c, row + r, pal[ch]); D(rc + 4 - c, row + r, pal[ch]); }
+        const w = WING[(still ? 0 : Math.floor(t * 6) % 2) ? 'up' : 'down'], wp = { W: '#ffffff', w: '#d6e0ef' };
+        for (let r = 0; r < 3; r++) for (let c = 0; c < 5; c++) { const ch = w[r][c]; if (!wp[ch]) continue; D(lc - 4 + c, row + r, wp[ch]); D(rc + 4 - c, row + r, wp[ch]); }
       };
       if (M.id === 'snail') { const wig = fi % 2 ? .5 : -.5; for (let i = 1; i <= 4; i++) { Q(3 + (i === 4 ? wig : 0), -i, '#a9b98a'); Q(10 - (i === 4 ? wig : 0), -i, '#a9b98a'); } Q(3 + wig, -5, '#1d1530'); Q(10 - wig, -5, '#1d1530'); }
-      if (fly && M.id === 'foot') wings(P, -2, 15, 8);
-      const tailY = up ? 1 : 0, sway = fly ? (Math.floor(t * 3) % 2 ? -1 : 0) : (leg === 'A' ? -1 : leg === 'B' ? 1 : 0);
-      [[-1, -1], [14, 1]].forEach(([col, dir]) => {
-        for (let i = 0; i < 7; i++) {
-          const cx = col + (i > 2 ? sway : 0) + (i > 5 ? dir : 0), cy = 3 + i + tailY;
-          P(cx, cy, i > 5 ? HC.H : HC.h); P(cx - dir, cy, i < 6 ? HC.H : HC.h);
+      if (minion) {
+        const MN = MINIONS[minion], mrw = MN.rows[0].length, mrh = MN.rows.length, mp = 2;
+        const hop = still ? 0 : (MN.float || fly) ? Math.round(Math.sin(t * 3 + 1) * 2) : -Math.round(Math.abs(Math.sin(t * Math.PI * M.fps / 4)) * 3);
+        const air = fly ? lift + 6 : MN.float ? 6 : 0;
+        const bx = (onFoot ? hx : mx) - mrw * mp - 6, by = H - 3 - mrh * mp - air + hop;
+        x.fillStyle = 'rgba(20,10,40,.2)'; x.fillRect(bx + 1, H - 3, mrw * mp - 2, 2);
+        const fl = Math.floor(t * 6) % 2;
+        for (let r = 0; r < mrh; r++) for (let c = 0; c < mrw; c++) {
+          let ch = MN.rows[r][c]; if (MN.flap && ch === 'w' && fl) continue;
+          const col = MN.pal[ch]; if (col) { x.fillStyle = col; x.fillRect(bx + c * mp, by + r * mp, mp, mp); }
         }
-        P(col === -1 ? 0 : 13, 2, HC.r); P(col === -1 ? 1 : 12, 2, HC.r); P(col === -1 ? 0 : 13, 3, HC.r);
-      });
-      const rows = M.id === 'foot' ? HEAD.concat(LEG[leg]) : HEAD;
-      for (let ry = 0; ry < rows.length; ry++) for (let rx = 0; rx < rows[ry].length; rx++) { const ch = rows[ry][rx]; if (HC[ch]) P(rx, ry, HC[ch]); }
-      const armL = leg === 'A' ? 1 : 2; for (let i = 0; i < armL; i++) P(3, 11 + i, i === armL - 1 ? HC.s : HC.a);
-      if (M.id !== 'foot') {
+        if (MN.flap && fl) { x.fillStyle = MN.pal.w; x.fillRect(bx - mp, by + mp, mp, mp); x.fillRect(bx + mrw * mp, by + mp, mp, mp); }
+        if (MN.tail) { x.fillStyle = MN.tail; const tw = fl ? 1 : 0; x.fillRect(bx + (mrw - 1) * mp + tw * mp, by + (mrh - 2) * mp, mp, mp); x.fillRect(bx + mrw * mp + tw * mp, by + (mrh - 3) * mp, mp, mp); }
+        if (fly && !MN.float) { x.fillStyle = '#ffffff'; x.fillRect(bx - mp, by + (fl ? 0 : mp), mp, mp); x.fillRect(bx + mrw * mp, by + (fl ? 0 : mp), mp, mp); }
+      }
+      if (fly && onFoot) wings(P, -2, 15, 8);
+      const tailY = up ? 1 : 0, sway = fly ? (Math.floor(t * 3) % 2 ? -1 : 0) : (leg === 'A' ? -1 : leg === 'B' ? 1 : 0);
+      if (R.style === 'twintails') {
+        [[-1, -1], [14, 1]].forEach(([col, dir]) => {
+          for (let i = 0; i < 7; i++) {
+            const cx = col + (i > 2 ? sway : 0) + (i > 5 ? dir : 0), cy = 3 + i + tailY;
+            P(cx, cy, i > 5 ? pal.H : pal.h); P(cx - dir, cy, i < 6 ? pal.H : pal.h);
+          }
+          if (!J.hat) { P(col === -1 ? 0 : 13, 2, pal.r); P(col === -1 ? 1 : 12, 2, pal.r); P(col === -1 ? 0 : 13, 3, pal.r); }
+        });
+      }
+      const rows = onFoot ? body.rows : body.rows.slice(0, body.upper);
+      for (let ry = 0; ry < rows.length; ry++) for (let rx = 0; rx < rows[ry].length; rx++) { const ch = rows[ry][rx]; if (pal[ch]) P(rx, ry, pal[ch]); }
+      if (R.style === 'ponytail') {
+        const n = 6 + R.tall;
+        for (let i = 0; i < n; i++) { const w = i < 3 ? 3 : i < n - 2 ? 2 : 1, x0 = (w === 3 ? 5 : 6) + (i > 2 ? sway : 0), py = 6 + i + tailY; for (let k = 0; k < w; k++) P(x0 + k, py, k === w - 1 && w > 1 ? pal.H : pal.h); }
+        if (!J.hat) { P(6, 5, '#3a2a20'); P(7, 5, '#3a2a20'); }
+      }
+      if (R.style === 'cat') {
+        const base = body.upper;
+        [[8, 0], [9, 1], [10, 1], [11, 0], [12, -1], [12, -2], [11, -3]].forEach(([a, b], i) => P(a + (i > 2 ? sway : 0), base + b + tailY, i === 6 ? pal.H : pal.h));
+      }
+      if (J.hat) HAT.forEach((r, i) => { for (let c = 0; c < 14; c++) { const ch = r[c]; if (ch !== '.') P(c, i - 5, HAT_PAL[ch]); } });
+      if (R.style === 'cat') [[3, 0], [4, 0], [3, -1], [4, -1], [3, -2], [9, 0], [10, 0], [9, -1], [10, -1], [10, -2]].forEach(([a, b], i) => P(a, b, i === 2 || i === 4 || i === 6 || i === 9 ? pal.H : pal.h));
+      const sleeve = pal[J.main], armL = leg === 'A' ? 1 : 2;
+      for (let i = 0; i < armL; i++) P(3, 11 + i, i === armL - 1 ? pal.s : sleeve);
+      if (!onFoot) {
         drawMount(M, leg, fi, map, Q);
-        Q(0, 2, HC.l); Q(0, 3, HC.k); Q(-1, 3, HC.k); Q(mw - 1, 2, HC.l); Q(mw - 1, 3, HC.k); Q(mw, 3, HC.k);
+        const lc = pal.l || pal.c;
+        Q(0, 2, lc); Q(0, 3, pal.k); Q(-1, 3, pal.k); Q(mw - 1, 2, lc); Q(mw - 1, 3, pal.k); Q(mw, 3, pal.k);
         if (fly) wings(Q, -2, mw + 1, 1);
       }
       const lag = up ? 1 : 0;
-      for (const [a, b, c] of SWORD) P(a, b + lag, c);
+      if (J.staff) {
+        P(10, 10, sleeve); P(11, 10, sleeve); P(12, 10, pal.s);
+        const bottom = onFoot ? body.rows.length - 1 : body.upper + 1;
+        for (let r = -6; r <= bottom; r++) P(13, r + lag, J.staff.wood);
+        if (J.staff.kind === 'leaf') {
+          [[13, -8, '#ffffff'], [12, -8, '#7fd18b'], [14, -8, '#7fd18b'], [13, -9, '#7fd18b'], [13, -7, '#7fd18b'], [11, -9, '#bfe8c4'], [15, -9, '#bfe8c4'], [13, -10, '#bfe8c4']].forEach(([a, b, c]) => P(a, b + lag, c));
+        } else {
+          const fl = Math.floor(t * 8) % 2;
+          [[12, -9], [13, -9], [14, -9], [12, -8], [14, -8], [12, -7], [13, -7], [14, -7], [13, -10]].forEach(([a, b], i) => P(a, b + lag, (i + fl) % 3 ? '#ff7a2a' : '#ffd166'));
+          P(13, -8 + lag, '#fff3c4');
+          if (!still && Math.random() < dt * 9) embers.push({ x: hx + 13 * ps + rnd(-2, 3), y: hy + (-10 + lag) * ps, vy: rnd(-14, -7), life: rnd(.4, .9) });
+        }
+      } else {
+        for (const [a, b, c] of SWORD) P(a, b + lag, c);
+      }
+      embers = embers.filter(p => (p.life -= dt) > 0);
+      for (const p of embers) { p.y += p.vy * dt; x.fillStyle = p.life > .5 ? '#ffd166' : '#ff7a2a'; x.fillRect(Math.round(p.x), Math.round(p.y), 1, 1); }
     }
     function loop(now) {
       if (!running) return;
@@ -217,13 +333,20 @@
     }
     const setMount = id => { mount = MOUNTS.find(m => m.id === id) || MOUNTS[0]; dust = []; };
     const setFly = on => { flying = !!on; dust = []; };
+    const setMinion = id => { minion = MINIONS[id] ? id : ''; };
+    const setLook = l => { look = Object.assign({ race: 'lala', job: 'drk' }, l || {}); embers = []; };
     const pause = () => { running = false; cancelAnimationFrame(raf); };
     const resume = () => { if (running) return; running = true; last = performance.now(); raf = requestAnimationFrame(loop); };
     setZone('meadow');
     raf = requestAnimationFrame(loop);
-    return { setZone, setMount, setFly, pause, resume, ZONES, MOUNTS, zoneForLevel };
+    return { setZone, setMount, setFly, setLook, setMinion, pause, resume, ZONES, MOUNTS, zoneForLevel };
   };
   window.QuestScene.ZONES = ZONES;
   window.QuestScene.MOUNTS = MOUNTS;
+  window.QuestScene.RACES = RACES;
+  window.QuestScene.JOBS = JOBS;
+  window.QuestScene.cheerSVG = cheerSVG;
+  window.QuestScene.MINIONS = MINIONS;
+  window.QuestScene.minionSVG = minionSVG;
   window.QuestScene.zoneForLevel = zoneForLevel;
 })();

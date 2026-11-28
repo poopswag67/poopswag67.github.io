@@ -10,6 +10,11 @@ An offline life-RPG app: quests, story arcs, time played, achievements and loot.
 - **Achievements:** 33 badges with progress bars and a completion percentage. Some unlock titles you can display under your name.
 - **Tap a quest's name** to edit it (name, type, stat, XP, minutes, linked arc).
 - **Imports v1 saves.**
+- **Themes:** Eorzea (FF14-style, default), Azeroth (WoW-style) and Classic pixel, picked in the settings. Each theme has its own look and wording.
+- **Hero looks:** race (Lalafell, Miqo'te, Highlander) and job (Dark Knight, White Mage, Black Mage), plus eight collectible minions unlocked by achievements.
+- **Motivation:** Duty Finder picks a quest for you (+20% EXP), Rested EXP builds up on days off and doubles your next quests, and a little cheer pops up when you finish something.
+- **Summary:** today, this week, this month or all time: totals, highlights, play time by stat, and a compact list of every quest done.
+- **Foldable sections**, remembered per device.
 - **Hero scene:** a tiny tank jogging into the distance. Five zones (Greenwood meadow, Whispering forest, Amber dunes, Frostpeak pass, The citadel road) follow your level, or pick one yourself. Mounts: fluffy runner bird, capybara, war boar, giant snail and shiba inu, and any of them can fly. "Hide scene" collapses it and pauses the animation on that device.
 - **Encrypted sync between devices** through a secret GitHub gist (see below).
 

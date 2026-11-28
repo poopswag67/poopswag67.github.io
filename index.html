@@ -13,36 +13,40 @@
 <meta name="apple-mobile-web-app-title" content="Quest Log">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Lato:wght@400;700;900&family=Pixelify+Sans:wght@500;700&family=Nunito:wght@400;600;800&family=Marcellus+SC&family=Alegreya+Sans:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
-/* VOICE: playful, game-menu crisp, low friction
+/* VOICE: an MMO menu: calm, gilded, readable
    IDEA: a JRPG status screen + quest board + achievements wall for real life
    PICTURE: pixel hero on a stage beside a live character sheet (level, XP, time played, stats)
-   COLOUR and TYPE: deep plum night / lilac day, coral cape, cyan XP, per-stat colours; Pixelify Sans + Nunito
+   COLOUR and TYPE: night navy windows with gold trim / parchment by day; Cinzel titles + Lato
    LAYOUT: hero, quest board (Today first), story arcs, time played, achievements, loot, log, settings */
 :root{color-scheme:light dark;
---bg:light-dark(#f2eefa,#16112a);--panel:light-dark(#ffffff,#231b3f);--edge:light-dark(#2b2140,#5b4b8f);
---ink:light-dark(#1d1530,#f2edff);--mute:light-dark(#5d5478,#aaa0cb);--track:light-dark(#e4def1,#151029);
---stage:light-dark(#d9d0f2,#2e2454);--floor:light-dark(#b8abe3,#3d3070);--xp:#2fc4d3;--coral:#ff5d73;--gold:#e8b931}
+--fh:"Cinzel",Georgia,"Times New Roman",serif;--fb:"Lato",system-ui,-apple-system,"Segoe UI",sans-serif;
+--bg:light-dark(#e8dec7,#0a0f1d);--panel:light-dark(#fbf6ea,#141c33);--panel2:light-dark(#f3ead6,#1b2542);
+--edge:light-dark(#a88a4e,#8a7445);--line:light-dark(#b89a5e,#7d6a43);--rule:light-dark(#e3d6b8,#232d4a);
+--ink:light-dark(#2b2418,#ece4cf);--mute:light-dark(#6e6046,#a69d87);--track:light-dark(#e6dcc4,#0b1124);--title:light-dark(#7a5a1e,#e8d29c);
+--btn:light-dark(#f6eedb,#25304f);--btnh:light-dark(#fffaf0,#2f3c62);--sel:light-dark(#e9d6a4,#3a4a78);
+--stage:#2e2454;--floor:#3d3070;--xp:#5ab4ff;--coral:#e8606e;--gold:#d9b86a;
+--win:0 10px 28px rgba(0,0,0,.28),inset 0 0 0 1px light-dark(rgba(255,255,255,.6),rgba(255,255,255,.05));--btnsh:inset 0 1px 0 light-dark(rgba(255,255,255,.8),rgba(255,255,255,.12))}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
-.px{font-family:"Pixelify Sans",ui-monospace,monospace}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--fb);overflow-x:clip}
+.px{font-family:var(--fb)}
 .wrap{max-width:1100px;margin:0 auto;padding:calc(clamp(16px,3vw,36px) + env(safe-area-inset-top)) max(4vw,14px,env(safe-area-inset-right)) calc(90px + env(safe-area-inset-bottom)) max(4vw,14px,env(safe-area-inset-left))}
 header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:14px}
-header h1{font:700 clamp(28px,5vw,40px)/1.05 "Pixelify Sans",monospace;margin:0}
+header h1{font:700 clamp(28px,5vw,40px)/1.05 var(--fb);margin:0}
 .note{font-size:13px;color:var(--mute)}
-.panel{background:var(--panel);border:3px solid var(--edge);box-shadow:5px 5px 0 var(--edge);padding:clamp(14px,2.4vw,24px)}
+.panel{background:var(--panel);border:1px solid var(--line);box-shadow:var(--win);padding:clamp(14px,2.4vw,24px)}
 .hero{display:block;padding:0}
 /* hero scene: scene.js draws into the canvas and adapts its width to this box */
-.stage{position:relative;background:#2e2454;height:clamp(220px,30vw,340px);border-bottom:3px solid var(--edge);overflow:hidden}
+.stage{position:relative;background:#2e2454;height:clamp(220px,30vw,340px);border-bottom:1px solid var(--line);overflow:hidden}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}
-.badge{position:absolute;z-index:2;top:14px;left:14px;background:var(--coral);color:#fff;border:3px solid var(--edge);padding:4px 10px 2px;font:700 15px/1.2 "Pixelify Sans",monospace}
+.badge{position:absolute;z-index:2;top:14px;left:14px;background:var(--coral);color:#fff;border:1px solid var(--line);padding:4px 10px 2px;font:700 15px/1.2 var(--fb)}
 .badge b{font-size:28px;display:block;line-height:1}
-.daytag{position:absolute;z-index:2;top:14px;right:14px;background:var(--panel);border:3px solid var(--edge);padding:6px 10px 4px;font:700 14px/1.1 "Pixelify Sans",monospace;text-align:right}
+.daytag{position:absolute;z-index:2;top:14px;right:14px;background:var(--panel);border:1px solid var(--line);padding:6px 10px 4px;font:700 14px/1.1 var(--fb);text-align:right}
 .daytag b{display:block;font-size:20px}
-.zname{position:absolute;z-index:2;left:10px;bottom:10px;background:rgba(20,12,40,.72);color:#fff;padding:4px 9px 2px;font:600 13px "Pixelify Sans",monospace;max-width:calc(100% - 20px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.zbanner{position:absolute;z-index:3;left:50%;top:40%;transform:translateX(-50%);background:rgba(20,12,40,.9);color:#fff;border:3px solid #5b4b8f;padding:8px 14px;font:700 16px "Pixelify Sans",monospace;white-space:nowrap;max-width:94%;overflow:hidden;text-overflow:ellipsis;opacity:0;transition:opacity .3s;pointer-events:none}
+.zname{position:absolute;z-index:2;left:10px;bottom:10px;background:rgba(20,12,40,.72);color:#fff;padding:4px 9px 2px;font:600 13px var(--fb);max-width:calc(100% - 20px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zbanner{position:absolute;z-index:3;left:50%;top:40%;transform:translateX(-50%);background:rgba(20,12,40,.9);color:#fff;border:3px solid #5b4b8f;padding:8px 14px;font:700 16px var(--fb);white-space:nowrap;max-width:94%;overflow:hidden;text-overflow:ellipsis;opacity:0;transition:opacity .3s;pointer-events:none}
 .zbanner.on{opacity:1}
 .hero.noscene .stage{display:none}
 .scenebar{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;align-items:center}
@@ -50,35 +54,35 @@ header h1{font:700 clamp(28px,5vw,40px)/1.05 "Pixelify Sans",monospace;margin:0}
 .scenebar button[aria-pressed=true]{background:var(--xp);color:#10202a}
 @media(prefers-reduced-motion:reduce){.toast{animation:none!important}}
 .sheet{padding:clamp(16px,2.6vw,28px)}
-.name{font:700 clamp(28px,4.5vw,40px)/1.05 "Pixelify Sans",monospace;color:var(--ink);background:transparent;border:0;border-bottom:3px dashed transparent;width:100%;padding:0 0 2px}
+.name{font:700 clamp(28px,4.5vw,40px)/1.05 var(--fb);color:var(--ink);background:transparent;border:0;border-bottom:3px dashed transparent;width:100%;padding:0 0 2px}
 .name:hover,.name:focus{border-bottom-color:var(--edge);outline:0}
 .rank{color:var(--mute);font-weight:800;margin:2px 0 14px}
-.xpline{display:flex;justify-content:space-between;gap:8px;font:600 15px/1.3 "Pixelify Sans",monospace;margin-bottom:6px;flex-wrap:wrap}
-.bar{height:14px;background:var(--track);border:3px solid var(--edge);position:relative}
-.bar i{position:absolute;inset:0 auto 0 0;background:var(--xp);transition:width .5s steps(8)}
+.xpline{display:flex;justify-content:space-between;gap:8px;font:600 15px/1.3 var(--fb);margin-bottom:6px;flex-wrap:wrap}
+.bar{height:14px;background:var(--track);border:1px solid var(--line);position:relative}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--xp);transition:width .5s ease}
 .bar.big{height:24px}
 .meta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0 18px}
 .meta div{border:2px solid var(--track);padding:6px 8px}
 .meta small{display:block;font-size:12px;color:var(--mute);font-weight:800}
-.meta b{font:700 18px/1.2 "Pixelify Sans",monospace;white-space:nowrap}
+.meta b{font:700 18px/1.2 var(--fb);white-space:nowrap}
 .stats{display:grid;gap:10px 28px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
 .stat{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:2px 10px;align-items:center}
-.stat .sn{grid-row:span 2;font:700 15px/1 "Pixelify Sans",monospace;color:#fff;background:var(--c);border:3px solid var(--edge);text-align:center;padding:8px 0 6px}
-.stat .sl{font-weight:800;font-size:15px}.stat .sv{font:600 14px "Pixelify Sans",monospace;color:var(--mute);white-space:nowrap}
+.stat .sn{grid-row:span 2;font:700 15px/1 var(--fb);color:#fff;background:var(--c);border:1px solid var(--line);text-align:center;padding:8px 0 6px}
+.stat .sl{font-weight:800;font-size:15px}.stat .sv{font:600 14px var(--fb);color:var(--mute);white-space:nowrap}
 .stat .bar{grid-column:2/4;height:10px;border-width:2px}
-h2{font:700 clamp(22px,3vw,28px)/1.1 "Pixelify Sans",monospace;margin:0}
+h2{font:700 clamp(22px,3vw,28px)/1.1 var(--fb);margin:0}
 section{margin-top:28px}
 .sh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
 .tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 6px 8px 2px;margin-bottom:6px}
 .tab{flex:none}
-button{font:600 15px/1 "Pixelify Sans",monospace;color:var(--ink);background:var(--panel);border:3px solid var(--edge);box-shadow:3px 3px 0 var(--edge);min-height:44px;padding:0 14px;cursor:pointer}
+button{font:600 15px/1 var(--fb);color:var(--ink);background:var(--panel);border:1px solid var(--line);box-shadow:var(--btnsh);min-height:44px;padding:0 14px;cursor:pointer}
 button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--edge)}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.qt:focus-visible{outline:3px solid var(--xp);outline-offset:2px}
 .tab[aria-selected=true]{background:var(--ink);color:var(--panel)}
 .tab small{opacity:.7;margin-left:4px}
 .hint{color:var(--mute);font-size:14px;margin:0 0 10px}
 ul{list-style:none;margin:0;padding:0}
-.q{display:grid;grid-template-columns:44px minmax(0,1fr) auto 44px;gap:12px;align-items:center;padding:10px 0;border-bottom:2px dashed var(--track)}
+.q{display:grid;grid-template-columns:44px minmax(0,1fr) auto 44px;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--rule)}
 .q:last-child{border-bottom:0}
 .chk,.tmr{width:44px;padding:0;display:grid;place-items:center}
 .tmr{box-shadow:none;border-width:2px;color:var(--mute)}
@@ -86,89 +90,310 @@ ul{list-style:none;margin:0;padding:0}
 .done .qt b{text-decoration:line-through;opacity:.6}
 .qt{cursor:pointer;-webkit-user-select:none;user-select:none}
 .qt b{font-weight:800;display:block;line-height:1.3}
-.chip{display:inline-flex;align-items:center;gap:5px;font:600 12px "Pixelify Sans",monospace;color:var(--mute);margin:2px 8px 0 0}
+.chip{display:inline-flex;align-items:center;gap:5px;font:600 12px var(--fb);color:var(--mute);margin:2px 8px 0 0}
 .chip.c::before{content:"";width:9px;height:9px;background:var(--c)}
-.qx{font:700 15px/1.2 "Pixelify Sans",monospace;white-space:nowrap;text-align:right}
+.qx{font:700 15px/1.2 var(--fb);white-space:nowrap;text-align:right}
 .qx small{display:block;color:var(--mute);font-size:12px}
 .boss .qx{color:var(--coral)}
 .boss:not(.done) .chk{border-color:var(--coral)}
 .empty{color:var(--mute);padding:14px 0}
-.clear{background:var(--xp);color:#10202a;font:700 18px "Pixelify Sans",monospace;padding:14px;border:3px solid var(--edge);text-align:center;margin-bottom:8px}
-details.cleared{margin-top:10px}details.cleared summary{font:600 15px "Pixelify Sans",monospace;color:var(--mute);cursor:pointer;min-height:44px;display:flex;align-items:center}
+.clear{background:var(--xp);color:#10202a;font:700 18px var(--fb);padding:14px;border:1px solid var(--line);text-align:center;margin-bottom:8px}
+details.cleared{margin-top:10px}details.cleared summary{font:600 15px var(--fb);color:var(--mute);cursor:pointer;min-height:44px;display:flex;align-items:center}
 form.add{display:grid;grid-template-columns:minmax(0,1fr) 110px auto;gap:8px;margin-top:14px}
-input,select,textarea{font:16px Nunito,sans-serif;color:var(--ink);background:var(--bg);border:3px solid var(--edge);min-height:44px;padding:0 10px;width:100%}
+input,select,textarea{font:16px var(--fb);color:var(--ink);background:var(--bg);border:1px solid var(--line);min-height:44px;padding:0 10px;width:100%}
 textarea{padding:8px 10px}
 .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;margin-top:28px}
 .cols section{margin-top:0}
-.arc{border:3px solid var(--edge);padding:14px;margin-bottom:12px}
-.arc h3{font:700 20px/1.2 "Pixelify Sans",monospace;margin:0;cursor:pointer}
+.arc{border:1px solid var(--line);padding:14px;margin-bottom:12px}
+.arc h3{font:700 20px/1.2 var(--fb);margin:0;cursor:pointer}
 .arc .why{color:var(--mute);font-style:italic;margin:2px 0 10px}
-.arc .row2{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font:600 14px "Pixelify Sans",monospace;margin:8px 0 0;color:var(--mute)}
+.arc .row2{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font:600 14px var(--fb);margin:8px 0 0;color:var(--mute)}
 .arc .bar i{background:var(--coral)}
-.big{font:700 clamp(34px,6vw,48px)/1 "Pixelify Sans",monospace}
-.wk{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;align-items:end;height:130px;margin:16px 0 4px;border-bottom:3px solid var(--edge)}
-.wk div{background:var(--xp);border:2px solid var(--edge);border-bottom:0;min-height:3px;position:relative}
+.big{font:700 clamp(34px,6vw,48px)/1 var(--fb)}
+.wk{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;align-items:end;height:130px;margin:16px 0 4px;border-bottom:1px solid var(--line)}
+.wk div{background:var(--xp);border:1px solid var(--line);border-bottom:0;min-height:3px;position:relative}
 .wk div.now{background:var(--coral)}
-.wkl{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;font:600 11px "Pixelify Sans",monospace;color:var(--mute);text-align:center}
+.wkl{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;font:600 11px var(--fb);color:var(--mute);text-align:center}
 .split{display:grid;gap:8px;margin-top:16px}
 .split .r{display:grid;grid-template-columns:70px minmax(0,1fr) 64px;gap:10px;align-items:center;font-size:14px}
-.split .r b{font:700 14px "Pixelify Sans",monospace}.split .r span{text-align:right;font:600 14px "Pixelify Sans",monospace;white-space:nowrap}
+.split .r b{font:700 14px var(--fb)}.split .r span{text-align:right;font:600 14px var(--fb);white-space:nowrap}
 .ach{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-.a{border:3px solid var(--edge);padding:10px;display:grid;grid-template-columns:34px minmax(0,1fr);gap:4px 10px;align-items:start}
+.a{border:1px solid var(--line);padding:10px;display:grid;grid-template-columns:34px minmax(0,1fr);gap:4px 10px;align-items:start}
 .a svg{width:34px;height:34px;color:var(--gold)}
-.a b{font:700 14px/1.2 "Pixelify Sans",monospace;display:block}
+.a b{font:700 14px/1.2 var(--fb);display:block}
 .a p{margin:0;font-size:12.5px;color:var(--mute);line-height:1.35}
 .a .bar{grid-column:1/-1;height:8px;border-width:2px;margin-top:4px}.a .bar i{background:var(--gold)}
 .a.lock{opacity:.55}.a.lock svg{color:var(--mute)}
 .a.got{background:light-dark(#fff8dc,#2f2650)}
-.loot li{display:grid;grid-template-columns:58px minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:9px 0;border-bottom:2px dashed var(--track)}
-.lv{font:700 14px "Pixelify Sans",monospace;text-align:center;border:3px solid var(--edge);padding:6px 0 4px;white-space:nowrap}
+.loot li{display:grid;grid-template-columns:58px minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--rule)}
+.lv{font:700 14px var(--fb);text-align:center;border:1px solid var(--line);padding:6px 0 4px;white-space:nowrap}
 .loot .open .lv{background:var(--coral);color:#fff}
 .loot .locked{opacity:.55}.loot .claimed span.t{text-decoration:line-through;opacity:.6}
-.tag{font:600 13px "Pixelify Sans",monospace;color:var(--mute);white-space:nowrap}
+.tag{font:600 13px var(--fb);color:var(--mute);white-space:nowrap}
 .del{width:44px;padding:0;color:var(--coral)}
 form.addr{grid-template-columns:80px minmax(0,1fr) auto}
-.log li{display:flex;gap:10px;padding:7px 0;border-bottom:2px dashed var(--track);font-size:15px}
-.log .g{font:700 14px "Pixelify Sans",monospace;white-space:nowrap;min-width:72px}
+.log li{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid var(--rule);font-size:15px}
+.log .g{font:700 14px var(--fb);white-space:nowrap;min-width:72px}
 .log .w{margin-left:auto;color:var(--mute);font-size:13px;white-space:nowrap}
-details.set summary{cursor:pointer;font:700 18px "Pixelify Sans",monospace;min-height:44px;display:flex;align-items:center}
+details.set summary{cursor:pointer;font:700 18px var(--fb);min-height:44px;display:flex;align-items:center}
 .ren{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0 16px}
 label.l{font-size:13px;color:var(--mute);font-weight:800;display:block;margin-bottom:3px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .danger{color:var(--coral)}
-.syncbox{border:3px solid var(--edge);padding:14px;margin:0 0 16px}
-.syncbox h3{font:700 18px "Pixelify Sans",monospace;margin:0 0 6px}
+.syncbox{border:1px solid var(--line);padding:14px;margin:0 0 16px}
+.syncbox h3{font:700 18px var(--fb);margin:0 0 6px}
 .syncbox a{color:var(--xp)}
 .steps{margin:6px 0 12px;padding-left:20px}
 .two2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:10px}
 @media(max-width:600px){.two2{grid-template-columns:minmax(0,1fr)}}
 .toasts{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);display:grid;gap:8px;z-index:20;pointer-events:none;width:max-content;max-width:92vw}
-.toast{background:var(--ink);color:var(--panel);font:700 17px "Pixelify Sans",monospace;padding:10px 16px;border:3px solid var(--edge);animation:up .25s steps(3)}
+.toast{background:var(--ink);color:var(--panel);font:700 17px var(--fb);padding:10px 16px;border:1px solid var(--line);animation:up .25s ease}
 .toast.gold{background:var(--gold);color:#1d1530}
 @keyframes up{from{transform:translateY(12px);opacity:0}}
-.timer{position:fixed;left:0;right:0;bottom:0;z-index:15;background:var(--ink);color:var(--panel);border-top:3px solid var(--edge);padding:10px max(4vw,14px) calc(10px + env(safe-area-inset-bottom));display:none;align-items:center;gap:12px;flex-wrap:wrap}
+.timer{position:fixed;left:0;right:0;bottom:0;z-index:15;background:var(--ink);color:var(--panel);border-top:1px solid var(--line);padding:10px max(4vw,14px) calc(10px + env(safe-area-inset-bottom));display:none;align-items:center;gap:12px;flex-wrap:wrap}
 .timer.on{display:flex}
 .timer .tt{flex:1 1 160px;font-weight:800;line-height:1.25}.timer .tt small{display:block;opacity:.75;font-weight:600}
-.timer .clock{font:700 28px "Pixelify Sans",monospace;white-space:nowrap}
+.timer .clock{font:700 28px var(--fb);white-space:nowrap}
 .timer button{background:var(--xp);color:#10202a}.timer button.x{background:transparent;color:var(--panel);border-color:var(--panel);box-shadow:none}
 .modal{position:fixed;inset:0;background:rgba(15,8,30,.6);display:none;place-items:center;z-index:30;padding:16px;overflow-y:auto}
 .modal.on{display:grid}
 .modal>.panel{max-width:420px;width:100%}
-.lvlup{text-align:center}.lvlup h3{font:700 44px/1 "Pixelify Sans",monospace;margin:4px 0 6px;color:var(--coral)}
+.lvlup{text-align:center}.lvlup h3{font:700 44px/1 var(--fb);margin:4px 0 6px;color:var(--coral)}
 .lvlup p{margin:6px 0 16px}
 .ed{display:grid;gap:10px}.ed .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
-.ed h3{font:700 22px "Pixelify Sans",monospace;margin:0}
+.ed h3{font:700 22px var(--fb);margin:0}
 @media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.stage{height:230px}
 .meta{grid-template-columns:repeat(2,minmax(0,1fr))}
 form.add{grid-template-columns:minmax(0,1fr) 92px}form.add button{grid-column:1/-1}
 .q{grid-template-columns:44px minmax(0,1fr) auto;gap:10px}.q .tmr{display:none}
 .wk{height:100px}}
+
+/* ---- FF-style window theme ---- */
+body{background:var(--bg);font-size:16px}
+header h1,h2,.name,.lvlup h3,.ed h3,.syncbox h3,.arc h3,.big,.clear{font-family:var(--fh)}
+header h1{font-weight:700;letter-spacing:.04em;color:var(--title)}
+.panel{border-radius:8px;background:var(--panel)}
+section.panel,.panel.hero{overflow:hidden}
+.panel>.sh,.sheet>.sh{margin:calc(-1*clamp(14px,2.4vw,24px)) calc(-1*clamp(14px,2.4vw,24px)) 14px;padding:10px clamp(14px,2.4vw,24px);background:linear-gradient(90deg,light-dark(rgba(184,154,94,.22),rgba(217,184,106,.16)),transparent 75%);border-bottom:1px solid var(--line)}
+.sheet>.sh{margin:calc(-1*clamp(16px,2.6vw,28px)) calc(-1*clamp(16px,2.6vw,28px)) 12px;padding:10px clamp(16px,2.6vw,28px)}
+h2{font-weight:600;font-size:clamp(19px,2.4vw,22px);letter-spacing:.05em;color:var(--title)}
+.sh h2{cursor:pointer;flex:1 1 auto}
+.fold{width:34px;min-height:34px;padding:0;display:grid;place-items:center;border-radius:50%;flex:none}
+.fold svg{transition:transform .2s}
+.folded>.sh .fold svg{transform:rotate(-90deg)}
+.folded>.fold-body{display:none}
+.folded>.sh{margin-bottom:calc(-1*clamp(14px,2.4vw,24px))}
+.sheet.folded>.sh{margin-bottom:calc(-1*clamp(16px,2.6vw,28px))}
+button{font:700 14px/1 var(--fb);letter-spacing:.02em;background:var(--btn);border-radius:6px;transition:background .15s,border-color .15s}
+button:hover{background:var(--btnh);border-color:var(--gold)}
+button:active{transform:translateY(1px);box-shadow:none}
+.tab[aria-selected=true]{background:var(--sel);color:var(--title);border-color:var(--gold)}
+input,select,textarea{border-radius:6px;background:light-dark(#fffdf6,#0c1328)}
+.name{font-weight:700;font-size:clamp(26px,4vw,36px);color:var(--title);letter-spacing:.03em}
+.name:hover,.name:focus{border-bottom:1px solid var(--line)}
+.charhead{gap:12px;flex-wrap:nowrap}.charhead .name{flex:1 1 0;width:auto}
+.rank{font-weight:700}
+.bar{border-radius:999px;overflow:hidden}
+.bar i{border-radius:999px;background:linear-gradient(90deg,#2f7fe0,#8fd0ff)}
+.bar.big{height:16px}
+.meta div{border-radius:6px;background:var(--panel2);border:1px solid var(--rule)}
+.meta b{font-weight:900}
+.stat .sn{border-radius:6px;border:1px solid rgba(0,0,0,.25);font-weight:900;letter-spacing:.04em;text-shadow:0 1px 0 rgba(0,0,0,.3)}
+.stat .bar i{background:var(--c)!important}
+.stage{border-bottom:1px solid var(--gold)}
+.badge,.daytag{background:rgba(8,12,26,.82);color:#f3e3b6;border:1px solid #c9a861;border-radius:6px;font-family:var(--fh);font-weight:600;padding:5px 10px 4px}
+.badge b,.daytag b{font-family:var(--fb);font-weight:900;color:#fff}
+.zname{background:rgba(8,12,26,.78);border:1px solid rgba(201,168,97,.6);border-radius:4px;font:700 12px var(--fb);letter-spacing:.03em}
+.zbanner{background:rgba(8,12,26,.9);border:1px solid #c9a861;border-radius:6px;font:600 17px var(--fh);color:#f3e3b6;letter-spacing:.04em}
+.scenebar button[aria-pressed=true]{background:var(--sel);color:var(--title);border-color:var(--gold)}
+.chk{border-radius:6px}
+.done .chk{background:var(--gold);color:#1d1530;border-color:var(--gold)}
+.qt b{font-weight:700}
+.chip{font-weight:700;font-size:12px}
+.chip.c::before{border-radius:2px}
+.qx{font-weight:900}
+.clear{background:linear-gradient(90deg,transparent,light-dark(rgba(184,154,94,.25),rgba(217,184,106,.2)),transparent);color:var(--title);border:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-weight:600;letter-spacing:.05em}
+.arc,.a,.syncbox{border-radius:8px;background:var(--panel2)}
+.arc h3{font-weight:600;color:var(--title);letter-spacing:.03em}
+.arc .bar i{background:linear-gradient(90deg,#b0802f,#f0d28a)}
+.big{font-size:clamp(22px,3.4vw,30px);font-weight:600;color:var(--title);line-height:1.2}
+.wk{border-bottom:1px solid var(--line)}
+.wk div{border-radius:4px 4px 0 0;background:linear-gradient(#8fd0ff,#2f7fe0);border:0}
+.wk div.now{background:linear-gradient(#f0d28a,#b0802f)}
+.a b{font-weight:900}
+.a.got{background:light-dark(#f7ecd0,#2a2a3e);border-color:var(--gold)}
+.a .bar i{background:linear-gradient(90deg,#b0802f,#f0d28a)}
+.lv{border-radius:6px;font-weight:900}
+.loot .open .lv{background:var(--gold);color:#1d1530;border-color:var(--gold)}
+.log .g{font-weight:900}
+.toast{background:rgba(8,12,26,.92);color:#f3e3b6;border:1px solid #c9a861;border-radius:6px;font:700 15px var(--fb);letter-spacing:.02em;box-shadow:0 8px 20px rgba(0,0,0,.35)}
+.toast.gold{background:linear-gradient(#e8cf8c,#c79f4c);color:#1d1530;border-color:#f3e3b6}
+.timer{background:#0b1124;color:#ece4cf;border-top:1px solid var(--gold)}
+.timer .clock{font-weight:900}
+.timer button{background:var(--gold);color:#1d1530;border-color:var(--gold)}.timer button.x{color:#ece4cf;border-color:#ece4cf}
+.modal{background:rgba(4,6,14,.65)}
+.lvlup .px{font:600 16px var(--fh);letter-spacing:.2em;color:var(--mute)}
+.lvlup h3{font-weight:700;font-size:46px;color:var(--title);text-shadow:0 0 18px rgba(217,184,106,.55);letter-spacing:.06em}
+.ed h3{font-weight:600;color:var(--title)}
+.syncbox h3{font-weight:600;color:var(--title)}
+.syncbox a{color:light-dark(#2f6fc0,#8fd0ff)}
+.sumtiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0 18px}
+.sumtiles div{border-radius:6px;background:var(--panel2);border:1px solid var(--rule);padding:8px 10px}
+.sumtiles small{display:block;font-size:12px;color:var(--mute);font-weight:700}.sumtiles b{font:900 22px/1.2 var(--fb);white-space:nowrap}
+.sumcols{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:24px}
+.subh{font:600 16px var(--fh);color:var(--title);letter-spacing:.04em;margin:0 0 8px}
+.hl li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;align-items:start;padding:7px 0;border-bottom:1px solid var(--rule)}
+.hl li:last-child{border-bottom:0}.hl svg{width:20px;height:20px;color:var(--gold);margin-top:1px}
+.cheer{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:calc(150px + env(safe-area-inset-bottom));z-index:25;display:flex;align-items:flex-end;gap:4px;pointer-events:none;opacity:0;transform:translateY(40px) scale(.5);transform-origin:100% 100%;transition:opacity .2s,transform .4s cubic-bezier(.3,1.6,.5,1)}
+.cheer.on{opacity:1;transform:none}
+.cheer svg{width:84px;height:auto;filter:drop-shadow(0 4px 8px rgba(0,0,0,.45))}
+.cheer.on svg{animation:hop .45s ease .35s 2}
+@keyframes hop{50%{transform:translateY(-8px)}}
+.cheer .bubble{background:rgba(8,12,26,.94);color:#f3e3b6;border:1px solid #c9a861;border-radius:12px 12px 2px 12px;padding:7px 11px;font:700 14px var(--fb);margin-bottom:58px;white-space:nowrap}
+@media(prefers-reduced-motion:reduce){.cheer{transition:opacity .2s;transform:none}.cheer.on svg{animation:none}}
+@media(max-width:600px){.sumtiles{grid-template-columns:repeat(2,minmax(0,1fr))}.sumcols{grid-template-columns:minmax(0,1fr)}}
+
+/* ---- merged messages ---- */
+.toast .tl+.tl{margin-top:5px;padding-top:5px;border-top:1px solid rgba(255,255,255,.14)}
+.toast .tl.gold{color:#f0d28a}
+.toast .tl.gold::before{content:"★ "}
+
+/* ---- Theme: Classic pixel (the original look) ---- */
+:root[data-skin=pixel]{--fh:"Pixelify Sans",ui-monospace,monospace;--fb:"Nunito",system-ui,sans-serif;
+--bg:light-dark(#f2eefa,#16112a);--panel:light-dark(#ffffff,#231b3f);--panel2:light-dark(#ffffff,#231b3f);--edge:light-dark(#2b2140,#5b4b8f);--line:light-dark(#2b2140,#5b4b8f);--rule:light-dark(#e4def1,#151029);
+--ink:light-dark(#1d1530,#f2edff);--mute:light-dark(#5d5478,#aaa0cb);--track:light-dark(#e4def1,#151029);--title:light-dark(#1d1530,#f2edff);
+--btn:light-dark(#ffffff,#231b3f);--btnh:light-dark(#ffffff,#231b3f);--sel:light-dark(#1d1530,#f2edff);--xp:#2fc4d3;--coral:#ff5d73;--gold:#e8b931;
+--win:5px 5px 0 light-dark(#2b2140,#5b4b8f);--btnsh:3px 3px 0 light-dark(#2b2140,#5b4b8f)}
+[data-skin=pixel] .panel,[data-skin=pixel] .arc,[data-skin=pixel] .a,[data-skin=pixel] .syncbox{border-width:3px;border-radius:0}
+[data-skin=pixel] .panel>.sh,[data-skin=pixel] .sheet>.sh{background:none;border-bottom:0;padding-bottom:0}
+[data-skin=pixel] .folded>.sh{padding-bottom:10px}
+[data-skin=pixel] h2,[data-skin=pixel] .name,[data-skin=pixel] header h1{letter-spacing:0;font-weight:700;color:var(--ink)}
+[data-skin=pixel] button{border-width:3px;border-radius:0;font:600 15px/1 var(--fh);letter-spacing:0}
+[data-skin=pixel] button:hover{border-color:var(--line)}
+[data-skin=pixel] button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--line)}
+[data-skin=pixel] .fold{border-radius:0}
+[data-skin=pixel] .tab[aria-selected=true]{background:var(--ink);color:var(--panel);border-color:var(--line)}
+[data-skin=pixel] input,[data-skin=pixel] select,[data-skin=pixel] textarea{border-width:3px;border-radius:0;background:var(--bg)}
+[data-skin=pixel] .bar{border:3px solid var(--line);border-radius:0}
+[data-skin=pixel] .bar i{border-radius:0;background:var(--xp)}
+[data-skin=pixel] .arc .bar i{background:var(--coral)}
+[data-skin=pixel] .a .bar i{background:var(--gold)}
+[data-skin=pixel] .stat .bar,[data-skin=pixel] .a .bar{border-width:2px}
+[data-skin=pixel] .meta div,[data-skin=pixel] .sumtiles div{border-radius:0;border:2px solid var(--track);background:none}
+[data-skin=pixel] .meta b,[data-skin=pixel] .sumtiles b,[data-skin=pixel] .qx,[data-skin=pixel] .lv,[data-skin=pixel] .log .g{font-family:var(--fh)}
+[data-skin=pixel] .stat .sn{border:3px solid var(--line);border-radius:0;font-family:var(--fh);text-shadow:none}
+[data-skin=pixel] .chk{border-radius:0}
+[data-skin=pixel] .done .chk{background:var(--xp);color:#10202a;border-color:var(--line)}
+[data-skin=pixel] .clear{background:var(--xp);color:#10202a;border:3px solid var(--line);font:700 18px var(--fh)}
+[data-skin=pixel] .a.got{background:light-dark(#fff8dc,#2f2650);border-color:var(--line)}
+[data-skin=pixel] .lv{border:3px solid var(--line);border-radius:0}
+[data-skin=pixel] .loot .open .lv{background:var(--coral);color:#fff}
+[data-skin=pixel] .wk div{border-radius:0;background:var(--xp);border:2px solid var(--line);border-bottom:0}
+[data-skin=pixel] .wk div.now{background:var(--coral)}
+[data-skin=pixel] .stage{border-bottom:3px solid var(--line)}
+[data-skin=pixel] .badge{background:var(--coral);color:#fff;border:3px solid var(--line);border-radius:0;font-family:var(--fh)}
+[data-skin=pixel] .daytag{background:var(--panel);color:var(--ink);border:3px solid var(--line);border-radius:0;font-family:var(--fh)}
+[data-skin=pixel] .badge b,[data-skin=pixel] .daytag b{font-family:var(--fh);color:inherit}
+[data-skin=pixel] .zname,[data-skin=pixel] .zbanner{border-radius:0;font-family:var(--fh)}
+[data-skin=pixel] .toast{background:var(--ink);color:var(--panel);border:3px solid var(--line);border-radius:0;font:700 16px var(--fh);box-shadow:none}
+[data-skin=pixel] .toast .tl.gold{color:var(--gold)}
+[data-skin=pixel] .timer{background:var(--ink);color:var(--panel);border-top:3px solid var(--line)}
+[data-skin=pixel] .timer button{background:var(--xp);color:#10202a}
+[data-skin=pixel] .lvlup .px{font:600 18px var(--fh);letter-spacing:0;color:var(--ink)}
+[data-skin=pixel] .lvlup h3{color:var(--coral);text-shadow:none;letter-spacing:0}
+[data-skin=pixel] .cheer .bubble{border-radius:0;border:3px solid #5b4b8f;font-family:var(--fh)}
+[data-skin=pixel] .subh,[data-skin=pixel] .arc h3,[data-skin=pixel] .big{color:var(--ink);letter-spacing:0}
+
+/* ---- Theme: Azeroth (WoW-style) ---- */
+:root[data-skin=wow]{--fh:"Marcellus SC","Marcellus",Georgia,serif;--fb:"Alegreya Sans",system-ui,sans-serif;
+--bg:light-dark(#cdb88d,#0c0906);--panel:light-dark(#efdfb8,#1c1510);--panel2:light-dark(#e6d3a6,#271d14);--edge:#8b6a2f;--line:light-dark(#8b6a2f,#9c7731);--rule:light-dark(#d4bf90,#33261a);
+--ink:light-dark(#3b2412,#f0e6d2);--mute:light-dark(#6b5030,#b3a58a);--track:light-dark(#d9c49a,#0d0906);--title:light-dark(#7a3e0a,#ffd100);
+--btn:#7a1414;--btnh:#9a1c1c;--sel:light-dark(#d9b45a,#4a3418);--xp:#8a4fe0;--coral:#d33a2c;--gold:#ffd100;
+--win:0 10px 28px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,209,0,.15),inset 0 0 0 4px light-dark(rgba(0,0,0,.05),rgba(0,0,0,.45));--btnsh:inset 0 1px 0 rgba(255,255,255,.2),0 1px 2px rgba(0,0,0,.6)}
+[data-skin=wow] body{font-size:17px}
+[data-skin=wow] .panel{border:2px solid var(--line);border-radius:4px}
+[data-skin=wow] .panel>.sh,[data-skin=wow] .sheet>.sh{background:linear-gradient(light-dark(#dcc48f,#2c1f13),light-dark(#cfb47c,#1c1510));border-bottom:2px solid var(--line)}
+[data-skin=wow] h2,[data-skin=wow] header h1,[data-skin=wow] .name{font-weight:400;letter-spacing:.03em;color:var(--title);text-shadow:0 1px 0 light-dark(rgba(255,255,255,.4),#000)}
+[data-skin=wow] button{background:linear-gradient(#a52323,#6a0f0f);color:#ffd100;border:1px solid #c9a227;border-radius:4px;font:400 15px/1 var(--fh);letter-spacing:.03em;text-shadow:0 1px 0 #000}
+[data-skin=wow] button:hover{background:linear-gradient(#c12b2b,#821414);border-color:#ffd100}
+[data-skin=wow] .chk,[data-skin=wow] .tmr,[data-skin=wow] .fold,[data-skin=wow] .del{background:var(--panel2);color:var(--ink);text-shadow:none;border-color:var(--line)}
+[data-skin=wow] .done .chk{background:#ffd100;color:#2a1a08;border-color:#c9a227}
+[data-skin=wow] .tab{background:linear-gradient(light-dark(#e9d8ad,#2c2118),light-dark(#d9c49a,#1c1510));color:var(--ink);text-shadow:none;border-color:var(--line)}
+[data-skin=wow] .tab[aria-selected=true]{background:linear-gradient(#4a3418,#2a1d12);color:#ffd100;border-color:#ffd100}
+[data-skin=wow] input,[data-skin=wow] select,[data-skin=wow] textarea{border-radius:3px;background:light-dark(#fbf1d8,#0f0b08);border-color:var(--line)}
+[data-skin=wow] #board{--panel:#efdfb8;--panel2:#e6d3a6;--ink:#3b2412;--mute:#6b5030;--rule:#d4bf90;--title:#7a3e0a;--track:#d9c49a;color:var(--ink);background:var(--panel)}
+[data-skin=wow] #board>.sh{background:linear-gradient(#dcc48f,#cfb47c)}
+[data-skin=wow] #board .tab{background:linear-gradient(#e9d8ad,#d9c49a);color:#3b2412}
+[data-skin=wow] #board .tab[aria-selected=true]{background:linear-gradient(#4a3418,#2a1d12);color:#ffd100}
+[data-skin=wow] #board input,[data-skin=wow] #board select{background:#fbf1d8;color:#3b2412}
+[data-skin=wow] #board .chk,[data-skin=wow] #board .tmr{background:#e6d3a6;color:#3b2412}
+[data-skin=wow] #board .done .chk{background:#ffd100;color:#2a1a08}
+[data-skin=wow] #board h2{text-shadow:0 1px 0 rgba(255,255,255,.4)}
+[data-skin=wow] .bar{border:1px solid #000;background:#0d0906;border-radius:2px}
+[data-skin=wow] .bar i{border-radius:0;background:linear-gradient(#b07cff,#5b2b9a)}
+[data-skin=wow] .a .bar i{background:linear-gradient(#5fd85f,#1f7a1f)}
+[data-skin=wow] .arc .bar i{background:linear-gradient(#ffe066,#b8860b)}
+[data-skin=wow] .meta div,[data-skin=wow] .sumtiles div,[data-skin=wow] .arc,[data-skin=wow] .a,[data-skin=wow] .syncbox{border-radius:3px;border:1px solid var(--line)}
+[data-skin=wow] .stat .sn{border-radius:3px;border:1px solid #000}
+[data-skin=wow] .a.got{background:light-dark(#f3e2b0,#2e2412);border-color:#ffd100}
+[data-skin=wow] .a svg,[data-skin=wow] .hl svg{color:#ffd100}
+[data-skin=wow] .lv{border-radius:3px}
+[data-skin=wow] .loot .open .lv{background:#ffd100;color:#2a1a08;border-color:#c9a227}
+[data-skin=wow] .stage{border-bottom:2px solid #c9a227}
+[data-skin=wow] .badge,[data-skin=wow] .daytag{background:rgba(0,0,0,.75);color:#ffd100;border:2px solid #c9a227;border-radius:50% / 40%;font:400 14px var(--fh);text-align:center;min-width:54px}
+[data-skin=wow] .badge b,[data-skin=wow] .daytag b{color:#fff;font-family:var(--fh);font-weight:400}
+[data-skin=wow] .zname{background:rgba(0,0,0,.65);border:1px solid #c9a227;color:#ffd100;font-family:var(--fh);font-weight:400}
+[data-skin=wow] .zbanner{background:none;border:0;color:#ffd100;font:400 clamp(20px,3vw,30px) var(--fh);text-shadow:0 2px 4px #000,0 0 2px #000,0 0 1px #000}
+[data-skin=wow] .clear{color:#7a3e0a;font-family:var(--fh);font-weight:400}
+[data-skin=wow] .toast{background:rgba(0,0,0,.82);color:#ffd100;border:1px solid #c9a227;border-radius:4px;font:400 16px var(--fh);text-shadow:0 1px 0 #000}
+[data-skin=wow] .toast .tl.gold{color:#fff}
+[data-skin=wow] .timer{background:#120c08;border-top:2px solid #c9a227}
+[data-skin=wow] .timer button{background:linear-gradient(#a52323,#6a0f0f);color:#ffd100;border-color:#c9a227}
+[data-skin=wow] .lvlup .px{font:400 18px var(--fh);letter-spacing:.15em;color:var(--mute)}
+[data-skin=wow] .lvlup h3{font:400 52px var(--fh);color:#ffd100;text-shadow:0 0 18px rgba(255,209,0,.6),0 2px 0 #000}
+[data-skin=wow] .cheer .bubble{background:#fff;color:#2a1a08;border:2px solid #2a1a08;font:700 15px var(--fb)}
+[data-skin=wow] .subh,[data-skin=wow] .arc h3,[data-skin=wow] .big{font-weight:400;color:var(--title)}
+input.name,[data-skin] input.name{background:transparent;border:0;border-bottom:1px solid transparent;border-radius:0}
+input.name:hover,input.name:focus{border-bottom-color:var(--line)}
+.dg{display:grid;grid-template-columns:120px minmax(0,1fr);gap:10px;align-items:start;padding:8px 0;border-bottom:1px solid var(--rule)}
+.dg:last-child{border-bottom:0}.dg>b{font-size:13px;color:var(--mute);padding-top:4px}
+.dchips{display:flex;flex-wrap:wrap;gap:6px}
+.dchip{display:inline-flex;align-items:center;gap:6px;font-size:14px;line-height:1.2;padding:4px 9px;border-radius:999px;background:var(--panel2);border:1px solid var(--rule)}
+.dchip::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c);flex:none}
+.dchip em{font-style:normal;font-weight:900;color:var(--title)}
+[data-skin=pixel] .dchip{border-radius:0;border:2px solid var(--track)}[data-skin=pixel] .dchip::before{border-radius:0}
+[data-skin=wow] .dchip{border-radius:3px;border-color:var(--line)}
+@media(max-width:600px){.dg{grid-template-columns:minmax(0,1fr);gap:6px}}
+.scenebar select{flex:1 1 130px}
+.dfbtn{margin-left:auto;background:var(--sel);color:var(--title);border-color:var(--gold)}
+.dfwin{text-align:center;max-width:400px}
+.dfready{font:600 15px var(--fh);letter-spacing:.18em;color:var(--mute);text-transform:uppercase}
+.dfwin h3{font:600 26px/1.2 var(--fh);color:var(--title);margin:8px 0 4px}
+.dfmeta{color:var(--mute);margin:0 0 14px}
+.dfbar{height:6px;border-radius:999px;background:var(--track);overflow:hidden;margin:0 0 16px}.dfbar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#2f7fe0,#8fd0ff)}
+.dfgo{background:var(--sel);color:var(--title);border-color:var(--gold);min-width:130px}
+.dfre{background:none;border:0;box-shadow:none;color:var(--mute);margin-top:6px;font-size:13px;text-decoration:underline}
+.bar .restbar{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(90deg,rgba(143,208,255,.55) 0 6px,rgba(143,208,255,.3) 6px 12px);transition:left .5s,width .5s}
+.restt{color:#8fd0ff;font-weight:700}
+.mn{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+.mni{display:grid;justify-items:center;gap:4px;padding:10px 6px;min-height:0;text-align:center;font-weight:700;line-height:1.2}
+.mni svg{width:44px;height:44px}.mni small{font-weight:400;font-size:12px;color:var(--mute)}
+.mni[aria-pressed=true]{border-color:var(--gold);background:var(--sel)}
+.mni.lock{opacity:.55;cursor:default}
+[data-skin=pixel] .dfbtn,[data-skin=pixel] .dfgo{background:var(--xp);color:#10202a}
+[data-skin=pixel] .dfbar{border-radius:0;border:2px solid var(--line)}[data-skin=pixel] .dfbar i{background:var(--xp)}
+[data-skin=pixel] .restt{color:#2f9fb0}
+[data-skin=wow] .dfbtn{background:linear-gradient(#a52323,#6a0f0f);color:#ffd100}
+[data-skin=wow] .dfready{color:#ffd100;font-weight:400}
+[data-skin=wow] .dfbar i{background:linear-gradient(#ffe066,#b8860b)}
+[data-skin=wow] .restbar{background:repeating-linear-gradient(90deg,rgba(80,140,255,.6) 0 6px,rgba(80,140,255,.35) 6px 12px)}
+[data-skin=wow] .restt{color:#6aa8ff}
 </style>
 </head>
 <body>
 <div class="wrap">
-<header><h1>Quest Log</h1><span class="note" id="sync">Loading save…</span></header>
+<header><h1>Quest Log</h1><span class="note" id="sync">Data Center: connecting…</span></header>
 
 <div class="panel hero" id="hero">
   <div class="stage" id="stage">
@@ -178,13 +403,13 @@ form.add{grid-template-columns:minmax(0,1fr) 92px}form.add button{grid-column:1/
     <div class="zname" id="zname"></div>
     <div class="zbanner" id="zbanner" role="status"></div>
   </div>
-  <div class="sheet">
-    <input class="name" id="name" aria-label="Character name" maxlength="28">
+  <div class="sheet" data-fold="character">
+    <div class="sh charhead"><input class="name" id="name" aria-label="Character name" maxlength="28"></div>
     <div class="rank" id="rank">Novice</div>
-    <div class="xpline"><span id="xptext">0 / 100 XP</span><span id="tonext"></span></div>
-    <div class="bar big"><i id="xpbar" style="width:0"></i></div>
+    <div class="xpline"><span id="xptext">0 / 100 XP</span><span class="restt" id="restt" hidden></span><span id="tonext"></span></div>
+    <div class="bar big"><i id="xpbar" style="width:0"></i><b class="restbar" id="restbar"></b></div>
     <div class="meta">
-      <div><small>Time played</small><b id="played">0h 0m</b></div>
+      <div><small>Play time</small><b id="played">0h 0m</b></div>
       <div><small>Streak</small><b id="streak">0 days</b></div>
       <div><small>Achievements</small><b id="achc">0%</b></div>
       <div><small>Shields</small><b id="shields">2</b></div>
@@ -192,17 +417,19 @@ form.add{grid-template-columns:minmax(0,1fr) 92px}form.add button{grid-column:1/
     <div class="stats" id="stats"></div>
     <div class="scenebar">
       <select id="szone" aria-label="Scene zone"></select>
+      <select id="srace" aria-label="Race"></select>
+      <select id="sjob" aria-label="Job"></select>
       <select id="smount" aria-label="Mount"></select>
-      <button id="sfly" aria-pressed="false">Fly</button>
+      <select id="sminion" aria-label="Minion"></select>
+      <button id="sfly" aria-pressed="false">Take flight</button>
       <button id="shide" aria-pressed="false">Hide scene</button>
     </div>
   </div>
 </div>
 
-<section class="panel" id="board">
-  <div class="sh"><h2>Quest board</h2><span class="note">Tap a quest's name to edit it</span></div>
+<section class="panel" id="board" data-fold="journal">
+  <div class="sh"><h2 data-t="journal">Journal</h2><button id="dfbtn" class="dfbtn" data-t="df">Duty Finder</button></div>
   <div class="tabs" role="tablist" id="tabs"></div>
-  <p class="hint" id="hint"></p>
   <ul id="quests"></ul>
   <div id="cleared"></div>
   <form class="add" id="addq">
@@ -212,23 +439,22 @@ form.add{grid-template-columns:minmax(0,1fr) 92px}form.add button{grid-column:1/
   </form>
 </section>
 
-<section class="panel">
-  <div class="sh"><h2>Story arcs</h2><span class="note">Main quests fill up from the quests linked to them</span></div>
+<section class="panel" data-fold="scenario">
+  <div class="sh"><h2 data-t="scenario">Main Scenario</h2></div>
   <div id="arcs"></div>
 </section>
 
 <div class="cols">
-  <section class="panel">
-    <div class="sh"><h2>Time played</h2></div>
+  <section class="panel" data-fold="playtime">
+    <div class="sh"><h2 data-t="playtime">Total Play Time</h2></div>
     <div class="big" id="pbig">0h 0m</div>
     <div class="note" id="psub"></div>
     <div class="wk" id="wk" aria-label="Minutes played per week, last 8 weeks"></div>
     <div class="wkl" id="wkl"></div>
     <div class="split" id="split"></div>
   </section>
-  <section class="panel loot">
-    <div class="sh"><h2>Loot table</h2><button id="editr" aria-pressed="false">Edit</button></div>
-    <p class="hint">Real rewards, decided in advance. Hit the level, claim the loot.</p>
+  <section class="panel loot" data-fold="coffers">
+    <div class="sh"><h2 data-t="coffers">Treasure Coffers</h2><button id="editr" aria-pressed="false">Edit</button></div>
     <ul id="loot"></ul>
     <form class="add addr" id="addr">
       <input id="rl" type="number" min="2" max="99" placeholder="Lv" aria-label="Level required" required>
@@ -238,28 +464,33 @@ form.add{grid-template-columns:minmax(0,1fr) 92px}form.add button{grid-column:1/
   </section>
 </div>
 
-<section class="panel">
-  <div class="sh"><h2>Achievements</h2><span class="note px" id="achsum"></span></div>
+<section class="panel" data-fold="achievements">
+  <div class="sh"><h2 data-t="achievements">Achievements</h2><span class="note px" id="achsum"></span></div>
   <div class="row" style="margin-bottom:14px"><label class="l" for="title" style="margin:0">Display title</label><select id="title" style="width:auto;min-width:200px"></select></div>
   <div class="ach" id="ach"></div>
+  <h3 class="subh" style="margin-top:20px"><span data-t="minions">Minions</span> <span class="note" id="mncount"></span></h3>
+  <div class="mn" id="mn"></div>
 </section>
 
-<section class="panel log">
-  <div class="sh"><h2>Adventure log</h2></div>
-  <ul id="log"></ul>
+<section class="panel summary" data-fold="summary">
+  <div class="sh"><h2 data-t="summary">Summary</h2></div>
+  <div class="tabs" role="tablist" id="sper"></div>
+  <div class="sumtiles" id="sumtiles"></div>
+  <div class="sumcols">
+    <div><h3 class="subh">Highlights</h3><ul class="hl" id="sumhl"></ul></div>
+    <div><h3 class="subh">Play time by stat</h3><div class="split" id="sumsplit"></div></div>
+  </div>
+  <h3 class="subh" style="margin-top:18px">Quests done</h3>
+  <div id="sumdone"></div>
 </section>
 
-<section class="panel">
-  <details class="set">
-    <summary>Settings</summary>
+<section class="panel" data-fold="config">
+  <div class="sh"><h2 data-t="config">System Configuration</h2></div>
+  <div>
     <div class="syncbox" id="syncbox" hidden>
       <h3>Sync between devices</h3>
       <div id="soffw">
-        <p class="note" style="margin:0">Keeps your phone and PC in step through a secret gist on your GitHub account. Your save is encrypted with your passphrase before it leaves this device. Use the same token and passphrase on every device.</p>
-        <ol class="note steps">
-          <li><a href="https://github.com/settings/tokens/new?scopes=gist&amp;description=Quest%20Log%20sync" target="_blank" rel="noopener">Create a GitHub token</a> with only the <b>gist</b> box ticked, then copy it.</li>
-          <li>Paste it below and choose a passphrase you will remember. If you forget it, the synced copy can't be opened.</li>
-        </ol>
+        <p class="note" style="margin:0 0 10px"><a href="https://github.com/settings/tokens/new?scopes=gist&amp;description=Quest%20Log%20sync" target="_blank" rel="noopener">Create a GitHub token</a> (gist only). Use the same token and passphrase on every device.</p>
         <div class="two2"><div><label class="l" for="stok">GitHub token</label><input id="stok" type="password" autocomplete="off" placeholder="ghp_…"></div><div><label class="l" for="spass">Passphrase</label><input id="spass" type="password" autocomplete="new-password" placeholder="6+ characters"></div></div>
         <button id="sconnect">Connect</button>
       </div>
@@ -272,6 +503,8 @@ form.add{grid-template-columns:minmax(0,1fr) 92px}form.add button{grid-column:1/
         <div class="row"><button id="schr">Use synced save</button><button id="schl">Use this device's</button></div>
       </div>
     </div>
+    <div class="row" style="margin:0 0 14px"><label class="l" for="skin" style="margin:0">Theme</label><select id="skin" style="width:auto;flex:1 1 220px"><option value="ff">Eorzea (FF14-style)</option><option value="wow">Azeroth (WoW-style)</option><option value="pixel">Classic pixel</option></select></div>
+    <label class="row" style="margin:0 0 14px;font-weight:700"><input type="checkbox" id="cheeron" style="width:22px;min-height:22px;margin:0"> Cheer when I complete a quest</label>
     <div class="ren" id="ren"></div>
     <div class="row">
       <button id="copy">Copy save data</button>
@@ -285,14 +518,21 @@ form.add{grid-template-columns:minmax(0,1fr) 92px}form.add button{grid-column:1/
       <textarea id="imptxt" rows="4" style="font:14px ui-monospace,monospace"></textarea>
       <div class="row" style="margin-top:8px"><input type="file" id="impfile" accept=".json,application/json" style="max-width:260px"><button id="impgo">Load this save</button><button id="impx">Cancel</button></div>
     </div>
-    <p class="note" style="margin-top:14px">Starter quests and loot are examples. Edit or delete them freely.</p>
-  </details>
+  </div>
 </section>
 </div>
 
 <div class="timer" id="timer" role="status"><div class="tt"><small>Quest in progress</small><span id="tname"></span></div><span class="clock" id="tclock">0:00</span><button id="tstop">Finish</button><button class="x" id="tcancel">Cancel</button></div>
 <div class="toasts" id="toasts" aria-live="polite"></div>
-<div class="modal" id="lvm" role="dialog" aria-modal="true" aria-labelledby="mh"><div class="panel lvlup"><div class="px" style="font-size:18px">LEVEL UP!</div><h3 id="mh">Lv 2</h3><p id="mp"></p><button id="mclose">Continue</button></div></div>
+<div class="cheer" id="cheer" aria-hidden="true"><div class="bubble" id="cheertxt"></div><svg id="cheersp" viewBox="-2 -7 18 22" shape-rendering="crispEdges"></svg></div>
+<div class="modal" id="lvm" role="dialog" aria-modal="true" aria-labelledby="mh"><div class="panel lvlup"><div class="px" style="font-size:18px" data-t="lvlup">LEVEL UP!</div><h3 id="mh">Lv 2</h3><p id="mp"></p><button id="mclose">Continue</button></div></div>
+<div class="modal" id="dfm" role="dialog" aria-modal="true" aria-labelledby="dfh"><div class="panel dfwin">
+  <div class="dfready" data-t="dfReady">Duty ready!</div>
+  <h3 id="dfh"></h3><p class="dfmeta" id="dfp"></p>
+  <div class="dfbar"><i id="dfi"></i></div>
+  <div class="row" style="justify-content:center"><button id="dfgo" class="dfgo" data-t="dfGo">Commence</button><button id="dfno" data-t="dfNo">Withdraw</button></div>
+  <button id="dfre" class="dfre" data-t="dfRe">Requeue</button>
+</div></div>
 <div class="modal" id="edm" role="dialog" aria-modal="true" aria-labelledby="eh"><form class="panel ed" id="edf">
   <h3 id="eh">Edit quest</h3>
   <div><label class="l" for="e_t">Quest</label><input id="e_t" maxlength="80" required></div>
@@ -309,7 +549,7 @@ form.add{grid-template-columns:minmax(0,1fr) 92px}form.add button{grid-column:1/
 {
 const K='questlog2-save';
 const PRESET={daily:[10,20],weekly:[40,60],main:[150,0],side:[25,30],boss:[120,60]};
-const TYPES=[['today','Today','What is still due today and this week. Clear it for a perfect day.'],['daily','Daily','Resets every day. Small, repeatable wins.'],['weekly','Weekly','Resets every Monday.'],['main','Main story','Your big arcs. Link other quests to them so every tick moves the story.'],['side','Side','One-offs you keep putting off. Bonus XP for the annoying ones.'],['boss','Boss','The task you are dreading. Start the timer, beat it, take the big XP.']];
+const TYPES=[['today','Duty List','Everything still due today and this week. Clear it for a perfect day.'],['daily','Daily Duties','Reset every day. Small, repeatable wins.'],['weekly','Challenge Log','Weekly challenges. Reset every Monday.'],['main','Main Scenario','Your big story arcs. Link duties to them so every clear moves the story on.'],['side','Side Quests','One-offs you keep putting off. Bonus EXP for the annoying ones.'],['boss','Trials','The task you are dreading. Start the timer, clear the trial, take the big EXP.']];
 const RANKS=[[1,'Novice'],[3,'Adventurer'],[6,'Veteran'],[10,'Champion'],[15,'Hero'],[20,'Legend'],[30,'Mythic']];
 const CH=200;
 const uid=()=>Math.random().toString(36).slice(2,10);
@@ -322,6 +562,25 @@ const wkOf=t=>{const d=new Date(t);d.setDate(d.getDate()-(d.getDay()+6)%7);retur
 const week=()=>wkOf(Date.now());
 const month=()=>today().slice(0,7);
 const gapDays=(a,b)=>Math.round((new Date(b+'T12:00')-new Date(a+'T12:00'))/864e5);
+const TERMS={
+ ff:{journal:'Journal',today:'Duty List',daily:'Daily Duties',weekly:'Challenge Log',main:'Main Scenario',side:'Side Quests',boss:'Trials',bossOne:'Trial',
+  scenario:'Main Scenario',playtime:'Total Play Time',coffers:'Treasure Coffers',summary:'Summary',config:'System Configuration',achievements:'Achievements',
+  xp:'EXP',cur:'GIL',done:'Quest complete',bossDone:'Duty complete',lvlup:'LEVEL UP!',lvl:a=>`You attain level ${a}. `,ach:n=>`You obtained the achievement “${n}”.`,
+  loot:t=>`You obtain: ${t}.`,lootUp:'Coffer unlocked: ',statUp:(n,l)=>`${n} has reached level ${l}.`,undo:'Quest abandoned',dc:'Data Center: ',fly:'Take flight',land:'Land',summon:'Summon: ',df:'Duty Finder',dfReady:'Duty ready!',dfGo:'Commence',dfNo:'Withdraw',dfRe:'Requeue',dfBonus:'Duty Finder bonus',rested:'Rested EXP',minions:'Minions',newMinion:'New minion: ',noMinion:'No minion',
+  ph:{today:'New daily duty…',daily:'New daily duty…',weekly:'New weekly challenge…',main:'New main scenario…',side:'New side quest…',boss:'New trial…'}},
+ wow:{journal:'Quest Log',today:'Quest Tracker',daily:'Daily Quests',weekly:'Weekly Quests',main:'Campaign',side:'Side Quests',boss:'Raid Bosses',bossOne:'Boss',
+  scenario:'Campaign',playtime:'Time Played',coffers:'Loot',summary:'Statistics',config:'Interface Options',achievements:'Achievements',
+  xp:'XP',cur:'GOLD',done:'Quest complete',bossDone:'Boss defeated',lvlup:'DING!',lvl:a=>`Congratulations, you have reached level ${a}! `,ach:n=>`Achievement earned: ${n}`,
+  loot:t=>`You receive loot: ${t}.`,lootUp:'Loot unlocked: ',statUp:(n,l)=>`Your skill in ${n} has increased to ${l}.`,undo:'Quest abandoned',dc:'Realm: ',fly:'Take flight',land:'Land',summon:'Summon: ',df:'Dungeon Finder',dfReady:'Your group is ready!',dfGo:'Enter',dfNo:'Leave queue',dfRe:'Requeue',dfBonus:'Random dungeon bonus',rested:'Rested',minions:'Pets',newMinion:'New pet: ',noMinion:'No pet',
+  ph:{today:'New daily quest…',daily:'New daily quest…',weekly:'New weekly quest…',main:'New campaign…',side:'New side quest…',boss:'New raid boss…'}},
+ pixel:{journal:'Quest board',today:'Today',daily:'Daily',weekly:'Weekly',main:'Main story',side:'Side',boss:'Boss',bossOne:'Boss',
+  scenario:'Story arcs',playtime:'Time played',coffers:'Loot table',summary:'Summary',config:'Settings',achievements:'Achievements',
+  xp:'XP',cur:'GOLD',done:'Quest done',bossDone:'Boss down',lvlup:'LEVEL UP!',lvl:a=>`You reached level ${a}! `,ach:n=>`Achievement: ${n}`,
+  loot:t=>`Loot claimed: ${t}`,lootUp:'Loot unlocked: ',statUp:(n,l)=>`${n} reached Lv ${l}`,undo:'Undone',dc:'Sync: ',fly:'Fly',land:'Land',summon:'Mount: ',df:'Pick for me',dfReady:'Quest ready!',dfGo:'Go',dfNo:'Not now',dfRe:'Another',dfBonus:'Pick bonus',rested:'Rest bonus',minions:'Pets',newMinion:'New pet: ',noMinion:'No pet',
+  ph:{today:'New daily quest…',daily:'New daily quest…',weekly:'New weekly quest…',main:'New story arc…',side:'New side quest…',boss:'New boss…'}}};
+const skin=()=>TERMS[(S&&S.prefs&&TERMS[S.prefs.theme])?S.prefs.theme:'ff'];
+const T=k=>skin()[k];
+const playWords=m=>{m=Math.max(0,Math.round(m));const d=Math.floor(m/1440),h=Math.floor(m%1440/60),n=m%60,pl=(v,w)=>v+' '+w+(v===1?'':'s');return (d?pl(d,'day')+', ':'')+(d||h?pl(h,'hour')+', ':'')+pl(n,'minute')};
 const hm=m=>{m=Math.max(0,Math.round(m));return Math.floor(m/60)+'h '+(m%60)+'m'};
 const isDone=x=>x.type==='daily'?x.last===today():x.type==='weekly'?x.last===week():!!x.last;
 const curve=(xp,base,step)=>{let l=1;while(xp>=base+(l-1)*step){xp-=base+(l-1)*step;l++}return{l,into:xp,need:base+(l-1)*step}};
@@ -332,7 +591,7 @@ function fresh(){
  const m1=uid(),m2=uid(),m3=uid();
  const q=(t,type,stat,link,xp,min,why)=>({id:type==='main'?link:uid(),t,type,stat,xp:xp||PRESET[type][0],min:min==null?PRESET[type][1]:min,link:type==='main'?null:(link||null),why:why||'',last:null,cx:0,ch:0,lm:0});
  return {v:2,upd:0,start:today(),name:'Hero',xp:0,min:0,title:'',
- stats:[{id:'str',short:'STR',name:'Body',color:'#ff5d73',xp:0,min:0},{id:'int',short:'INT',name:'Mind',color:'#4f9dff',xp:0,min:0},{id:'cha',short:'CHA',name:'Social',color:'#e05fc4',xp:0,min:0},{id:'wis',short:'WIS',name:'Rest',color:'#8c7cf0',xp:0,min:0},{id:'gold',short:'GOLD',name:'Career',color:'#d9a521',xp:0,min:0}],
+ stats:[{id:'str',short:'STR',name:'Body',color:'#ff5d73',xp:0,min:0},{id:'int',short:'INT',name:'Mind',color:'#4f9dff',xp:0,min:0},{id:'cha',short:'CHA',name:'Social',color:'#e05fc4',xp:0,min:0},{id:'wis',short:'WIS',name:'Rest',color:'#8c7cf0',xp:0,min:0},{id:'gold',short:'GIL',name:'Career',color:'#d9a521',xp:0,min:0}],
  quests:[
   q('Get fit','main','str',m1,150,0,'More energy, feel stronger'),q('Build a new skill','main','int',m2,150,0,'Become someone who finishes things'),q('Level up my career','main','gold',m3,300,0,'Work I am proud of'),
   q('Walk for 20 minutes','daily','str',m1,10,20),q('Read 10 pages','daily','int',m2,10,15),q('Practise the new skill','daily','int',m2,15,30),q('Lights out on time','daily','wis',null,10,0),
@@ -346,9 +605,9 @@ function fresh(){
 function norm(d){
  const f=fresh();d.v=2;d.start=d.start||(d.log&&d.log.length?dk(new Date(d.log[d.log.length-1].at)):today());
  d.min=d.min||0;d.wk=d.wk||{};d.ach=d.ach||{};d.cnt=d.cnt||{};d.title=d.title||'';d.rewards=d.rewards||[];d.log=d.log||[];
- d.scene=Object.assign({zone:'auto',mount:'foot',fly:false},d.scene||{});d.seen=Object.assign({zones:[],mounts:[],fly:0},d.seen||{});
+ d.prefs=Object.assign({theme:'ff'},d.prefs||{});d.look=Object.assign({race:'lala',job:'drk'},d.look||{});d.rest=Object.assign({pool:0,from:null},d.rest||{});d.lastActive=d.lastActive||(d.log&&d.log[0]?dk(new Date(d.log[0].at)):null);d.pdl=d.pdl||[];d.chl=d.chl||[];d.scene=Object.assign({zone:'auto',mount:'foot',fly:false,minion:''},d.scene||{});d.seen=Object.assign({zones:[],mounts:[],fly:0},d.seen||{});
  d.streak=Object.assign({n:0,best:0,last:null,sh:2,shm:null},d.streak||{});d.streak.best=Math.max(d.streak.best||0,d.streak.n||0);
- d.stats=(d.stats&&d.stats.length?d.stats:f.stats).map(s=>Object.assign({min:0,xp:0},s));
+ d.stats=(d.stats&&d.stats.length?d.stats:f.stats).map(s=>Object.assign({min:0,xp:0},s,s.short==='GOLD'?{short:'GIL'}:{}));
  d.quests=(d.quests||[]).map(x=>Object.assign({min:PRESET[x.type]?PRESET[x.type][1]:0,link:null,why:'',cx:0,ch:0,lm:0},x));
  if(d.cnt.q==null)d.cnt.q=d.log.length;
  return d;
@@ -410,17 +669,45 @@ const ACH=[
  ['fly1','Look, no ground','Take to the skies','star',1,()=>S.seen.fly?1:0]
 ].map(([id,n,d,ic,t,f,title,hrs])=>({id,n,d,ic,t,f,title,hrs}));
 function checkAch(quiet){const got=[];for(const a of ACH){if(!S.ach[a.id]&&a.f()>=a.t){S.ach[a.id]=today();got.push(a)}}
- if(!quiet)got.forEach((a,i)=>setTimeout(()=>toast('Achievement: '+a.n,'gold'),400+i*500));return got}
+ if(!quiet)got.forEach((a,i)=>setTimeout(()=>{toast(T('ach')(a.n),'gold');const mn=Object.keys(MINION_ACH).find(k=>MINION_ACH[k]===a.id);if(mn&&window.QuestScene){toast(T('newMinion')+QuestScene.MINIONS[mn].name,'gold');if(!S.scene.minion){S.scene.minion=mn;save();render()}}},400+i*500));return got}
 
-function toast(t,c){const d=document.createElement('div');d.className='toast'+(c?' '+c:'');d.textContent=t;$('#toasts').appendChild(d);setTimeout(()=>d.remove(),2600)}
+let tg=null;
+function toast(t,c){
+ const line=document.createElement('div');line.className='tl'+(c?' '+c:'');line.textContent=t;
+ if(tg&&tg.el.isConnected&&Date.now()-tg.at<1300&&tg.n<6){tg.el.appendChild(line);tg.n++;tg.at=Date.now();clearTimeout(tg.k);const el=tg.el;tg.k=setTimeout(()=>el.remove(),3000);return}
+ const d=document.createElement('div');d.className='toast';d.appendChild(line);$('#toasts').appendChild(d);
+ tg={el:d,at:Date.now(),n:1,k:setTimeout(()=>d.remove(),3000)}}
 function streakAlive(){const st=S.streak;if(!st.last)return 0;const g=gapDays(st.last,today())-1;return g<=st.sh?st.n:0}
 function lvlXpTo(target){let need=0;for(let l=1;l<target;l++)need+=100+(l-1)*50;return Math.max(0,need-S.xp)}
 function when(t){const d=new Date(t);return dk(d)===today()?d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):d.toLocaleDateString([],{day:'numeric',month:'short'})}
 
 function qRow(x){const d=isDone(x),st=statOf(x.stat),m=x.link&&qOf(x.link);
  return `<li class="q ${d?'done':''} ${x.type==='boss'?'boss':''}"><button class="chk" data-act="tog" data-id="${esc(x.id)}" aria-pressed="${d}" aria-label="${d?'Undo':'Complete'}: ${esc(x.t)}">${d?CHECK:''}</button>
- <div class="qt" data-act="edit" data-id="${esc(x.id)}" tabindex="0" role="button"><b>${esc(x.t)}</b><span class="chip c" style="--c:${col(st.color)}">${esc(st.short)}</span>${m?`<span class="chip">→ ${esc(m.t)}</span>`:''}${tab==='today'?`<span class="chip">${x.type==='daily'?'Daily':x.type==='weekly'?'Weekly':'Boss'}</span>`:''}</div>
+ <div class="qt" data-act="edit" data-id="${esc(x.id)}" tabindex="0" role="button"><b>${esc(x.t)}</b><span class="chip c" style="--c:${col(st.color)}">${esc(st.short)}</span>${m?`<span class="chip">→ ${esc(m.t)}</span>`:''}${tab==='today'?`<span class="chip">${x.type==='daily'?'Daily':x.type==='weekly'?'Weekly':T('bossOne')}</span>`:''}</div>
  <span class="qx">+${x.xp|0}${x.min?`<small>${x.min|0}m</small>`:''}</span>${d?'<span></span>':`<button class="tmr" data-act="time" data-id="${esc(x.id)}" aria-label="Start timer: ${esc(x.t)}">${CLOCK}</button>`}</li>`}
+
+// themes
+function applySkin(){
+ const k=TERMS[S.prefs.theme]?S.prefs.theme:'ff';document.documentElement.dataset.skin=k;
+ const g=S.stats.find(v=>v.id==='gold');if(g)g.short=T('cur');
+ document.querySelectorAll('[data-t]').forEach(el=>{el.textContent=T(el.dataset.t)});
+ document.querySelectorAll('[data-fold] > .sh .fold').forEach(b=>{const h=b.parentNode.querySelector('h2');if(h)b.setAttribute('aria-label',(b.getAttribute('aria-expanded')==='true'?'Hide ':'Show ')+h.textContent)});
+ const sel=$('#skin');if(sel)sel.value=k;
+ if(scene){const z=$('#szone'),m=$('#smount');if(m)m.innerHTML=QuestScene.MOUNTS.map(v=>`<option value="${v.id}">${v.id==='foot'?'On foot':T('summon')+esc(v.name)}</option>`).join('')}
+}
+// foldable sections (remembered per device)
+const FK=K+'-folds';let folds={};try{folds=JSON.parse(localStorage.getItem(FK))||{}}catch(e){}
+const CHEV='<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 5l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+document.querySelectorAll('[data-fold]').forEach(p=>{
+ const id=p.dataset.fold,sh=p.querySelector(':scope > .sh');if(!sh)return;
+ const body=document.createElement('div');body.className='fold-body';while(sh.nextSibling)body.appendChild(sh.nextSibling);p.appendChild(body);
+ const t=(sh.querySelector('h2')||{}).textContent||'Character';
+ const b=document.createElement('button');b.type='button';b.className='fold';b.innerHTML=CHEV;sh.insertBefore(b,sh.firstChild);
+ const set=f=>{p.classList.toggle('folded',f);b.setAttribute('aria-expanded',!f);b.setAttribute('aria-label',(f?'Show ':'Hide ')+t);folds[id]=f;try{localStorage.setItem(FK,JSON.stringify(folds))}catch(e){}};
+ set(id in folds?folds[id]:id==='config');
+ b.onclick=()=>set(!p.classList.contains('folded'));
+ const h=sh.querySelector('h2');if(h)h.onclick=()=>set(!p.classList.contains('folded'));
+});
 
 // hero scene
 const SCK=K+'-scene-hidden';
@@ -433,9 +720,13 @@ function applyScene(){
  if(z.id!==shown.z){scene.setZone(z.id);shown.z=z.id}
  if(S.scene.mount!==shown.m){scene.setMount(S.scene.mount);shown.m=S.scene.mount}
  if(S.scene.fly!==shown.f){scene.setFly(S.scene.fly);shown.f=S.scene.fly}
+ const mnn=minionOpen(S.scene.minion)?S.scene.minion:'';if(mnn!==shown.n){scene.setMinion(mnn);shown.n=mnn}
+ $('#sminion').innerHTML=`<option value="">${esc(T('noMinion'))}</option>`+Object.keys(QuestScene.MINIONS).filter(minionOpen).map(k=>`<option value="${k}">${esc(QuestScene.MINIONS[k].name)}</option>`).join('');$('#sminion').value=mnn;
+ const lk=S.look.race+'/'+S.look.job;if(lk!==shown.l){scene.setLook(S.look);shown.l=lk;setCheerSprite()}
+ $('#srace').value=S.look.race;$('#sjob').value=S.look.job;
  const m=QuestScene.MOUNTS.find(v=>v.id===S.scene.mount)||QuestScene.MOUNTS[0];
  $('#zname').textContent=z.name+(S.scene.zone==='auto'?' · auto':'')+(m.id==='foot'?'':' · '+m.name)+(S.scene.fly?' · flying':'');
- $('#szone').value=S.scene.zone;$('#smount').value=S.scene.mount;$('#sfly').setAttribute('aria-pressed',!!S.scene.fly);
+ $('#szone').value=S.scene.zone;$('#smount').value=S.scene.mount;$('#sfly').setAttribute('aria-pressed',!!S.scene.fly);$('#sfly').textContent=S.scene.fly?T('land'):T('fly');
  let ch=false;if(!S.seen.zones.includes(z.id)){S.seen.zones.push(z.id);ch=true}
  if(!S.seen.mounts.includes(m.id)){S.seen.mounts.push(m.id);ch=true}if(S.scene.fly&&!S.seen.fly){S.seen.fly=1;ch=true}
  return ch}
@@ -444,8 +735,13 @@ function setHidden(h){$('#hero').classList.toggle('noscene',h||!scene);$('#shide
  if(scene)h?scene.pause():scene.resume();try{localStorage.setItem(SCK,h?'1':'')}catch(e){}}
 if(scene){
  $('#szone').innerHTML='<option value="auto">Zone: auto</option>'+QuestScene.ZONES.map(z=>`<option value="${z.id}">${esc(z.name)}</option>`).join('');
- $('#smount').innerHTML=QuestScene.MOUNTS.map(m=>`<option value="${m.id}">${m.id==='foot'?'On foot':'Mount: '+esc(m.name)}</option>`).join('');
+ $('#smount').innerHTML=QuestScene.MOUNTS.map(m=>`<option value="${m.id}">${m.id==='foot'?'On foot':T('summon')+esc(m.name)}</option>`).join('');
+ $('#srace').innerHTML=Object.entries(QuestScene.RACES).map(([k,v])=>`<option value="${k}">${esc(v.name)}</option>`).join('');
+ $('#sjob').innerHTML=Object.entries(QuestScene.JOBS).map(([k,v])=>`<option value="${k}">${esc(v.name)}</option>`).join('');
  const sceneChange=()=>{applyScene();checkAch(false);save();render()};
+ $('#srace').onchange=e=>{S.look.race=e.target.value;sceneChange()};
+ $('#sjob').onchange=e=>{S.look.job=e.target.value;sceneChange()};
+ $('#sminion').onchange=e=>{S.scene.minion=e.target.value;sceneChange()};
  $('#szone').onchange=e=>{S.scene.zone=e.target.value;sceneChange()};
  $('#smount').onchange=e=>{S.scene.mount=e.target.value;sceneChange()};
  $('#sfly').onclick=()=>{S.scene.fly=!S.scene.fly;sceneChange();toast(S.scene.fly?'Taking off':'Back on the ground')};
@@ -453,22 +749,68 @@ if(scene){
  let h=false;try{h=localStorage.getItem(SCK)==='1'}catch(e){}setHidden(h);
 }else{$('.scenebar').hidden=true}
 
+// cheer: a front-facing chibi of your hero (race + job) pops up with a thumbs up
+function setCheerSprite(){if(!window.QuestScene||!QuestScene.cheerSVG)return;const c=QuestScene.cheerSVG(S.look),sv=$('#cheersp');sv.setAttribute('viewBox',c.viewBox);sv.innerHTML=c.svg}
+setCheerSprite();
+const CHEERS=['Nice!','Well done!','Onwards!','Too easy!','Another one down!','Look at you go!','Keep it up!','Splendid!'];
+const CHEERS_BOSS=['Duty complete! Incredible!','That trial never stood a chance!','Legendary!'];
+let cheerOn=true;try{cheerOn=localStorage.getItem(K+'-cheer')!=='0'}catch(e){}
+function cheer(big){if(!cheerOn)return;const l=big?CHEERS_BOSS:CHEERS;$('#cheertxt').textContent=l[Math.floor(Math.random()*l.length)];
+ const c=$('#cheer');c.classList.remove('on');void c.offsetWidth;c.classList.add('on');clearTimeout(cheer.t);cheer.t=setTimeout(()=>c.classList.remove('on'),1800)}
+
+const MINION_ACH={"slime": "q1", "chick": "pd1", "cactus": "b1", "shroom": "sd10", "wisp": "h10", "cat": "fly1", "dragon": "s7", "golem": "l10"};
+const minionOpen=id=>!!S.ach[MINION_ACH[id]];
+function renderMinions(){
+ if(!window.QuestScene)return;const ids=Object.keys(QuestScene.MINIONS),open=ids.filter(minionOpen).length;
+ $('#mncount').textContent=`${open} / ${ids.length}`;
+ $('#mn').innerHTML=ids.map(k=>{const o=minionOpen(k),c=QuestScene.minionSVG(k,!o),a=ACH.find(v=>v.id===MINION_ACH[k]),on=S.scene.minion===k;
+  return `<button class="mni${o?'':' lock'}" data-act="minion" data-id="${k}" aria-pressed="${on}" ${o?'':'disabled'}><svg viewBox="${c.viewBox}" shape-rendering="crispEdges" aria-hidden="true">${c.svg}</svg><b>${o?esc(QuestScene.MINIONS[k].name):'???'}</b><small>${o?(on?'Summoned':'Tap to summon'):'Unlock: '+esc(a?a.n:'')}</small></button>`}).join('')}
+// summary
+const PER=[['today','Today'],['week','This week'],['month','This month'],['all','All time']];
+let sper='week';try{sper=localStorage.getItem(K+'-sper')||'week'}catch(e){}
+function perStart(p){const d=new Date();d.setHours(0,0,0,0);if(p==='today')return d.getTime();if(p==='week'){d.setDate(d.getDate()-(d.getDay()+6)%7);return d.getTime()}if(p==='month'){d.setDate(1);return d.getTime()}return 0}
+function renderSummary(){
+ const from=perStart(sper),fromK=dk(new Date(from||0)),X=S.log.filter(e=>e.at>=from),L=X.filter(e=>e.q!=='extra');
+ const xp=L.reduce((a,e)=>a+(e.xp|0),0),mins=X.reduce((a,e)=>a+(e.m|0),0),days=new Set(X.map(e=>dk(new Date(e.at)))).size;
+ $('#sper').innerHTML=PER.map(([k,l])=>`<button class="tab" role="tab" data-act="sper" data-k="${k}" aria-selected="${k===sper}">${l}</button>`).join('');
+ const tile=(l,v)=>`<div><small>${l}</small><b>${v}</b></div>`;
+ $('#sumtiles').innerHTML=tile('Quests complete',L.length)+tile(T('xp')+' earned',xp.toLocaleString())+tile('Play time',hm(mins))+tile('Days active',days);
+ const hl=[],lvNow=lvl(S.xp).l,lvFrom=lvl(Math.max(0,S.xp-xp)).l,type=e=>e.ty||(qOf(e.q)||{}).type;
+ if(lvNow>lvFrom)hl.push(['star',`Level ${lvFrom} → ${lvNow}`]);
+ const tr=L.filter(e=>type(e)==='boss');if(tr.length)hl.push(['sword',`${tr.length} trial${tr.length>1?'s':''} cleared`+(tr.length<=3?': '+tr.map(e=>e.t).join(', '):'')]);
+ const mn=L.filter(e=>type(e)==='main');if(mn.length)hl.push(['book',`Main scenario complete: ${mn.map(e=>e.t).join(', ')}`]);
+ const ch=S.chl.filter(c=>c.at>=from);if(ch.length)hl.push(['book',`${ch.length} chapter${ch.length>1?'s':''} cleared`+(ch.length<=3?': '+ch.map(c=>c.t+' '+c.ch).join(', '):'')]);
+ const pdn=S.pdl.filter(d=>d>=fromK).length;if(pdn)hl.push(['star',`${pdn} perfect day${pdn>1?'s':''}`]);
+ const ac=ACH.filter(a=>S.ach[a.id]&&S.ach[a.id]>=fromK);if(ac.length)hl.push(['check',`Achievements: ${ac.map(a=>a.n).join(', ')}`]);
+ const co=S.rewards.filter(r=>r.claimed&&(r.claimedAt||0)>=from&&(from||r.claimed));if(co.length)hl.push(['chest',`Coffers opened: ${co.map(r=>r.t).join(', ')}`]);
+ const cnt={};L.forEach(e=>{cnt[e.t]=(cnt[e.t]||0)+1});const fav=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];if(fav&&fav[1]>1)hl.push(['check',`Favourite duty: ${fav[0]} (×${fav[1]})`]);
+ if(sper==='all'&&S.streak.best)hl.push(['flame',`Best streak: ${S.streak.best} day${S.streak.best>1?'s':''}`]);
+ $('#sumhl').innerHTML=hl.length?hl.map(([i,t])=>`<li>${icon(i)}<span>${esc(t)}</span></li>`).join(''):'<li class="empty">Nothing yet. The Duty List awaits.</li>';
+ const order=['boss','main','side','weekly','daily'],grp={};
+ L.forEach(e=>{const ty=type(e)||'daily';const g=grp[ty]=grp[ty]||{};const k=e.t;g[k]=g[k]||{n:0,s:e.s};g[k].n++});
+ const scol=sh=>{const st=S.stats.find(v=>v.short===sh||((sh==='GOLD'||sh==='GIL')&&v.id==='gold'));return col(st?st.color:'#888888')};
+ $('#sumdone').innerHTML=order.filter(k=>grp[k]).map(k=>`<div class="dg"><b>${esc(T(k))}</b><div class="dchips">${Object.entries(grp[k]).sort((a,b)=>b[1].n-a[1].n).map(([t,v])=>`<span class="dchip" style="--c:${scol(v.s)}">${esc(t)}${v.n>1?`<em>×${v.n}</em>`:''}</span>`).join('')}</div></div>`).join('')||'<p class="empty" style="margin:0">Nothing done yet.</p>';
+ const bys={};X.forEach(e=>{const k=(e.s==='GOLD'||e.s==='GIL')?T('cur'):e.s;bys[k]=(bys[k]||0)+(e.m|0)});
+ const mx=Math.max(1,...Object.values(bys));
+ $('#sumsplit').innerHTML=S.stats.map(s=>[s,bys[s.short]||0]).sort((a,b)=>b[1]-a[1]).map(([s,m])=>`<div class="r"><b>${esc(s.short)}</b><div class="bar" style="height:10px"><i style="width:${m/mx*100}%;background:${col(s.color)}"></i></div><span>${hm(m)}</span></div>`).join('');
+}
+
 function render(){
  const L=lvl(S.xp);
  $('#lv').textContent=L.l;$('#day').textContent=gapDays(S.start,today())+1;
  const ta=ACH.find(a=>a.id===S.title&&S.ach[a.id]);
  $('#rank').textContent=(ta?ta.title:rank(L.l))+' · Level '+L.l;
  if(document.activeElement!==$('#name'))$('#name').value=S.name;
- $('#xptext').textContent=`${L.into} / ${L.need} XP`;$('#tonext').textContent=`${L.need-L.into} to level ${L.l+1}`;
+ $('#xptext').textContent=`${T('xp')} ${L.into} / ${L.need}`;$('#tonext').textContent=`${L.need-L.into} ${T('xp')} to Lv ${L.l+1}`;
  $('#xpbar').style.width=(L.into/L.need*100)+'%';
+ {const rp=S.rest.pool|0,a=L.into/L.need*100,w=Math.min(100-a,rp/L.need*100);$('#restbar').style.left=a+'%';$('#restbar').style.width=(rp?w:0)+'%';$('#restt').hidden=!rp;$('#restt').textContent=`${T('rested')} +${rp}`;$('#restt').title='Your next quests earn double until this runs out'}
  const n=streakAlive(),na=Object.keys(S.ach).length;
  $('#played').textContent=hm(S.min);$('#streak').textContent=n+(n===1?' day':' days');$('#shields').textContent=S.streak.sh;$('#achc').textContent=Math.floor(na/ACH.length*100)+'%';
  $('#stats').innerHTML=S.stats.map(s=>{const v=slvl(s.xp);return `<div class="stat" style="--c:${col(s.color)}"><span class="sn">${esc(s.short)}</span><span class="sl">${esc(s.name)}</span><span class="sv">Lv ${v.l} · ${hm(s.min)}</span><div class="bar"><i style="width:${v.into/v.need*100}%;background:${col(s.color)}"></i></div></div>`}).join('');
  // tabs
  const due=S.quests.filter(x=>['daily','weekly','boss'].includes(x.type));
  $('#tabs').innerHTML=TYPES.map(([k,lab])=>{let tag;if(k==='today'){const left=due.filter(x=>!isDone(x)).length;tag=left?left+' left':'clear'}else{const all=S.quests.filter(x=>x.type===k);tag=all.filter(isDone).length+'/'+all.length}
-  return `<button class="tab" role="tab" data-act="tab" data-k="${k}" aria-selected="${k===tab}">${lab}<small>${tag}</small></button>`}).join('');
- $('#hint').textContent=TYPES.find(t=>t[0]===tab)[2];
+  return `<button class="tab" role="tab" data-act="tab" data-k="${k}" aria-selected="${k===tab}">${T(k)}<small>${tag}</small></button>`}).join('');
  let list,cl=[];
  if(tab==='today'){const ord={boss:0,daily:1,weekly:2};list=due.filter(x=>!isDone(x)).sort((a,b)=>ord[a.type]-ord[b.type]);cl=due.filter(x=>isDone(x)&&x.type!=='boss'||x.type==='boss'&&x.last===today())}
  else if(['main','side','boss'].includes(tab)){const all=S.quests.filter(x=>x.type===tab);list=all.filter(x=>!isDone(x));cl=all.filter(isDone)}
@@ -478,12 +820,12 @@ function render(){
  $('#quests').innerHTML=(allClear?`<li class="clear">${dailies.length&&dailies.every(isDone)?'All clear. Perfect day!':'All clear!'}</li>`:'')+(list.length?list.map(qRow).join(''):allClear?'':`<li class="empty">Nothing here yet. Add one below.</li>`);
  $('#cleared').innerHTML=cl.length?`<details class="cleared"><summary>${tab==='today'?'Done today':'Cleared'} (${cl.length})</summary><ul>${cl.map(qRow).join('')}</ul></details>`:'';
  $('#qs').innerHTML=S.stats.map(s=>`<option value="${esc(s.id)}">${esc(s.short)}</option>`).join('');
- $('#qt').placeholder=tab==='today'?'New daily quest…':'New '+(tab==='main'?'story arc':tab+' quest')+'…';
+ $('#qt').placeholder=T('ph')[tab]||'New quest…';
  // arcs
  const ms=mains();
- $('#arcs').innerHTML=ms.length?ms.map(m=>{const linked=S.quests.filter(x=>x.link===m.id).length,d=isDone(m);return `<div class="arc"${d?' style="opacity:.6"':''}><h3 data-act="edit" data-id="${esc(m.id)}" tabindex="0" role="button">${d?'✓ ':''}${esc(m.t)}</h3>${m.why?`<p class="why">${esc(m.why)}</p>`:'<p class="why">Tap the title to add why it matters</p>'}<div class="bar"><i style="width:${(m.cx||0)/CH*100}%"></i></div><div class="row2"><span>Chapter ${(m.ch||0)+1} · ${m.cx|0}/${CH} XP</span><span>${hm(m.lm||0)} invested · ${linked} linked</span></div></div>`}).join(''):'<p class="empty">No story arcs yet. Add a Main story quest, then link dailies and weeklies to it.</p>';
+ $('#arcs').innerHTML=ms.length?ms.map(m=>{const linked=S.quests.filter(x=>x.link===m.id).length,d=isDone(m);return `<div class="arc"${d?' style="opacity:.6"':''}><h3 data-act="edit" data-id="${esc(m.id)}" tabindex="0" role="button">${d?'✓ ':''}${esc(m.t)}</h3>${m.why?`<p class="why">${esc(m.why)}</p>`:''}<div class="bar"><i style="width:${(m.cx||0)/CH*100}%"></i></div><div class="row2"><span>Chapter ${(m.ch||0)+1} · ${m.cx|0}/${CH} ${T('xp')}</span><span>${hm(m.lm||0)} invested · ${linked} linked</span></div></div>`}).join(''):'<p class="empty">No story arcs yet. Add a Main story quest, then link dailies and weeklies to it.</p>';
  // time
- $('#pbig').textContent=hm(S.min);
+ $('#pbig').textContent=playWords(S.min);
  const wn=week(),wkeys=[];for(let i=7;i>=0;i--)wkeys.push(wkOf(Date.now()-i*7*864e5));
  const last=S.wk[wkeys[6]]||0,now=S.wk[wn]||0;
  $('#psub').textContent=`Day ${gapDays(S.start,today())+1} of your adventure · ${hm(now)} this week vs ${hm(last)} last week`;
@@ -495,7 +837,7 @@ function render(){
  // loot
  $('#editr').textContent=editR?'Done':'Edit';$('#editr').setAttribute('aria-pressed',editR);
  const R=[...S.rewards].sort((a,b)=>a.lvl-b.lvl);
- $('#loot').innerHTML=R.length?R.map(r=>{const open=L.l>=r.lvl;const cls=r.claimed?'claimed':open?'open':'locked';return `<li class="${cls}"><span class="lv">Lv ${r.lvl|0}</span><span class="t">${esc(r.t)}</span>${r.claimed?'<span class="tag">Claimed</span>':open?`<button data-act="claim" data-id="${esc(r.id)}">Claim</button>`:`<span class="tag">${lvlXpTo(r.lvl)} XP away</span>`}${editR?`<button class="del" data-act="delr" data-id="${esc(r.id)}" aria-label="Delete ${esc(r.t)}">✕</button>`:''}</li>`}).join(''):'<li class="empty">No loot set. Add a reward below.</li>';
+ $('#loot').innerHTML=R.length?R.map(r=>{const open=L.l>=r.lvl;const cls=r.claimed?'claimed':open?'open':'locked';return `<li class="${cls}"><span class="lv">Lv ${r.lvl|0}</span><span class="t">${esc(r.t)}</span>${r.claimed?'<span class="tag">Claimed</span>':open?`<button data-act="claim" data-id="${esc(r.id)}">Claim</button>`:`<span class="tag">${lvlXpTo(r.lvl)} ${T('xp')} to go</span>`}${editR?`<button class="del" data-act="delr" data-id="${esc(r.id)}" aria-label="Delete ${esc(r.t)}">✕</button>`:''}</li>`}).join(''):'<li class="empty">No loot set. Add a reward below.</li>';
  // achievements
  $('#achsum').textContent=`${na} / ${ACH.length} · ${Math.floor(na/ACH.length*100)}%`;
  const sorted=[...ACH].sort((a,b)=>(!!S.ach[b.id])-(!!S.ach[a.id]));
@@ -505,7 +847,7 @@ function render(){
  $('#title').innerHTML=`<option value="">Rank (${rank(L.l)})</option>`+titles.map(a=>`<option value="${a.id}" ${S.title===a.id?'selected':''}>${esc(a.title)}</option>`).join('');
  $('#title').disabled=!titles.length;
  // log
- $('#log').innerHTML=S.log.length?S.log.slice(0,12).map(e=>`<li><span class="g">+${e.xp|0} ${esc(e.s)}</span><span>${esc(e.t)}${e.m?` · ${e.m|0}m`:''}</span><span class="w">${when(e.at)}</span></li>`).join(''):'<li class="empty">Your story starts with the first quest you tick off.</li>';
+ renderSummary();renderMinions();
  $('#ren').innerHTML=S.stats.map((s,i)=>`<div><label class="l" for="sn${i}">${esc(s.short)} name</label><input id="sn${i}" data-stat="${i}" value="${esc(s.name)}" maxlength="18"></div>`).join('');
  renderTimer();
  applyScene();
@@ -518,19 +860,20 @@ function addTime(st,m,x,mins,sign,at){
  S.min=Math.max(0,S.min+sign*mins);st.min=Math.max(0,st.min+sign*mins);
  const wkk=wkOf(at);S.wk[wkk]=Math.max(0,(S.wk[wkk]||0)+sign*mins);
  if(m)m.lm=Math.max(0,(m.lm||0)+sign*mins)}
-function complete(x,mins,timed){
+function complete(x,mins,timed,viaDF){
  const st=statOf(x.stat),m=x.link&&qOf(x.link);
  const before=lvl(S.xp).l,sb=slvl(st.xp).l,k=x.type==='daily'?today():x.type==='weekly'?week():today();
- S.xp+=x.xp;st.xp+=x.xp;x.last=k;const at=Date.now();
+ const rb=Math.min(S.rest.pool|0,x.xp|0),dfb=viaDF?Math.max(1,Math.round(x.xp*.2)):0,gain=(x.xp|0)+rb+dfb;S.rest.pool=Math.max(0,(S.rest.pool|0)-rb);
+ S.xp+=gain;st.xp+=gain;x.last=k;const at=Date.now();S.lastActive=today();
  addTime(st,m,x,mins,1,at);
- S.log.unshift({q:x.id,k,t:x.t,s:st.short,xp:x.xp,m:mins,at});S.log=S.log.slice(0,3000);
+ S.log.unshift({q:x.id,k,t:x.t,s:st.short,xp:gain,m:mins,at,ty:x.type,rb});S.log=S.log.slice(0,3000);
  inc('q');if(x.type==='boss')inc('boss');if(x.type==='side')inc('side');if(x.type==='main')inc('main');
  if(timed){inc('tm');if(mins>=60)inc('tmL')}
- if(x.type==='daily'){bumpStreak();const ds=S.quests.filter(v=>v.type==='daily');if(ds.every(isDone)&&S.pd!==today()){S.pd=today();inc('pd');setTimeout(()=>toast('Perfect day!','gold'),300)}}
+ if(x.type==='daily'){bumpStreak();const ds=S.quests.filter(v=>v.type==='daily');if(ds.every(isDone)&&S.pd!==today()){S.pd=today();inc('pd');S.pdl.push(today());S.pdl=S.pdl.slice(-800);setTimeout(()=>toast('Perfect day!','gold'),300)}}
  if(x.type==='weekly'){const ws=S.quests.filter(v=>v.type==='weekly');if(ws.every(isDone)&&S.pw!==week()){S.pw=week();inc('pw');setTimeout(()=>toast('Perfect week!','gold'),300)}}
- if(m&&m.type==='main'){m.cx=(m.cx||0)+x.xp;while(m.cx>=CH){m.cx-=CH;m.ch=(m.ch||0)+1;inc('ch');const c=m.ch;setTimeout(()=>toast(`${m.t}: Chapter ${c} cleared`,'gold'),600)}}
- toast(`+${x.xp} ${st.short}${mins?` · ${mins}m`:''}`);
- const sa=slvl(st.xp).l;if(sa>sb)setTimeout(()=>toast(`${st.name} reached Lv ${sa}`),350);
+ if(m&&m.type==='main'){m.cx=(m.cx||0)+x.xp;while(m.cx>=CH){m.cx-=CH;m.ch=(m.ch||0)+1;inc('ch');S.chl.push({at:Date.now(),t:m.t,ch:m.ch});S.chl=S.chl.slice(-500);const c=m.ch;setTimeout(()=>toast(`${m.t}: Chapter ${c} cleared`,'gold'),600)}}
+ toast(`${x.type==='boss'?T('bossDone'):T('done')} · +${gain} ${T('xp')}${mins?` · ${mins}m`:''}`);if(rb)toast(`${T('rested')} +${rb}`);if(dfb)toast(`${T('dfBonus')} +${dfb}`);cheer(x.type==='boss');
+ const sa=slvl(st.xp).l;if(sa>sb)setTimeout(()=>toast(T('statUp')(st.name,sa)),350);
  const got=checkAch(false);
  const after=lvl(S.xp).l;if(after>before)levelUp(before,after,got);
 }
@@ -538,10 +881,11 @@ function undo(x){
  const st=statOf(x.stat),m=x.link&&qOf(x.link);
  const i=S.log.findIndex(e=>e.q===x.id&&e.k===x.last);const e=i>=0?S.log[i]:{xp:x.xp,m:x.min,at:Date.now()};
  if(i>=0)S.log.splice(i,1);
+ if(e.rb)S.rest.pool=(S.rest.pool|0)+e.rb;
  S.xp=Math.max(0,S.xp-e.xp);st.xp=Math.max(0,st.xp-e.xp);addTime(st,m,x,e.m||0,-1,e.at);
  inc('q',-1);if(x.type==='boss')inc('boss',-1);if(x.type==='side')inc('side',-1);if(x.type==='main')inc('main',-1);
- if(m&&m.type==='main'){m.cx=(m.cx||0)-e.xp;while(m.cx<0&&m.ch>0){m.ch--;m.cx+=CH;inc('ch',-1)}m.cx=Math.max(0,m.cx)}
- x.last=null;toast(`Undone: −${e.xp} ${st.short}`);
+ if(m&&m.type==='main'){m.cx=(m.cx||0)-(x.xp|0);while(m.cx<0&&m.ch>0){m.ch--;m.cx+=CH;inc('ch',-1)}m.cx=Math.max(0,m.cx)}
+ x.last=null;toast(`${T('undo')} · −${e.xp} ${T('xp')}`);
 }
 function toggle(id){const x=qOf(id);if(!x)return;if(isDone(x))undo(x);else complete(x,x.min|0,false);save();render()}
 function levelUp(b,a,got){
@@ -549,7 +893,7 @@ function levelUp(b,a,got){
  if(newZone&&S.scene.zone==='auto')setTimeout(()=>zoneBanner('New zone discovered: '+newZone.name),300);
  const un=S.rewards.filter(r=>r.lvl>b&&r.lvl<=a&&!r.claimed);
  $('#mh').textContent='Lv '+a;
- $('#mp').textContent=(rank(a)!==rank(b)?`New rank: ${rank(a)}. `:'')+(un.length?'Loot unlocked: '+un.map(r=>r.t).join(', ')+'. ':'')+(newZone?'New zone: '+newZone.name+'.':un.length?'':'More loot awaits.');
+ $('#mp').textContent=T('lvl')(a)+(rank(a)!==rank(b)?`New rank: ${rank(a)}. `:'')+(un.length?T('lootUp')+un.map(r=>r.t).join(', ')+'. ':'')+(newZone?'New zone: '+newZone.name+'.':un.length?'':'More loot awaits.');
  $('#lvm').classList.add('on');$('#mclose').focus();
 }
 
@@ -560,10 +904,30 @@ function renderTimer(){const t=S.timer,x=t&&qOf(t.id);
  $('#tname').textContent=x.t;$('#timer').classList.add('on');
  const up=()=>{const s=Math.max(0,Math.floor((Date.now()-S.timer.at)/1000));$('#tclock').textContent=(s>=3600?Math.floor(s/3600)+':'+String(Math.floor(s/60)%60).padStart(2,'0'):Math.floor(s/60))+':'+String(s%60).padStart(2,'0')};
  up();if(!tick)tick=setInterval(()=>{if(S.timer)up()},1000)}
-function startTimer(id){if(S.timer&&S.timer.id!==id){toast('Finish or cancel the current quest first');return}S.timer={id,at:Date.now()};save();render();toast('Timer started')}
-$('#tstop').onclick=()=>{const t=S.timer,x=t&&qOf(t.id);if(!x)return;const mins=Math.max(1,Math.round((Date.now()-t.at)/60000));S.timer=null;
+function startTimer(id,df){if(S.timer&&S.timer.id!==id){toast('Finish or cancel the current quest first');return}S.timer={id,at:Date.now(),df:df?1:0};save();render();toast('Timer started')}
+// Duty Finder: the app picks your next quest so you don't have to
+let dfPick=null,dfT=null,dfLast='';
+function dutyFinder(){
+ if(S.timer){toast('Finish or cancel the current quest first');return}
+ const W={daily:3,weekly:2,side:2,boss:1};
+ let pool=S.quests.filter(x=>W[x.type]&&!isDone(x));if(pool.length>1)pool=pool.filter(x=>x.id!==dfLast);
+ if(!pool.length){toast('Nothing left to queue for. All clear!');return}
+ let r=Math.random()*pool.reduce((a,x)=>a+W[x.type],0);dfPick=pool.find(x=>(r-=W[x.type])<0)||pool[0];dfLast=dfPick.id;
+ const st=statOf(dfPick.stat),bonus=Math.max(1,Math.round(dfPick.xp*.2));
+ $('#dfh').textContent=dfPick.t;
+ $('#dfp').textContent=`${dfPick.type==='boss'?T('bossOne'):T(dfPick.type)} · ${st.short} · +${dfPick.xp} ${T('xp')} (+${bonus} bonus)${dfPick.min?` · ${dfPick.min}m`:''}`;
+ $('#dfm').classList.add('on');$('#dfgo').focus();
+ const bar=$('#dfi');bar.style.transition='none';bar.style.width='100%';void bar.offsetWidth;bar.style.transition='width 30s linear';bar.style.width='0%';
+ clearTimeout(dfT);dfT=setTimeout(dfClose,30000)}
+function dfClose(){clearTimeout(dfT);$('#dfm').classList.remove('on')}
+$('#dfbtn').onclick=dutyFinder;
+$('#dfno').onclick=dfClose;
+$('#dfre').onclick=()=>{dfClose();dutyFinder()};
+$('#dfgo').onclick=()=>{const p=dfPick;dfClose();if(p)startTimer(p.id,true)};
+$('#dfm').onclick=e=>{if(e.target.id==='dfm')dfClose()};
+$('#tstop').onclick=()=>{const t=S.timer,x=t&&qOf(t.id);if(!x)return;const viaDF=!!t.df;const mins=Math.max(1,Math.round((Date.now()-t.at)/60000));S.timer=null;
  if(isDone(x)){const st=statOf(x.stat);addTime(st,x.link&&qOf(x.link),x,mins,1,Date.now());inc('tm');if(mins>=60)inc('tmL');S.log.unshift({q:'extra',k:'',t:x.t+' (extra session)',s:st.short,xp:0,m:mins,at:Date.now()});toast(`+${mins}m played`);checkAch(false)}
- else complete(x,mins,true);save();render()};
+ else complete(x,mins,true,viaDF);save();render()};
 $('#tcancel').onclick=()=>{S.timer=null;save();render()};
 
 // editor
@@ -589,24 +953,27 @@ $('#e_dely').onclick=()=>{const id=editing;S.quests=S.quests.filter(v=>v.id!==id
 // persistence: this device, plus your Claude account when opened inside Claude
 let ref=null,saving=false,again=false,tm=null;
 const sync=t=>$('#sync').textContent=t;
-function save(){S.upd=Date.now();try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}clearTimeout(tm);tm=setTimeout(push,600);if(SC){clearTimeout(stm);stm=setTimeout(syncNow,4000)}if(!ref)sync(navigator.onLine===false?'Offline. Saved on this device.':'Saved on this device')}
+function save(){S.upd=Date.now();try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}clearTimeout(tm);tm=setTimeout(push,600);if(SC){clearTimeout(stm);stm=setTimeout(syncNow,4000)}if(!ref)sync(navigator.onLine===false?T('dc')+'offline':T('dc')+'this device')}
 async function push(){if(!ref)return;if(saving){again=true;return}saving=true;
- try{await ref.set({json:JSON.stringify(S),upd:S.upd});sync('Saved to your account')}catch(e){sync('Couldn’t sync. Saved on this device.')}
+ try{await ref.set({json:JSON.stringify(S),upd:S.upd});sync(T('dc')+'synced')}catch(e){sync(T('dc')+'sync failed, saved locally')}
  saving=false;if(again){again=false;push()}}
 if(window.claude&&window.claude.use){$('#dl').hidden=true;(async()=>{
- const to=setTimeout(()=>sync('Saved on this device'),10000);
+ const to=setTimeout(()=>sync(T('dc')+'this device'),10000);
  try{const db=await window.claude.use('db'),user=await window.claude.use('user');
-  if(!db||!user){clearTimeout(to);sync('Saved on this device');return}
+  if(!db||!user){clearTimeout(to);sync(T('dc')+'this device');return}
   const id=await user.id();ref=db.collection('data/users/'+id).doc('save');
   const snap=await ref.get();clearTimeout(to);
   let data=snap&&typeof snap.data==='function'?snap.data():snap;if(snap&&snap.exists===false)data=null;
   let remote=null;try{remote=data&&data.json?JSON.parse(data.json):null}catch(e){}
-  if(remote&&remote.stats&&(remote.upd||0)>(S.upd||0)){S=norm(remote);try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}init();render();sync('Loaded from your account')}
-  else if(S.upd)push();else sync('Progress saves to your account');
- }catch(e){clearTimeout(to);sync('Saved on this device')}})()}
-else{sync('Saved on this device');try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+  if(remote&&remote.stats&&(remote.upd||0)>(S.upd||0)){S=norm(remote);try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}init();render();sync(T('dc')+'synced')}
+  else if(S.upd)push();else sync(T('dc')+'synced');
+ }catch(e){clearTimeout(to);sync(T('dc')+'this device')}})()}
+else{sync(T('dc')+'this device');try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
  if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}
-function init(){const m=month();if(S.streak.shm!==m){S.streak.sh=2;S.streak.shm=m}checkAch(true)}
+function accrueRest(){
+ if(!S.lastActive||S.rest.from===S.lastActive)return;const idle=gapDays(S.lastActive,today())-1;if(idle<1)return;
+ const need=lvl(S.xp).need;S.rest.pool=Math.min(Math.round(need*1.5),(S.rest.pool|0)+idle*Math.round(need*.5));S.rest.from=S.lastActive}
+function init(){const m=month();if(S.streak.shm!==m){S.streak.sh=2;S.streak.shm=m}accrueRest();checkAch(true)}
 
 // GitHub gist sync, encrypted (standalone app only)
 const SK='questlog2-sync',FN='questlog-save.json',DESC='Quest Log save (encrypted)';
@@ -630,13 +997,13 @@ async function readGist(g){const f=g.files&&g.files[FN];if(!f)return null;if(f.t
 function showSync(){
  if(window.claude&&window.claude.use){$('#syncbox').hidden=true;return}
  $('#syncbox').hidden=false;$('#soffw').hidden=!!SC;$('#sonw').hidden=!SC;
- if(SC){const t=SC.err||(SC.hold?'Waiting for you to choose a save below':SC.last?'Synced '+when(SC.last):'Not synced yet');$('#sstat').textContent=t;
-  sync(SC.err?'Sync problem. See Settings.':navigator.onLine===false?'Offline. Will sync when back online.':SC.last?'Synced '+when(SC.last):'Saved on this device')}}
+ if(SC){const t=SC.err||(SC.hold?'Waiting for you to choose a save below':SC.last?T('dc')+'synced '+when(SC.last):'Not synced yet');$('#sstat').textContent=t;
+  sync(SC.err?T('dc')+'sync problem (see System Configuration)':navigator.onLine===false?T('dc')+'offline':SC.last?T('dc')+'synced '+when(SC.last):T('dc')+'this device')}}
 async function syncNow(){
  if(!SC||SC.hold)return;if(navigator.onLine===false){showSync();return}
  if(syncing){sAgain=true;return}syncing=true;clearTimeout(stm);
  try{const key=await scKey();const g=await gh('/gists/'+SC.gist);const txt=await readGist(g);const remote=txt?await dec(key,txt):null;
-  if(remote&&remote.stats&&(remote.upd||0)>(S.upd||0)){S=norm(remote);persistLocal();init();render()}
+  if(remote&&remote.stats&&(remote.upd||0)>(S.upd||0)){S=norm(remote);persistLocal();init();applySkin();render()}
   else if(!remote||(S.upd||0)>(remote.upd||0)){await gh('/gists/'+SC.gist,{method:'PATCH',body:JSON.stringify({files:{[FN]:{content:await enc(key,ub64(SC.salt),S)}}})})}
   SC.last=Date.now();SC.err='';
  }catch(e){SC.err=e.message==='auth'?'GitHub rejected the token. Disconnect and reconnect with a new one.':e.message==='http 404'?'Sync file not found. Disconnect and reconnect.':e.name==='OperationError'?'Couldn’t decrypt the synced save. Was the passphrase changed on another device?':'Couldn’t reach GitHub. Will retry.'}
@@ -667,7 +1034,7 @@ async function connect(){
  finally{$('#sconnect').disabled=false;$('#sconnect').textContent='Connect'}}
 $('#sconnect').onclick=connect;
 $('#snow').onclick=()=>{syncNow();toast('Syncing…')};
-$('#soff').onclick=()=>{SC=null;try{localStorage.removeItem(SK)}catch(e){}$('#schoice').hidden=true;showSync();sync('Saved on this device');toast('This device is no longer syncing')};
+$('#soff').onclick=()=>{SC=null;try{localStorage.removeItem(SK)}catch(e){}$('#schoice').hidden=true;showSync();sync(T('dc')+'this device');toast('This device is no longer syncing')};
 $('#schr').onclick=()=>{if(pending){S=norm(pending);persistLocal();init();render()}pending=null;SC.hold=false;SC.last=Date.now();saveSC();$('#schoice').hidden=true;showSync();toast('Using the synced save')};
 $('#schl').onclick=()=>{pending=null;SC.hold=false;saveSC();$('#schoice').hidden=true;save();syncNow();toast('Using this device’s save')};
 addEventListener('online',()=>{showSync();syncNow()});addEventListener('offline',showSync);
@@ -681,10 +1048,14 @@ document.addEventListener('click',e=>{
  else if(a==='edit')openEdit(id);
  else if(a==='time')startTimer(id);
  else if(a==='delr'){S.rewards=S.rewards.filter(x=>x.id!==id);save();render()}
- else if(a==='claim'){const r=S.rewards.find(x=>x.id===id);if(r){r.claimed=true;inc('loot');toast('Loot claimed: '+r.t);checkAch(false);save();render()}}
+ else if(a==='sper'){sper=b.dataset.k;try{localStorage.setItem(K+'-sper',sper)}catch(e){}renderSummary()}
+ else if(a==='minion'){S.scene.minion=S.scene.minion===id?'':id;applyScene();checkAch(false);save();render()}
+ else if(a==='claim'){const r=S.rewards.find(x=>x.id===id);if(r){r.claimed=true;r.claimedAt=Date.now();inc('loot');toast(T('loot')(r.t));checkAch(false);save();render()}}
 });
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-act=edit]')){e.preventDefault();openEdit(e.target.dataset.id)}
  if(e.key==='Escape'){closeEd();$('#lvm').classList.remove('on')}});
+$('#skin').onchange=e=>{S.prefs.theme=e.target.value;applySkin();save();render()};
+$('#cheeron').checked=cheerOn;$('#cheeron').onchange=e=>{cheerOn=e.target.checked;try{localStorage.setItem(K+'-cheer',cheerOn?'1':'0')}catch(x){}if(cheerOn)cheer(false)};
 $('#editr').onclick=()=>{editR=!editR;render()};
 $('#addq').onsubmit=e=>{e.preventDefault();const t=$('#qt').value.trim();if(!t)return;const type=tab==='today'?'daily':tab;
  S.quests.push({id:uid(),t,type,stat:$('#qs').value,xp:PRESET[type][0],min:PRESET[type][1],link:null,why:'',last:null,cx:0,ch:0,lm:0});
@@ -707,10 +1078,10 @@ $('#impgo').onclick=()=>{let d=null;try{d=JSON.parse($('#imptxt').value)}catch(e
  S=norm(d);init();save();render();$('#impbox').hidden=true;$('#imptxt').value='';toast('Save loaded. Welcome back.')};
 $('#reset').onclick=()=>{$('#resetc').hidden=false};
 $('#resetn').onclick=()=>{$('#resetc').hidden=true};
-$('#resety').onclick=()=>{S.xp=0;S.min=0;S.wk={};S.ach={};S.cnt={};S.title='';S.pd=null;S.pw=null;S.timer=null;S.start=today();S.stats.forEach(s=>{s.xp=0;s.min=0});S.log=[];S.quests.forEach(x=>{x.last=null;x.cx=0;x.ch=0;x.lm=0});S.rewards.forEach(r=>r.claimed=false);S.seen={zones:[],mounts:[],fly:0};shown.z='';S.streak={n:0,best:0,last:null,sh:2,shm:month()};$('#resetc').hidden=true;save();render();toast('Fresh start')};
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
+$('#resety').onclick=()=>{S.xp=0;S.min=0;S.wk={};S.ach={};S.cnt={};S.title='';S.pd=null;S.pw=null;S.timer=null;S.start=today();S.stats.forEach(s=>{s.xp=0;s.min=0});S.log=[];S.quests.forEach(x=>{x.last=null;x.cx=0;x.ch=0;x.lm=0});S.rewards.forEach(r=>r.claimed=false);S.seen={zones:[],mounts:[],fly:0};S.pdl=[];S.chl=[];shown.z='';S.streak={n:0,best:0,last:null,sh:2,shm:month()};$('#resetc').hidden=true;save();render();toast('Fresh start')};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){accrueRest();render()}});
 
-init();render();showSync();if(SC)syncNow();
+init();applySkin();render();showSync();if(SC)syncNow();
 }
 </script>
 </body>
