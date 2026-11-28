@@ -57,13 +57,13 @@
     return { rows: rows.concat(J.legs(leg, R.tall)), upper };
   }
   // Front-facing chibi for the cheer pop-up, matching the chosen race and job.
-  function cheerSVG(look) {
+  function frontPx(look, thumb) {
     const R = RACES[look && look.race] || RACES.lala, J = JOBS[look && look.job] || JOBS.drk;
     const pal = Object.assign({ H: R.hair[1], h: R.hair[0], s: '#f2c7a5', e: '#1d1530', p: '#f3a0a0', m: '#b0505a', r: '#ff5d73' }, J.pal, HAT_PAL);
     const head = ['....HHHHHH....', '..HHhhhhhhHH..', '.HhhhhhhhhhhH.', '.HhhhhhhhhhhH.', '.HhhsssssshhH.', '.HhsesssseshH.', '.HhspssssmpshH', '..HhsssssshH..'];
     const body = J.main === 'a' ? ['...aaaaaaaa...', '..aaAaaaaAaa..', '..aaaaaaaaaa..', '...bbbbbbbb...', '...ll....ll...', '...kk....kk...']
       : ['...cccccccc...', '..ccCccccCcc..', '..cccccccccc..', '...cttttttc...', '..cccccccccc..', '..tttttttttt..', '...kk....kk...'];
-    let o = ''; const px = (x, y, c) => { if (c) o += '<rect x="' + x + '" y="' + y + '" width="1.02" height="1.02" fill="' + c + '"/>'; };
+    const out = [], px = (x, y, c) => { if (c) out.push([x, y, c]); };
     if (R.style === 'twintails') { for (let i = 0; i < 6; i++) { px(-1, 3 + i, i > 4 ? pal.H : pal.h); px(0, 3 + i, pal.H); px(14, 3 + i, i > 4 ? pal.H : pal.h); px(13, 3 + i, pal.H); } }
     if (R.style === 'ponytail') { for (let i = 0; i < 6 + R.tall; i++) { px(1, 4 + i, pal.H); px(12, 4 + i, pal.H); } }
     head.concat(body).forEach((r, y) => { for (let x = 0; x < 14; x++) { const c = r[x]; if (c && c !== '.') px(x, y, pal[c]); } });
@@ -72,8 +72,13 @@
     if (R.style === 'cat') { [[3, -2, 'H'], [3, -1, 'H'], [4, -1, 'p'], [3, 0, 'H'], [4, 0, 'h'], [10, -2, 'H'], [10, -1, 'H'], [9, -1, 'p'], [10, 0, 'H'], [9, 0, 'h']].forEach(([x, y, c]) => px(x, y, pal[c])); }
     const sl = pal[J.main], sk = pal.s;
     px(1, 9, sl); px(1, 10, sl); px(1, 11, sk);
-    px(12, 9, sl); px(13, 8, sl); px(14, 7, sk); px(15, 7, sk); px(14, 6, sk); px(14, 5, sk);
-    return { viewBox: '-2 -7 18 22', svg: o };
+    if (thumb) { px(12, 9, sl); px(13, 8, sl); px(14, 7, sk); px(15, 7, sk); px(14, 6, sk); px(14, 5, sk); }
+    else { px(12, 9, sl); px(12, 10, sl); px(12, 11, sk); }
+    return { px: out, rows: head.length + body.length, legs: J.main === 'a' ? 2 : 1, pal };
+  }
+  function cheerSVG(look) {
+    const f = frontPx(look, true);
+    return { viewBox: '-2 -7 18 22', svg: f.px.map(([x, y, c]) => '<rect x="' + x + '" y="' + y + '" width="1.02" height="1.02" fill="' + c + '"/>').join('') };
   }
 
   // ---- minions: tiny companions that tag along beside the hero ----
@@ -170,6 +175,7 @@
     fit();
     try { new ResizeObserver(fit).observe(canvas); } catch (e) { addEventListener('resize', fit); }
     const rnd = (a, b) => a + Math.random() * (b - a);
+    let resting = false, restCfg = { act: 'auto', spot: 'auto' }, rAct = 'campfire', rSpot = 'meadow', rLastAct = 0, rLastSpot = 0, preRestZone = 'meadow', onRestInfo = null, rParts = [], lastRestDraw = 0;
     let Zn = ZONES[0], mount = MOUNTS[0], minion = '', look = { race: 'lala', job: 'drk' }, embers = [], flying = false, running = true, props = [], dets = [], flakes = [], dust = [], lastLeg = '', last = performance.now(), t0 = last, raf = 0;
     const reduce = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
     const spawn = far => ({ X: (Math.random() < .5 ? -1 : 1) * rnd(36, 90 + Math.max(0, W - 128)), z: far ? rnd(10, 14) : rnd(1, 14), k: Zn.props[Math.floor(Math.random() * Zn.props.length)] });
@@ -195,7 +201,7 @@
     }
     function draw(now) {
       const dt = Math.max(0, Math.min(.05, (now - last) / 1000)); last = now;
-      const t = Math.max(0, (now - t0) / 1000), still = reduce(), sp = still ? 0 : mount.sp * (flying ? 1.3 : 1);
+      const t = Math.max(0, (now - t0) / 1000), still = reduce(), sp = (still || resting) ? 0 : mount.sp * (flying ? 1.3 : 1);
       x.fillStyle = Zn.sky[0]; x.fillRect(0, 0, W, 12); x.fillStyle = Zn.sky[1]; x.fillRect(0, 12, W, 14); x.fillStyle = Zn.sky[2]; x.fillRect(0, 26, W, HZ - 26);
       if (Zn.stars) { x.fillStyle = '#ffffff'; for (let i = 0; i < 22; i++) if ((i + Math.floor(t * 2)) % 7) x.fillRect((i * 53) % W, (i * 29) % 22, 1, 1); }
       if (Zn.sun) { x.fillStyle = Zn.sun; x.fillRect(20, 6, 6, 6); x.fillRect(19, 7, 8, 4); x.fillRect(21, 5, 4, 8); }
@@ -231,6 +237,7 @@
         sprite(SP[p.k], sx, y, d * SH[p.k], p.k === 'torch' && flick ? PC_FLICK : PC);
       });
       if (Zn.flakes) { x.fillStyle = '#ffffff'; for (const f of flakes) { f.y += f.v * dt * (still ? 0 : 1); f.x += Math.sin(t + f.v) * dt * 3; if (f.y > H) { f.y = 0; f.x = rnd(0, W); } x.fillRect(Math.round(f.x), Math.round(f.y), 1, 1); } }
+      if (resting) { drawRest(t, dt, still, now); return; }
       // hero (on foot or mounted, grounded or flying), built from race + job
       const M = mount, ps = 2, fly = flying, fi = still ? 1 : Math.abs(Math.floor(t * M.fps)) % 4;
       const leg = fly ? 'N' : ['A', 'N', 'B', 'N'][fi];
@@ -332,8 +339,134 @@
       embers = embers.filter(p => (p.life -= dt) > 0);
       for (const p of embers) { p.y += p.vy * dt; x.fillStyle = p.life > .5 ? '#ffd166' : '#ff7a2a'; x.fillRect(Math.round(p.x), Math.round(p.y), 1, 1); }
     }
+
+    // ---------------- rest mode: the hero takes a break somewhere nice ----------------
+    const ACTS = ['campfire', 'fish', 'nap', 'read', 'cook', 'garden'];
+    const ACT_NAMES = { campfire: 'Campfire', fish: 'Fishing', nap: 'Napping', read: 'Reading', cook: 'Cooking', garden: 'Gardening' };
+    const GLYPH = { z: ['zzz', '..z', '.z.', 'z..', 'zzz'], bang: ['x', 'x', 'x', '.', 'x'] };
+    const FLAME = [['..y..', '.yoy.', '.ooo.', 'oorro', 'orrro', '.rrr.'], ['.y...', '.oy..', '.ooo.', 'oroor', 'orrro', '.rrr.'], ['...y.', '..yo.', '.ooo.', 'orroo', 'orrro', '.rrr.']];
+    const FPAL = { y: '#ffe08a', o: '#ffb347', r: '#ff5d3a' };
+    const R_ = (a, b, w, h, c) => { x.fillStyle = c; x.fillRect(Math.round(a), Math.round(b), w, h); };
+    const glyph = (g, a, b, c, sc) => { const m = GLYPH[g]; for (let r = 0; r < m.length; r++) for (let q = 0; q < m[r].length; q++) if (m[r][q] !== '.') R_(a + q * sc, b + r * sc, sc, sc, c); };
+    const pick = (list, not) => { const o = list.filter(v => v !== not); return o[Math.floor(Math.random() * o.length)] || list[0]; };
+    function restInfo() { if (onRestInfo) { const z = ZONES.find(v => v.id === rSpot) || ZONES[0]; onRestInfo({ act: rAct, actName: ACT_NAMES[rAct], spot: rSpot, spotName: z.name }); } }
+    function setRest(on, cfg) {
+      if (cfg) restCfg = Object.assign({ act: 'auto', spot: 'auto' }, cfg);
+      const was = resting, now = performance.now(); resting = !!on; rParts = [];
+      if (resting) {
+        if (!was) { preRestZone = Zn.id; rSpot = restCfg.spot === 'auto' ? pick(ZONES.map(z => z.id), '') : restCfg.spot; rAct = restCfg.act === 'auto' ? pick(ACTS, '') : restCfg.act; rLastAct = rLastSpot = now; }
+        else { if (restCfg.spot !== 'auto') rSpot = restCfg.spot; if (restCfg.act !== 'auto') rAct = restCfg.act; rLastAct = rLastSpot = now; }
+        setZone(rSpot); lastA = [-1, -1]; restInfo();
+      } else if (was) { setZone(preRestZone); lastA = [-1, -1]; }
+    }
+    function waterCol() { return { meadow: '#4a8fd0', forest: '#3f7fae', desert: '#3fa0b8', snow: '#8fc3e0', castle: '#3a4a78' }[rSpot] || '#4a8fd0'; }
+    function pond(cx, cy, rx, ry) { for (let yy = -ry; yy <= ry; yy++) { const half = Math.round(Math.sqrt(Math.max(0, 1 - (yy / (ry + .5)) ** 2)) * rx); R_(cx - half, cy + yy, half * 2, 1, waterCol()); } R_(cx - rx * .4, cy - 1, rx * .5, 1, 'rgba(255,255,255,.45)'); R_(cx + rx * .1, cy + 1, rx * .3, 1, 'rgba(255,255,255,.3)'); }
+    function fire(fx, fy, t) {
+      R_(fx - 6, fy - 1, 12, 2, '#6b4a2b'); R_(fx - 4, fy - 2, 8, 1, '#8a5a2b');
+      x.fillStyle = 'rgba(255,170,60,.12)'; x.fillRect(fx - 12, fy - 14, 24, 14);
+      const f = FLAME[Math.floor(t * 8) % 3]; for (let r = 0; r < 6; r++) for (let q = 0; q < 5; q++) { const c = FPAL[f[r][q]]; if (c) R_(fx - 5 + q * 2, fy - 14 + r * 2, 2, 2, c); }
+      if (Math.random() < .3) rParts.push({ x: fx + rnd(-3, 3), y: fy - 14, vx: rnd(-3, 3), vy: rnd(-14, -8), life: rnd(.4, .8), c: '#ffd166', s: 1 });
+    }
+    function bigTree(tx, gy) { R_(tx - 2, gy - 26, 5, 26, '#6b4a2b'); x.fillStyle = '#3f8f3a'; for (let yy = -12; yy <= 12; yy++) { const half = Math.round(Math.sqrt(1 - (yy / 12.5) ** 2) * 15); x.fillRect(tx - half, gy - 38 + yy, half * 2, 1); } R_(tx - 8, gy - 44, 6, 3, '#62b34f'); }
+    function decor(t, gy) {
+      if (rSpot === 'meadow') bigTree(CX - 52, gy);
+      else if (rSpot === 'forest') { R_(CX + 38, gy - 6, 26, 6, '#6b4a2b'); R_(CX + 38, gy - 6, 26, 1, '#8a5a2b'); R_(CX + 62, gy - 6, 2, 6, '#c9a46a'); sprite(SP.pine, CX - 52, gy, 4.5, PC); }
+      else if (rSpot === 'desert') { for (let i = 0; i < 24; i++) R_(CX - 50 + Math.round(Math.sin(i / 8) * 3), gy - i, 3, 1, '#8a5a2b'); [[-1, -1], [1, -1], [-1, 0], [1, 0]].forEach(([dx, dy]) => { for (let i = 0; i < 9; i++) R_(CX - 49 + dx * i, gy - 24 + dy * 2 + Math.round(i * i / 14), 2, 2, '#4f8f45'); }); }
+      else if (rSpot === 'snow') { pond(CX + 50, gy - 4, 16, 3); if (Math.random() < .25) rParts.push({ x: CX + 50 + rnd(-12, 12), y: gy - 6, vx: rnd(-2, 2), vy: rnd(-8, -4), life: rnd(.8, 1.4), c: 'rgba(255,255,255,.55)', s: 2 }); sprite(SP.spine, CX - 52, gy, 4.5, PC); }
+      else if (rSpot === 'castle') { R_(CX - 50, gy - 30, 2, 30, '#3b3550'); R_(CX - 53, gy - 34, 8, 5, '#3b3550'); R_(CX - 52, gy - 33, 6, 3, Math.floor(t * 3) % 2 ? '#ffd27a' : '#ffbf4d'); x.fillStyle = 'rgba(255,210,122,.10)'; x.fillRect(CX - 62, gy - 44, 26, 26); R_(CX + 44, gy - 10, 10, 10, '#6b4a2b'); R_(CX + 44, gy - 7, 10, 1, '#3b3550'); R_(CX + 44, gy - 3, 10, 1, '#3b3550'); }
+    }
+    function drawRest(t, dt, still, now) {
+      if (!still) {
+        if (restCfg.act === 'auto' && now - rLastAct > 30000) { rAct = pick(ACTS, rAct); rLastAct = now; restInfo(); }
+        if (restCfg.spot === 'auto' && now - rLastSpot > 120000) { rSpot = pick(ZONES.map(z => z.id), rSpot); rLastSpot = now; setZone(rSpot); restInfo(); }
+      }
+      const R = RACES[look.race] || RACES.lala, J = JOBS[look.job] || JOBS.drk, ps = 2, gy = H - 4;
+      const pal = Object.assign({ h: R.hair[0], H: R.hair[1], s: HC.s, r: HC.r }, J.pal);
+      const act = rAct, hx = CX - 26, breathe = still ? 0 : (Math.floor(t * 1.2) % 2);
+      decor(t, gy);
+      // mount grazes on the right, minion relaxes on the left
+      if (mount.id !== 'foot') {
+        const mw = mount.w || 14, mh = mount.h || 0, mx = CX + 44, my = gy - mh * ps + ((Math.floor(t) % 2) ? 1 : 0);
+        R_(mx + 4, gy, mw * 2 - 8, 2, 'rgba(20,10,40,.22)');
+        const Q = (a, b, c) => R_(mx + Math.round(a) * ps, my + Math.round(b) * ps, ps, ps, c);
+        const mp = (rows, m, oy) => { for (let r = 0; r < rows.length; r++) for (let c = 0; c < rows[r].length; c++) { const ch = rows[r][c]; if (m[ch]) Q(c, r + (oy || 0), m[ch]); } };
+        drawMount(mount, 'N', 0, mp, Q);
+      }
+      if (minion) {
+        const MN = MINIONS[minion], mrh = MN.rows.length, bx = hx - 30, by = gy - mrh * ps - (MN.float ? 6 + Math.round(Math.sin(t * 2) * 2) : (act === 'nap' ? 0 : breathe));
+        R_(bx + 1, gy, MN.rows[0].length * ps - 2, 2, 'rgba(20,10,40,.2)');
+        for (let r = 0; r < mrh; r++) for (let c = 0; c < MN.rows[r].length; c++) { const col = MN.pal[MN.rows[r][c]]; if (col) R_(bx + c * ps, by + r * ps, ps, ps, col); }
+        if (act === 'nap' && !MN.float) glyph('z', bx + 10, by - 8 - (t * 3 % 6), 'rgba(255,255,255,.8)', 1);
+      }
+      // weapon set down beside the hero
+      if (act !== 'cook' && act !== 'garden') {
+        if (J.staff) { const sx = hx - 8; R_(sx, gy - 34, 2, 34, J.staff.wood); if (J.staff.kind === 'leaf') { R_(sx - 2, gy - 38, 6, 2, '#7fd18b'); R_(sx, gy - 40, 2, 6, '#7fd18b'); R_(sx, gy - 38, 2, 2, '#ffffff'); } else { R_(sx - 2, gy - 40, 6, 6, Math.floor(t * 8) % 2 ? '#ff7a2a' : '#ffd166'); R_(sx, gy - 38, 2, 2, '#fff3c4'); } }
+        else { const sx = hx - 12; R_(sx, gy - 44, 8, 40, '#c3cbd9'); R_(sx + 6, gy - 44, 2, 40, '#f4f7fb'); R_(sx, gy - 44, 2, 40, '#6f7890'); R_(sx + 2, gy - 48, 4, 4, '#c3cbd9'); R_(sx + 3, gy - 50, 2, 2, '#d7dde8'); R_(sx - 4, gy - 4, 16, 2, '#3b3f4f'); R_(sx + 2, gy - 2, 4, 2, '#5a3a20'); }
+      }
+      const back = (sit) => {
+        const body = backRows(R, J, 'N'), rows = body.rows.slice(0, body.upper), up = body.upper;
+        const hy = gy - up * ps + 2 - breathe, P = (a, b, c) => R_(hx + Math.round(a) * ps, hy + Math.round(b) * ps, ps, ps, c);
+        if (R.style === 'twintails') [[-1, -1], [14, 1]].forEach(([col, dir]) => { for (let i = 0; i < 7; i++) { const cx = col + (i > 5 ? dir : 0); P(cx, 3 + i, i > 5 ? pal.H : pal.h); P(cx - dir, 3 + i, i < 6 ? pal.H : pal.h); } if (!J.hat) { P(col === -1 ? 0 : 13, 2, pal.r); P(col === -1 ? 1 : 12, 2, pal.r); } });
+        for (let ry = 0; ry < rows.length; ry++) for (let rx = 0; rx < 14; rx++) { const ch = rows[ry][rx]; if (pal[ch]) P(rx, ry, pal[ch]); }
+        if (R.style === 'ponytail') for (let i = 0; i < 6 + R.tall; i++) { const w = i < 3 ? 3 : 2, x0 = w === 3 ? 5 : 6; for (let k = 0; k < w; k++) P(x0 + k, 6 + i, k === w - 1 ? pal.H : pal.h); }
+        if (R.style === 'cat') [[8, 0], [9, 1], [10, 1], [11, 0], [12, -1], [12, -2], [11, -3]].forEach(([a, b], i) => P(a + (i > 2 && breathe ? 1 : 0), up - 1 + b, i === 6 ? pal.H : pal.h));
+        if (J.hat) HAT.forEach((r, i) => { for (let c = 0; c < 14; c++) if (r[c] !== '.') P(c, i - 5, HAT_PAL[r[c]]); });
+        if (R.style === 'cat') [[3, 0], [4, 0], [3, -1], [4, -1], [3, -2], [9, 0], [10, 0], [9, -1], [10, -1], [10, -2]].forEach(([a, b]) => P(a, b, pal.h));
+        P(1, up - 1, pal.k); P(0, up - 1, pal.k); P(12, up - 1, pal.k); P(13, up - 1, pal.k);
+        return { hy, top: J.hat ? -5 : R.style === 'cat' ? -2 : 0, hand: [hx + 12 * ps, hy + 10 * ps] };
+      };
+      const frontPose = (sit) => {
+        const f = frontPx(look, false), keep = sit ? f.rows - f.legs : f.rows, hy = gy - keep * ps + (sit ? 2 : 0) - breathe;
+        for (const [a, b, c] of f.px) if (b < keep) R_(hx + a * ps, hy + b * ps, ps, ps, c);
+        if (sit) { R_(hx + 1 * ps, hy + (keep - 1) * ps, ps * 2, ps, f.pal.k); R_(hx + 11 * ps, hy + (keep - 1) * ps, ps * 2, ps, f.pal.k); }
+        return { hy, top: J.hat ? -5 : R.style === 'cat' ? -2 : 0, hand: [hx + 12 * ps, hy + 11 * ps] };
+      };
+      let pose;
+      if (act === 'campfire') { fire(CX + 10, gy, t); pose = back(true); }
+      else if (act === 'fish') {
+        const pcx = CX + 14, pcy = gy - 14; pond(pcx, pcy, 24, 4); pose = back(true);
+        const [hx2, hy2] = pose.hand, tipx = hx2 + 16, tipy = hy2 - 22; for (let i = 0; i <= 16; i++) R_(hx2 + i, hy2 - Math.round(i * 22 / 16), 1, 1, '#6b4a2b');
+        const ph = t % 9, bite = ph > 7.4, bob = still ? 0 : bite ? 2 : Math.round(Math.sin(t * 2.5)), bx = pcx + 8, by = pcy - 1 + bob;
+        for (let i = 0; i <= 20; i++) { const k = i / 20; R_(Math.round(tipx + (bx - tipx) * k), Math.round(tipy + (by - tipy) * k + Math.sin(k * Math.PI) * 4), 1, 1, 'rgba(240,244,250,.8)'); }
+        R_(bx, by, 2, 1, '#ff5d3a'); R_(bx, by + 1, 2, 1, '#ffffff');
+        if (bite && !still) { glyph('bang', hx + 13 * ps, pose.hy + (pose.top - 8) * ps, '#ffd166', 2); const k = (ph - 7.4) / 1.6, fx = pcx - 6 + k * 14, fy = pcy - 2 - Math.sin(k * Math.PI) * 10; R_(fx, fy, 4, 2, '#c3cbd9'); R_(fx + 4, fy, 1, 2, '#9aa6bd'); }
+      }
+      else if (act === 'nap') {
+        R_(hx - 6, gy - 8, 44, 8, '#d94a4a'); for (let i = 0; i < 22; i++) for (let j = 0; j < 4; j++) if ((i + j) % 2) R_(hx - 6 + i * 2, gy - 8 + j * 2, 2, 2, '#f3ede2');
+        const body = backRows(R, J, 'N'), rows = body.rows.slice(0, body.upper), hy = gy - 30;
+        for (let r = 0; r < rows.length; r++) for (let c = 0; c < 14; c++) { const ch = rows[r][c]; if (pal[ch]) R_(hx + r * ps, hy + (13 - c) * ps + 2 - (breathe && r > 9 ? 1 : 0), ps, ps, pal[ch]); }
+        if (R.style === 'twintails') { R_(hx - 4, hy + 4, 4, 8, pal.h); R_(hx - 4, hy + 20, 4, 8, pal.h); }
+        if (R.style === 'cat') { R_(hx - 2, hy + 4, 2, 4, pal.h); R_(hx - 2, hy + 22, 2, 4, pal.h); }
+        if (!still) for (let i = 0; i < 3; i++) { const k = ((t * .5 + i / 3) % 1); glyph('z', hx + 4 + k * 14, hy - 4 - k * 18, 'rgba(255,255,255,' + (1 - k).toFixed(2) + ')', 1 + (k > .5 ? 1 : 0)); }
+        pose = { hy: hy + 4, top: 0 };
+      }
+      else if (act === 'read') {
+        bigTree(hx + 14, gy - 2); pose = frontPose(true);
+        const bx = hx + 4 * ps, by = pose.hy + 9 * ps; R_(bx - 1, by - 1, 6 * ps + 2, 3 * ps + 2, '#7a3e1a'); R_(bx, by, 3 * ps - 1, 3 * ps, '#f3ede2'); R_(bx + 3 * ps + 1, by, 3 * ps - 1, 3 * ps, '#f3ede2');
+        if (!still && Math.floor(t / 3) % 2 && (t % 3) < .6) R_(bx + 3 * ps - 2, by - 3, 3, 3 * ps, '#ffffff');
+        R_(bx + 1, by + 2, 4, 1, '#b9b0a0'); R_(bx + 3 * ps + 2, by + 2, 4, 1, '#b9b0a0');
+      }
+      else if (act === 'cook') {
+        pose = frontPose(false); const px0 = hx + 15 * ps, py0 = gy - 10;
+        fire(px0 + 8, gy, t); R_(px0, py0 - 2, 16, 10, '#3b3f4f'); R_(px0 - 2, py0 - 2, 20, 2, '#5a5f73'); R_(px0 + 2, py0, 12, 2, '#c9773a');
+        const sw = Math.sin(t * 4) * 3; for (let i = 0; i < 9; i++) R_(Math.round(pose.hand[0] + (px0 + 8 + sw - pose.hand[0]) * i / 8), Math.round(pose.hand[1] + (py0 - pose.hand[1]) * i / 8), 1, 1, '#c9a46a');
+        if (!still && Math.random() < .4) rParts.push({ x: px0 + rnd(2, 14), y: py0 - 3, vx: rnd(-2, 2), vy: rnd(-10, -5), life: rnd(.6, 1.1), c: 'rgba(255,255,255,.6)', s: 2 });
+      }
+      else if (act === 'garden') {
+        pose = frontPose(false); const bx = hx + 17 * ps, grow = still ? 4 : 1 + Math.floor(((t % 20) / 20) * 5);
+        R_(bx, gy - 3, 30, 3, '#6b4a2b');
+        [['#ff7aa8', 2], ['#ffe066', 10], ['#8fb8ff', 18], ['#ff9a5a', 26]].forEach(([c, ox], i) => { const h = Math.max(1, grow - (i % 2)); R_(bx + ox, gy - 3 - h * 2, 1, h * 2, '#3f8f3a'); if (h >= 3) { R_(bx + ox - 1, gy - 5 - h * 2, 3, 2, c); R_(bx + ox, gy - 6 - h * 2, 1, 1, '#ffffff'); } });
+        const [cx0, cy0] = pose.hand; R_(cx0, cy0 - 4, 8, 6, '#6f9f8a'); R_(cx0 + 8, cy0 - 6, 4, 2, '#6f9f8a'); R_(cx0 + 2, cy0 - 6, 4, 2, '#4f7f6a');
+        if (!still && Math.random() < .6) rParts.push({ x: cx0 + 12, y: cy0 - 5, vx: rnd(4, 10), vy: rnd(4, 10), life: .7, c: '#8fd0ff', s: 1, g: 1 });
+      }
+      rParts = rParts.filter(p => (p.life -= dt) > 0);
+      for (const p of rParts) { if (p.g) p.vy += 30 * dt; p.x += p.vx * dt; p.y += p.vy * dt; x.fillStyle = p.c; x.fillRect(Math.round(p.x), Math.round(p.y), p.s, p.s); }
+      if (onAnchor && pose) { const ax = (hx + 7 * ps) / W, ay = (pose.hy + (pose.top || 0) * ps + breathe - 5) / H; if (Math.abs(ax - lastA[0]) > .001 || Math.abs(ay - lastA[1]) > .001) { lastA = [ax, ay]; onAnchor(ax, ay); } }
+    }
     function loop(now) {
       if (!running) return;
+      if (resting && now - lastRestDraw < 110) { raf = requestAnimationFrame(loop); return; }
+      lastRestDraw = now;
       try { draw(now); } catch (e) { if (window.console) console.error('QuestScene', e); }
       raf = requestAnimationFrame(loop);
     }
@@ -342,12 +475,13 @@
     let onAnchor = null, lastA = [-1, -1];
     const setAnchor = fn => { onAnchor = fn; lastA = [-1, -1]; };
     const setMinion = id => { minion = MINIONS[id] ? id : ''; };
+    const setRestInfo = fn => { onRestInfo = fn; if (resting) restInfo(); };
     const setLook = l => { look = Object.assign({ race: 'lala', job: 'drk' }, l || {}); embers = []; };
     const pause = () => { running = false; cancelAnimationFrame(raf); };
     const resume = () => { if (running) return; running = true; last = performance.now(); raf = requestAnimationFrame(loop); };
     setZone('meadow');
     raf = requestAnimationFrame(loop);
-    return { setZone, setMount, setFly, setLook, setMinion, setAnchor, pause, resume, ZONES, MOUNTS, zoneForLevel };
+    return { setZone, setMount, setFly, setLook, setMinion, setAnchor, setRest, setRestInfo, isResting: () => resting, pause, resume, ZONES, MOUNTS, zoneForLevel };
   };
   window.QuestScene.ZONES = ZONES;
   window.QuestScene.MOUNTS = MOUNTS;
@@ -355,6 +489,7 @@
   window.QuestScene.JOBS = JOBS;
   window.QuestScene.cheerSVG = cheerSVG;
   window.QuestScene.MINIONS = MINIONS;
+  window.QuestScene.REST_ACTS = { campfire: 'Campfire', fish: 'Fishing', nap: 'Napping', read: 'Reading', cook: 'Cooking', garden: 'Gardening' };
   window.QuestScene.minionSVG = minionSVG;
   window.QuestScene.zoneForLevel = zoneForLevel;
 })();

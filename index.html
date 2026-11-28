@@ -398,6 +398,9 @@ input.name:hover,input.name:focus{border-bottom-color:var(--line)}
 [data-skin=wow] .nameplate{font-family:var(--fh);font-weight:400;color:#7fb2ff}
 [data-skin=wow] .nameplate small{color:#ffd100}
 .nameplate.on{opacity:1}
+.restctl{display:flex;gap:8px;flex:1 1 100%;flex-wrap:wrap}.restctl[hidden]{display:none}.restctl select{flex:1 1 150px}
+#srest[aria-pressed=true]{background:var(--sel);color:var(--title);border-color:var(--gold)}
+[data-skin=wow] #srest[aria-pressed=true]{background:linear-gradient(#4a3418,#2a1d12);color:#ffd100}
 </style>
 </head>
 <body>
@@ -432,7 +435,9 @@ input.name:hover,input.name:focus{border-bottom-color:var(--line)}
       <select id="smount" aria-label="Mount"></select>
       <select id="sminion" aria-label="Minion"></select>
       <button id="sfly" aria-pressed="false">Take flight</button>
+      <button id="srest" aria-pressed="false" data-t="rest">Retire to Sanctuary</button>
       <button id="shide" aria-pressed="false">Hide scene</button>
+      <div class="restctl" id="restctl" hidden><select id="ract" aria-label="Rest activity"></select><select id="rspot" aria-label="Rest location"></select></div>
     </div>
   </div>
 </div>
@@ -533,6 +538,7 @@ input.name:hover,input.name:focus{border-bottom-color:var(--line)}
 </section>
 </div>
 
+<div class="timer" id="rbar" role="status"><div class="tt"><small data-t="resting">Resting</small><span id="rname"></span></div><span class="clock" id="rclock">0:00</span><button id="rstop" data-t="restStop">Set out again</button></div>
 <div class="timer" id="timer" role="status"><div class="tt"><small>Quest in progress</small><span id="tname"></span></div><span class="clock" id="tclock">0:00</span><button id="tstop">Finish</button><button class="x" id="tcancel">Cancel</button></div>
 <div class="toasts" id="toasts" aria-live="polite"></div>
 <div class="cheer" id="cheer" aria-hidden="true"><div class="bubble" id="cheertxt"></div><svg id="cheersp" viewBox="-2 -7 18 22" shape-rendering="crispEdges"></svg></div>
@@ -555,7 +561,7 @@ input.name:hover,input.name:focus{border-bottom-color:var(--line)}
   <div class="row" id="e_delc" hidden><span>Delete this quest?</span><button type="button" id="e_dely" class="danger">Yes, delete</button></div>
 </form></div>
 
-<script src="scene.js?v=6"></script>
+<script src="scene.js?v=7"></script>
 <script>
 {
 const K='questlog2-save';
@@ -577,17 +583,17 @@ const TERMS={
  ff:{character:'Character',journal:'Journal',today:'Duty List',daily:'Daily Duties',weekly:'Challenge Log',main:'Main Scenario',side:'Side Quests',boss:'Trials',bossOne:'Trial',
   scenario:'Main Scenario',playtime:'Total Play Time',coffers:'Treasure Coffers',summary:'Summary',config:'System Configuration',achievements:'Achievements',
   xp:'EXP',cur:'GIL',done:'Quest complete',bossDone:'Duty complete',lvlup:'LEVEL UP!',lvl:a=>`You attain level ${a}. `,ach:n=>`You obtained the achievement “${n}”.`,
-  loot:t=>`You obtain: ${t}.`,lootUp:'Coffer unlocked: ',statUp:(n,l)=>`${n} has reached level ${l}.`,undo:'Quest abandoned',dc:'Data Center: ',fly:'Take flight',land:'Land',summon:'Summon: ',df:'Duty Finder',dfReady:'Duty ready!',dfGo:'Commence',dfNo:'Withdraw',dfRe:'Requeue',dfBonus:'Duty Finder bonus',rested:'Rested EXP',minions:'Minions',newMinion:'New minion: ',noMinion:'No minion',
+  loot:t=>`You obtain: ${t}.`,lootUp:'Coffer unlocked: ',statUp:(n,l)=>`${n} has reached level ${l}.`,undo:'Quest abandoned',rest:'Retire to Sanctuary',restStop:'Set out again',resting:'Resting',restDone:m=>`You feel well rested. ${m} min of rest logged.`,dc:'Data Center: ',fly:'Take flight',land:'Land',summon:'Summon: ',df:'Duty Finder',dfReady:'Duty ready!',dfGo:'Commence',dfNo:'Withdraw',dfRe:'Requeue',dfBonus:'Duty Finder bonus',rested:'Rested EXP',minions:'Minions',newMinion:'New minion: ',noMinion:'No minion',
   ph:{today:'New daily duty…',daily:'New daily duty…',weekly:'New weekly challenge…',main:'New main scenario…',side:'New side quest…',boss:'New trial…'}},
  wow:{character:'Character Info',journal:'Quest Log',today:'Quest Tracker',daily:'Daily Quests',weekly:'Weekly Quests',main:'Campaign',side:'Side Quests',boss:'Raid Bosses',bossOne:'Boss',
   scenario:'Campaign',playtime:'Time Played',coffers:'Loot',summary:'Statistics',config:'Interface Options',achievements:'Achievements',
   xp:'XP',cur:'GOLD',done:'Quest complete',bossDone:'Boss defeated',lvlup:'DING!',lvl:a=>`Congratulations, you have reached level ${a}! `,ach:n=>`Achievement earned: ${n}`,
-  loot:t=>`You receive loot: ${t}.`,lootUp:'Loot unlocked: ',statUp:(n,l)=>`Your skill in ${n} has increased to ${l}.`,undo:'Quest abandoned',dc:'Realm: ',fly:'Take flight',land:'Land',summon:'Summon: ',df:'Dungeon Finder',dfReady:'Your group is ready!',dfGo:'Enter',dfNo:'Leave queue',dfRe:'Requeue',dfBonus:'Random dungeon bonus',rested:'Rested',minions:'Pets',newMinion:'New pet: ',noMinion:'No pet',
+  loot:t=>`You receive loot: ${t}.`,lootUp:'Loot unlocked: ',statUp:(n,l)=>`Your skill in ${n} has increased to ${l}.`,undo:'Quest abandoned',rest:'Rest at the Inn',restStop:'Leave the Inn',resting:'Resting at the Inn',restDone:m=>`You feel rested. ${m} min logged.`,dc:'Realm: ',fly:'Take flight',land:'Land',summon:'Summon: ',df:'Dungeon Finder',dfReady:'Your group is ready!',dfGo:'Enter',dfNo:'Leave queue',dfRe:'Requeue',dfBonus:'Random dungeon bonus',rested:'Rested',minions:'Pets',newMinion:'New pet: ',noMinion:'No pet',
   ph:{today:'New daily quest…',daily:'New daily quest…',weekly:'New weekly quest…',main:'New campaign…',side:'New side quest…',boss:'New raid boss…'}},
  pixel:{character:'Character',journal:'Quest board',today:'Today',daily:'Daily',weekly:'Weekly',main:'Main story',side:'Side',boss:'Boss',bossOne:'Boss',
   scenario:'Story arcs',playtime:'Time played',coffers:'Loot table',summary:'Summary',config:'Settings',achievements:'Achievements',
   xp:'XP',cur:'GOLD',done:'Quest done',bossDone:'Boss down',lvlup:'LEVEL UP!',lvl:a=>`You reached level ${a}! `,ach:n=>`Achievement: ${n}`,
-  loot:t=>`Loot claimed: ${t}`,lootUp:'Loot unlocked: ',statUp:(n,l)=>`${n} reached Lv ${l}`,undo:'Undone',dc:'Sync: ',fly:'Fly',land:'Land',summon:'Mount: ',df:'Pick for me',dfReady:'Quest ready!',dfGo:'Go',dfNo:'Not now',dfRe:'Another',dfBonus:'Pick bonus',rested:'Rest bonus',minions:'Pets',newMinion:'New pet: ',noMinion:'No pet',
+  loot:t=>`Loot claimed: ${t}`,lootUp:'Loot unlocked: ',statUp:(n,l)=>`${n} reached Lv ${l}`,undo:'Undone',rest:'Rest at camp',restStop:'Back to questing',resting:'Resting',restDone:m=>`${m} min of rest logged.`,dc:'Sync: ',fly:'Fly',land:'Land',summon:'Mount: ',df:'Pick for me',dfReady:'Quest ready!',dfGo:'Go',dfNo:'Not now',dfRe:'Another',dfBonus:'Pick bonus',rested:'Rest bonus',minions:'Pets',newMinion:'New pet: ',noMinion:'No pet',
   ph:{today:'New daily quest…',daily:'New daily quest…',weekly:'New weekly quest…',main:'New story arc…',side:'New side quest…',boss:'New boss…'}}};
 const skin=()=>TERMS[(S&&S.prefs&&TERMS[S.prefs.theme])?S.prefs.theme:'ff'];
 const T=k=>skin()[k];
@@ -616,7 +622,7 @@ function fresh(){
 function norm(d){
  const f=fresh();d.v=2;d.start=d.start||(d.log&&d.log.length?dk(new Date(d.log[d.log.length-1].at)):today());
  d.min=d.min||0;d.wk=d.wk||{};d.ach=d.ach||{};d.cnt=d.cnt||{};d.title=d.title||'';d.rewards=d.rewards||[];d.log=d.log||[];
- d.prefs=Object.assign({theme:'ff'},d.prefs||{});d.look=Object.assign({race:'lala',job:'drk'},d.look||{});d.rest=Object.assign({pool:0,from:null},d.rest||{});d.lastActive=d.lastActive||(d.log&&d.log[0]?dk(new Date(d.log[0].at)):null);d.pdl=d.pdl||[];d.chl=d.chl||[];d.scene=Object.assign({zone:'auto',mount:'foot',fly:false,minion:''},d.scene||{});d.seen=Object.assign({zones:[],mounts:[],fly:0},d.seen||{});
+ d.prefs=Object.assign({theme:'ff'},d.prefs||{});d.look=Object.assign({race:'lala',job:'drk'},d.look||{});d.restPrefs=Object.assign({act:'auto',spot:'auto'},d.restPrefs||{});d.restS=d.restS||null;d.rest=Object.assign({pool:0,from:null},d.rest||{});d.lastActive=d.lastActive||(d.log&&d.log[0]?dk(new Date(d.log[0].at)):null);d.pdl=d.pdl||[];d.chl=d.chl||[];d.scene=Object.assign({zone:'auto',mount:'foot',fly:false,minion:''},d.scene||{});d.seen=Object.assign({zones:[],mounts:[],fly:0},d.seen||{});
  d.streak=Object.assign({n:0,best:0,last:null,sh:2,shm:null},d.streak||{});d.streak.best=Math.max(d.streak.best||0,d.streak.n||0);
  d.stats=(d.stats&&d.stats.length?d.stats:f.stats).map(s=>Object.assign({min:0,xp:0},s,s.short==='GOLD'?{short:'GIL'}:{}));
  d.quests=(d.quests||[]).map(x=>Object.assign({min:PRESET[x.type]?PRESET[x.type][1]:0,link:null,why:'',cx:0,ch:0,lm:0},x));
@@ -677,7 +683,9 @@ const ACH=[
  ['lt5','Hoarder','Claim 5 rewards','chest',5,()=>C('loot')],
  ['zall','Tourist','Visit every zone','book',5,()=>S.seen.zones.length],
  ['mall','Stable master','Ride every mount','shield',5,()=>S.seen.mounts.filter(m=>m!=='foot').length,'The Stable Master'],
- ['fly1','Look, no ground','Take to the skies','star',1,()=>S.seen.fly?1:0]
+ ['fly1','Look, no ground','Take to the skies','star',1,()=>S.seen.fly?1:0],
+ ['rest1','Take five','Finish a rest of 5+ minutes','clock',1,()=>C('rest')],
+ ['rest10','Professional napper','Rest for 10 hours in total','clock',600,()=>C('restMin'),'The Well-Rested',1]
 ].map(([id,n,d,ic,t,f,title,hrs])=>({id,n,d,ic,t,f,title,hrs}));
 function checkAch(quiet){const got=[];for(const a of ACH){if(!S.ach[a.id]&&a.f()>=a.t){S.ach[a.id]=today();got.push(a)}}
  if(!quiet)got.forEach((a,i)=>setTimeout(()=>{toast(T('ach')(a.n),'gold');const mn=Object.keys(MINION_ACH).find(k=>MINION_ACH[k]===a.id);if(mn&&window.QuestScene){toast(T('newMinion')+QuestScene.MINIONS[mn].name,'gold');if(!S.scene.minion){S.scene.minion=mn;save();render()}}},400+i*500));return got}
@@ -736,8 +744,10 @@ function applyScene(){
  $('#sminion').innerHTML=`<option value="">${esc(T('noMinion'))}</option>`+Object.keys(QuestScene.MINIONS).filter(minionOpen).map(k=>`<option value="${k}">${esc(QuestScene.MINIONS[k].name)}</option>`).join('');$('#sminion').value=mnn;
  const lk=S.look.race+'/'+S.look.job;if(lk!==shown.l){scene.setLook(S.look);shown.l=lk;setCheerSprite()}
  $('#srace').value=S.look.race;$('#sjob').value=S.look.job;
+ const rk=S.restS?'on/'+S.restPrefs.act+'/'+S.restPrefs.spot:'off';if(rk!==shown.r){scene.setRest(!!S.restS,S.restPrefs);shown.r=rk}
+ $('#srest').setAttribute('aria-pressed',!!S.restS);$('#srest').textContent=S.restS?T('restStop'):T('rest');$('#restctl').hidden=!S.restS;$('#ract').value=S.restPrefs.act;$('#rspot').value=S.restPrefs.spot;
  const m=QuestScene.MOUNTS.find(v=>v.id===S.scene.mount)||QuestScene.MOUNTS[0];
- $('#zname').textContent=z.name+(S.scene.zone==='auto'?' · auto':'')+(m.id==='foot'?'':' · '+m.name)+(S.scene.fly?' · flying':'');
+ if(S.restS&&restNow)$('#zname').textContent=`${T('resting')} · ${restNow.actName} · ${restNow.spotName}`;else $('#zname').textContent=z.name+(S.scene.zone==='auto'?' · auto':'')+(m.id==='foot'?'':' · '+m.name)+(S.scene.fly?' · flying':'');
  $('#szone').value=S.scene.zone;$('#smount').value=S.scene.mount;$('#sfly').setAttribute('aria-pressed',!!S.scene.fly);$('#sfly').textContent=S.scene.fly?T('land'):T('fly');
  let ch=false;if(!S.seen.zones.includes(z.id)){S.seen.zones.push(z.id);ch=true}
  if(!S.seen.mounts.includes(m.id)){S.seen.mounts.push(m.id);ch=true}if(S.scene.fly&&!S.seen.fly){S.seen.fly=1;ch=true}
@@ -754,6 +764,11 @@ if(scene){
  $('#srace').onchange=e=>{S.look.race=e.target.value;sceneChange()};
  $('#sjob').onchange=e=>{S.look.job=e.target.value;sceneChange()};
  $('#sminion').onchange=e=>{S.scene.minion=e.target.value;sceneChange()};
+ $('#ract').innerHTML='<option value="auto">Activity: rotate</option>'+Object.entries(QuestScene.REST_ACTS).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('');
+ $('#rspot').innerHTML='<option value="auto">Location: random</option>'+QuestScene.ZONES.map(z=>`<option value="${z.id}">${esc(z.name)}</option>`).join('');
+ $('#ract').onchange=e=>{S.restPrefs.act=e.target.value;save();render()};
+ $('#rspot').onchange=e=>{S.restPrefs.spot=e.target.value;save();render()};
+ $('#srest').onclick=()=>S.restS?stopRest():startRest();
  $('#szone').onchange=e=>{S.scene.zone=e.target.value;sceneChange()};
  $('#smount').onchange=e=>{S.scene.mount=e.target.value;sceneChange()};
  $('#sfly').onclick=()=>{S.scene.fly=!S.scene.fly;sceneChange();toast(S.scene.fly?'Taking off':'Back on the ground')};
@@ -782,7 +797,7 @@ const PER=[['today','Today'],['week','This week'],['month','This month'],['all',
 let sper='week';try{sper=localStorage.getItem(K+'-sper')||'week'}catch(e){}
 function perStart(p){const d=new Date();d.setHours(0,0,0,0);if(p==='today')return d.getTime();if(p==='week'){d.setDate(d.getDate()-(d.getDay()+6)%7);return d.getTime()}if(p==='month'){d.setDate(1);return d.getTime()}return 0}
 function renderSummary(){
- const from=perStart(sper),fromK=dk(new Date(from||0)),X=S.log.filter(e=>e.at>=from),L=X.filter(e=>e.q!=='extra');
+ const from=perStart(sper),fromK=dk(new Date(from||0)),X=S.log.filter(e=>e.at>=from),L=X.filter(e=>e.q!=='extra'&&e.ty!=='rest');
  const xp=L.reduce((a,e)=>a+(e.xp|0),0),mins=X.reduce((a,e)=>a+(e.m|0),0),days=new Set(X.map(e=>dk(new Date(e.at)))).size;
  $('#sper').innerHTML=PER.map(([k,l])=>`<button class="tab" role="tab" data-act="sper" data-k="${k}" aria-selected="${k===sper}">${l}</button>`).join('');
  const tile=(l,v)=>`<div><small>${l}</small><b>${v}</b></div>`;
@@ -796,6 +811,7 @@ function renderSummary(){
  const ac=ACH.filter(a=>S.ach[a.id]&&S.ach[a.id]>=fromK);if(ac.length)hl.push(['check',`Achievements: ${ac.map(a=>a.n).join(', ')}`]);
  const co=S.rewards.filter(r=>r.claimed&&(r.claimedAt||0)>=from&&(from||r.claimed));if(co.length)hl.push(['chest',`Coffers opened: ${co.map(r=>r.t).join(', ')}`]);
  const cnt={};L.forEach(e=>{cnt[e.t]=(cnt[e.t]||0)+1});const fav=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];if(fav&&fav[1]>1)hl.push(['check',`Favourite duty: ${fav[0]} (×${fav[1]})`]);
+ {const rm=X.filter(e=>e.ty==='rest').reduce((a,e)=>a+(e.m|0),0);if(rm)hl.push(['clock',`Rested for ${hm(rm)}`])}
  if(sper==='all'&&S.streak.best)hl.push(['flame',`Best streak: ${S.streak.best} day${S.streak.best>1?'s':''}`]);
  $('#sumhl').innerHTML=hl.length?hl.map(([i,t])=>`<li>${icon(i)}<span>${esc(t)}</span></li>`).join(''):'<li class="empty">Nothing yet. The Duty List awaits.</li>';
  const order=['boss','main','side','weekly','daily'],grp={};
@@ -862,7 +878,7 @@ function render(){
  // log
  renderSummary();renderMinions();
  $('#ren').innerHTML=S.stats.map((s,i)=>`<div><label class="l" for="sn${i}">${esc(s.short)} name</label><input id="sn${i}" data-stat="${i}" value="${esc(s.name)}" maxlength="18"></div>`).join('');
- renderTimer();
+ renderTimer();renderRest();
  applyScene();
 }
 
@@ -911,17 +927,32 @@ function levelUp(b,a,got){
 }
 
 // timer
+// rest mode: take a break; the time is logged to the Rest (WIS) stat
+let restNow=null,rtick=null;
+if(scene&&scene.setRestInfo)scene.setRestInfo(i=>{restNow=i;$('#rname').textContent=`${i.actName} · ${i.spotName}`;if(S.restS)$('#zname').textContent=`${T('resting')} · ${i.actName} · ${i.spotName}`});
+function renderRest(){
+ const on=!!S.restS;$('#rbar').classList.toggle('on',on);
+ if(!on){clearInterval(rtick);rtick=null;return}
+ const up=()=>{if(!S.restS)return;const s=Math.min(10800,Math.max(0,Math.floor((Date.now()-S.restS.at)/1000)));$('#rclock').textContent=(s>=3600?Math.floor(s/3600)+':'+String(Math.floor(s/60)%60).padStart(2,'0'):Math.floor(s/60))+':'+String(s%60).padStart(2,'0')};
+ up();if(!rtick)rtick=setInterval(up,1000)}
+function startRest(){if(S.timer){toast('Finish or cancel the current quest first');return}S.restS={at:Date.now()};save();render()}
+function stopRest(){
+ const r=S.restS;if(!r)return;S.restS=null;const mins=Math.min(180,Math.round((Date.now()-r.at)/60000));
+ if(mins>=1){const st=S.stats.find(v=>v.id==='wis')||S.stats[0],now=Date.now();addTime(st,null,null,mins,1,now);
+  S.log.unshift({q:'rest',k:'',t:'Rest'+(restNow?': '+restNow.actName:''),s:st.short,xp:0,m:mins,at:now,ty:'rest'});inc('restMin',mins);if(mins>=5)inc('rest');toast(T('restDone')(mins));checkAch(false)}
+ save();render()}
 let tick=null;
 function renderTimer(){const t=S.timer,x=t&&qOf(t.id);
  if(!x){if(t){S.timer=null}$('#timer').classList.remove('on');clearInterval(tick);tick=null;return}
  $('#tname').textContent=x.t;$('#timer').classList.add('on');
  const up=()=>{const s=Math.max(0,Math.floor((Date.now()-S.timer.at)/1000));$('#tclock').textContent=(s>=3600?Math.floor(s/3600)+':'+String(Math.floor(s/60)%60).padStart(2,'0'):Math.floor(s/60))+':'+String(s%60).padStart(2,'0')};
  up();if(!tick)tick=setInterval(()=>{if(S.timer)up()},1000)}
-function startTimer(id,df){if(S.timer&&S.timer.id!==id){toast('Finish or cancel the current quest first');return}S.timer={id,at:Date.now(),df:df?1:0};save();render();toast('Timer started')}
+function startTimer(id,df){if(S.restS){toast('Set out from your rest first');return}if(S.timer&&S.timer.id!==id){toast('Finish or cancel the current quest first');return}S.timer={id,at:Date.now(),df:df?1:0};save();render();toast('Timer started')}
 // Duty Finder: the app picks your next quest so you don't have to
 let dfPick=null,dfT=null,dfLast='';
 function dutyFinder(){
  if(S.timer){toast('Finish or cancel the current quest first');return}
+ if(S.restS){toast('Set out from your rest first');return}
  const W={daily:1};
  let pool=S.quests.filter(x=>W[x.type]&&!isDone(x));if(pool.length>1)pool=pool.filter(x=>x.id!==dfLast);
  if(!pool.length){toast('All daily duties are done. All clear!');return}
@@ -941,6 +972,7 @@ $('#dfm').onclick=e=>{if(e.target.id==='dfm')dfClose()};
 $('#tstop').onclick=()=>{const t=S.timer,x=t&&qOf(t.id);if(!x)return;const viaDF=!!t.df;const mins=Math.max(1,Math.round((Date.now()-t.at)/60000));S.timer=null;
  if(isDone(x)){const st=statOf(x.stat);addTime(st,x.link&&qOf(x.link),x,mins,1,Date.now());inc('tm');if(mins>=60)inc('tmL');S.log.unshift({q:'extra',k:'',t:x.t+' (extra session)',s:st.short,xp:0,m:mins,at:Date.now()});toast(`+${mins}m played`);checkAch(false)}
  else complete(x,mins,true,viaDF);save();render()};
+$('#rstop').onclick=stopRest;
 $('#tcancel').onclick=()=>{S.timer=null;save();render()};
 
 // editor
