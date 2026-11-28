@@ -10,13 +10,14 @@ An offline life-RPG app: quests, story arcs, time played, achievements and loot.
 - **Achievements:** 33 badges with progress bars and a completion percentage. Some unlock titles you can display under your name.
 - **Tap a quest's name** to edit it (name, type, stat, XP, minutes, linked arc).
 - **Imports v1 saves.**
+- **Hero scene:** a tiny tank jogging into the distance. Five zones (Greenwood meadow, Whispering forest, Amber dunes, Frostpeak pass, The citadel road) follow your level, or pick one yourself. Mounts: fluffy runner bird, capybara, war boar, giant snail and shiba inu, and any of them can fly. "Hide scene" collapses it and pauses the animation on that device.
 - **Encrypted sync between devices** through a secret GitHub gist (see below).
 
 ## Put it online (free, about 10 minutes, works from a phone)
 
 1. Sign up at github.com (free).
 2. Tap **+ → New repository**. Name it `questlog`, set it to **Public**, and tick "Add a README". Tap **Create**.
-3. In the repo, tap **Add file → Upload files** and upload every file from this folder (index.html, sw.js, manifest.webmanifest and the four .png icons). Tap **Commit changes**.
+3. In the repo, tap **Add file → Upload files** and upload every file from this folder (index.html, scene.js, sw.js, manifest.webmanifest and the four .png icons). Tap **Commit changes**.
 4. Go to **Settings → Pages**. Under "Branch" choose **main** and **/ (root)**, then **Save**.
 5. After a minute or two, your app is live at `https://YOUR-USERNAME.github.io/questlog/`.
 
@@ -52,4 +53,4 @@ Progress is stored in this browser on this device. Use Settings → **Download b
 
 ## Updating the app
 
-Replace the changed files in the repo, and bump `VERSION` in `sw.js` (e.g. `questlog2-v3`). Your phone picks up the update the next time you open the app online, and your progress is untouched. You can also connect this repo to Claude and ask for changes to be pushed directly.
+Replace the changed files in the repo, and bump `VERSION` in `sw.js` (e.g. `questlog2-v4`). Your phone picks up the update the next time you open the app online, and your progress is untouched. You can also connect this repo to Claude and ask for changes to be pushed directly.

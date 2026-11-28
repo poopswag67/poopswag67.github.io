@@ -33,18 +33,22 @@ header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;
 header h1{font:700 clamp(28px,5vw,40px)/1.05 "Pixelify Sans",monospace;margin:0}
 .note{font-size:13px;color:var(--mute)}
 .panel{background:var(--panel);border:3px solid var(--edge);box-shadow:5px 5px 0 var(--edge);padding:clamp(14px,2.4vw,24px)}
-.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);padding:0}
-.stage{position:relative;background:var(--stage);min-height:300px;display:grid;place-items:center;border-right:3px solid var(--edge);overflow:hidden}
-.stage::after{content:"";position:absolute;left:0;right:0;bottom:0;height:26%;background:var(--floor);border-top:3px solid var(--edge)}
-.stage svg.hero-px{position:relative;z-index:1;width:min(62%,190px);height:auto;margin-top:-10px;animation:bob 2.4s steps(2) infinite}
-.stage .shadow{position:absolute;z-index:1;bottom:17%;width:min(40%,120px);height:14px;background:rgba(20,10,40,.28);border-radius:50%}
+.hero{display:block;padding:0}
+/* hero scene: scene.js draws into the canvas and adapts its width to this box */
+.stage{position:relative;background:#2e2454;height:clamp(220px,30vw,340px);border-bottom:3px solid var(--edge);overflow:hidden}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}
 .badge{position:absolute;z-index:2;top:14px;left:14px;background:var(--coral);color:#fff;border:3px solid var(--edge);padding:4px 10px 2px;font:700 15px/1.2 "Pixelify Sans",monospace}
 .badge b{font-size:28px;display:block;line-height:1}
 .daytag{position:absolute;z-index:2;top:14px;right:14px;background:var(--panel);border:3px solid var(--edge);padding:6px 10px 4px;font:700 14px/1.1 "Pixelify Sans",monospace;text-align:right}
 .daytag b{display:block;font-size:20px}
-.stars{position:absolute;inset:0}
-@keyframes bob{50%{transform:translateY(-6px)}}
-@media(prefers-reduced-motion:reduce){.stage svg.hero-px{animation:none}.toast{animation:none!important}}
+.zname{position:absolute;z-index:2;left:10px;bottom:10px;background:rgba(20,12,40,.72);color:#fff;padding:4px 9px 2px;font:600 13px "Pixelify Sans",monospace;max-width:calc(100% - 20px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zbanner{position:absolute;z-index:3;left:50%;top:40%;transform:translateX(-50%);background:rgba(20,12,40,.9);color:#fff;border:3px solid #5b4b8f;padding:8px 14px;font:700 16px "Pixelify Sans",monospace;white-space:nowrap;max-width:94%;overflow:hidden;text-overflow:ellipsis;opacity:0;transition:opacity .3s;pointer-events:none}
+.zbanner.on{opacity:1}
+.hero.noscene .stage{display:none}
+.scenebar{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;align-items:center}
+.scenebar select{width:auto;flex:1 1 150px}
+.scenebar button[aria-pressed=true]{background:var(--xp);color:#10202a}
+@media(prefers-reduced-motion:reduce){.toast{animation:none!important}}
 .sheet{padding:clamp(16px,2.6vw,28px)}
 .name{font:700 clamp(28px,4.5vw,40px)/1.05 "Pixelify Sans",monospace;color:var(--ink);background:transparent;border:0;border-bottom:3px dashed transparent;width:100%;padding:0 0 2px}
 .name:hover,.name:focus{border-bottom-color:var(--edge);outline:0}
@@ -57,7 +61,7 @@ header h1{font:700 clamp(28px,5vw,40px)/1.05 "Pixelify Sans",monospace;margin:0}
 .meta div{border:2px solid var(--track);padding:6px 8px}
 .meta small{display:block;font-size:12px;color:var(--mute);font-weight:800}
 .meta b{font:700 18px/1.2 "Pixelify Sans",monospace;white-space:nowrap}
-.stats{display:grid;gap:10px}
+.stats{display:grid;gap:10px 28px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
 .stat{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:2px 10px;align-items:center}
 .stat .sn{grid-row:span 2;font:700 15px/1 "Pixelify Sans",monospace;color:#fff;background:var(--c);border:3px solid var(--edge);text-align:center;padding:8px 0 6px}
 .stat .sl{font-weight:800;font-size:15px}.stat .sv{font:600 14px "Pixelify Sans",monospace;color:var(--mute);white-space:nowrap}
@@ -155,7 +159,7 @@ label.l{font-size:13px;color:var(--mute);font-weight:800;display:block;margin-bo
 .ed{display:grid;gap:10px}.ed .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .ed h3{font:700 22px "Pixelify Sans",monospace;margin:0}
 @media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.hero{grid-template-columns:minmax(0,1fr)}.stage{border-right:0;border-bottom:3px solid var(--edge);min-height:230px}
+@media(max-width:600px){.stage{height:230px}
 .meta{grid-template-columns:repeat(2,minmax(0,1fr))}
 form.add{grid-template-columns:minmax(0,1fr) 92px}form.add button{grid-column:1/-1}
 .q{grid-template-columns:44px minmax(0,1fr) auto;gap:10px}.q .tmr{display:none}
@@ -166,13 +170,13 @@ form.add{grid-template-columns:minmax(0,1fr) 92px}form.add button{grid-column:1/
 <div class="wrap">
 <header><h1>Quest Log</h1><span class="note" id="sync">Loading save…</span></header>
 
-<div class="panel hero">
-  <div class="stage">
-    <svg class="stars" aria-hidden="true" width="100%" height="100%"><g fill="currentColor" opacity=".35" style="color:var(--edge)"><rect x="12%" y="40%" width="6" height="6"/><rect x="82%" y="38%" width="6" height="6"/><rect x="70%" y="58%" width="4" height="4"/><rect x="26%" y="14%" width="4" height="4"/><rect x="90%" y="62%" width="4" height="4"/></g></svg>
+<div class="panel hero" id="hero">
+  <div class="stage" id="stage">
+    <canvas id="scene" width="128" height="90" role="img" aria-label="Your hero travelling through the current zone"></canvas>
     <div class="badge px">LV<b id="lv">1</b></div>
     <div class="daytag">DAY<b id="day">1</b></div>
-    <div class="shadow"></div>
-    <svg class="hero-px" id="avatar" viewBox="0 0 12 15" shape-rendering="crispEdges" role="img" aria-label="Your pixel hero"></svg>
+    <div class="zname" id="zname"></div>
+    <div class="zbanner" id="zbanner" role="status"></div>
   </div>
   <div class="sheet">
     <input class="name" id="name" aria-label="Character name" maxlength="28">
@@ -186,6 +190,12 @@ form.add{grid-template-columns:minmax(0,1fr) 92px}form.add button{grid-column:1/
       <div><small>Shields</small><b id="shields">2</b></div>
     </div>
     <div class="stats" id="stats"></div>
+    <div class="scenebar">
+      <select id="szone" aria-label="Scene zone"></select>
+      <select id="smount" aria-label="Mount"></select>
+      <button id="sfly" aria-pressed="false">Fly</button>
+      <button id="shide" aria-pressed="false">Hide scene</button>
+    </div>
   </div>
 </div>
 
@@ -294,6 +304,7 @@ form.add{grid-template-columns:minmax(0,1fr) 92px}form.add button{grid-column:1/
   <div class="row" id="e_delc" hidden><span>Delete this quest?</span><button type="button" id="e_dely" class="danger">Yes, delete</button></div>
 </form></div>
 
+<script src="scene.js"></script>
 <script>
 {
 const K='questlog2-save';
@@ -335,6 +346,7 @@ function fresh(){
 function norm(d){
  const f=fresh();d.v=2;d.start=d.start||(d.log&&d.log.length?dk(new Date(d.log[d.log.length-1].at)):today());
  d.min=d.min||0;d.wk=d.wk||{};d.ach=d.ach||{};d.cnt=d.cnt||{};d.title=d.title||'';d.rewards=d.rewards||[];d.log=d.log||[];
+ d.scene=Object.assign({zone:'auto',mount:'foot',fly:false},d.scene||{});d.seen=Object.assign({zones:[],mounts:[],fly:0},d.seen||{});
  d.streak=Object.assign({n:0,best:0,last:null,sh:2,shm:null},d.streak||{});d.streak.best=Math.max(d.streak.best||0,d.streak.n||0);
  d.stats=(d.stats&&d.stats.length?d.stats:f.stats).map(s=>Object.assign({min:0,xp:0},s));
  d.quests=(d.quests||[]).map(x=>Object.assign({min:PRESET[x.type]?PRESET[x.type][1]:0,link:null,why:'',cx:0,ch:0,lm:0},x));
@@ -342,7 +354,7 @@ function norm(d){
  return d;
 }
 let S=null;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
-S=S&&S.stats?norm(S):fresh();
+S=norm(S&&S.stats?S:fresh());
 let tab='today',editR=false,editing=null;try{tab=localStorage.getItem(K+'-tab')||'today'}catch(e){}
 if(!TYPES.some(t=>t[0]===tab))tab='today';
 const statOf=id=>S.stats.find(s=>s.id===id)||S.stats[0];
@@ -352,9 +364,6 @@ const C=k=>S.cnt[k]||0;
 const inc=(k,n=1)=>S.cnt[k]=Math.max(0,C(k)+n);
 
 // pixel art
-const PIX=["...hhhhhh...","..hhhhhhhh..","..hssssssh..","..ssessess..","..ssssssss..","...ssmmss...","....ssss....",".caaaaaaaacw","ccaaaaaaaacw","cs.aaaaaa.sw","c..bbbbbb..w","c..aaaaaa..w","...ll..ll...","...ll..ll...","..kkk..kkk.."];
-const PC={h:'#3b2a20',s:'#f2c7a5',e:'#1d1530',m:'#c0605a',a:'#2fc4d3',b:'#2b2140',l:'#4b3d6b',k:'#2b2140',c:'#ff5d73',w:'#e3e8f2'};
-$('#avatar').innerHTML=PIX.map((r,y)=>[...r].map((ch,x)=>PC[ch]?`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${PC[ch]}"/>`:'').join('')).join('');
 const ICON={star:["...x...","..xxx..","xxxxxxx",".xxxxx.","..xxx..",".xx.xx.","x.....x"],flame:["...x...","..xx...","..xxx..",".xxxxx.","xxx.xxx","xx...xx",".xxxxx."],clock:[".xxxxx.","x..x..x","x..x..x","x..xx.x","x.....x","x.....x",".xxxxx."],sword:["......x",".....x.","....x..","x..x...",".xx....",".xx....","x..x..."],book:["xxx.xxx","x.x.x.x","xxx.xxx","x.x.x.x","xxx.xxx","x.xxx.x","xxxxxxx"],chest:[".xxxxx.","x.....x","xxxxxxx","x..x..x","x.....x","x.....x","xxxxxxx"],check:["......x",".....xx","x...xx.","xx.xx..",".xxx...","..x....","......."],shield:["xxxxxxx","x.....x","x.xxx.x","x.xxx.x",".x...x.","..x.x..","...x..."]};
 const icon=k=>`<svg viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true">${ICON[k].map((r,y)=>[...r].map((c,x)=>c==='x'?`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="currentColor"/>`:'').join('')).join('')}</svg>`;
 const CHECK='<svg width="20" height="16" viewBox="0 0 10 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M8 0h2v2H9v1H8v1H7v1H6v1H5v1H4v1H3V7H2V6H1V5H0V3h2v1h1v1h1V4h1V3h1V2h1V1h1z"/></svg>';
@@ -395,7 +404,10 @@ const ACH=[
  ['sall5','Well-rounded','Get every stat to Lv 5','shield',5,()=>Math.min(...stLv()),'The Well-Rounded'],
  ['sa10','Master','Get any stat to Lv 10','shield',10,()=>Math.max(...stLv()),'The Master'],
  ['lt1','Treat yourself','Claim your first loot','chest',1,()=>C('loot')],
- ['lt5','Hoarder','Claim 5 rewards','chest',5,()=>C('loot')]
+ ['lt5','Hoarder','Claim 5 rewards','chest',5,()=>C('loot')],
+ ['zall','Tourist','Visit every zone','book',5,()=>S.seen.zones.length],
+ ['mall','Stable master','Ride every mount','shield',5,()=>S.seen.mounts.filter(m=>m!=='foot').length,'The Stable Master'],
+ ['fly1','Look, no ground','Take to the skies','star',1,()=>S.seen.fly?1:0]
 ].map(([id,n,d,ic,t,f,title,hrs])=>({id,n,d,ic,t,f,title,hrs}));
 function checkAch(quiet){const got=[];for(const a of ACH){if(!S.ach[a.id]&&a.f()>=a.t){S.ach[a.id]=today();got.push(a)}}
  if(!quiet)got.forEach((a,i)=>setTimeout(()=>toast('Achievement: '+a.n,'gold'),400+i*500));return got}
@@ -409,6 +421,37 @@ function qRow(x){const d=isDone(x),st=statOf(x.stat),m=x.link&&qOf(x.link);
  return `<li class="q ${d?'done':''} ${x.type==='boss'?'boss':''}"><button class="chk" data-act="tog" data-id="${esc(x.id)}" aria-pressed="${d}" aria-label="${d?'Undo':'Complete'}: ${esc(x.t)}">${d?CHECK:''}</button>
  <div class="qt" data-act="edit" data-id="${esc(x.id)}" tabindex="0" role="button"><b>${esc(x.t)}</b><span class="chip c" style="--c:${col(st.color)}">${esc(st.short)}</span>${m?`<span class="chip">→ ${esc(m.t)}</span>`:''}${tab==='today'?`<span class="chip">${x.type==='daily'?'Daily':x.type==='weekly'?'Weekly':'Boss'}</span>`:''}</div>
  <span class="qx">+${x.xp|0}${x.min?`<small>${x.min|0}m</small>`:''}</span>${d?'<span></span>':`<button class="tmr" data-act="time" data-id="${esc(x.id)}" aria-label="Start timer: ${esc(x.t)}">${CLOCK}</button>`}</li>`}
+
+// hero scene
+const SCK=K+'-scene-hidden';
+let scene=null,shown={z:'',m:'',f:null};
+try{if(window.QuestScene)scene=QuestScene($('#scene'))}catch(e){scene=null}
+if(!scene)$('#hero').classList.add('noscene');
+const sceneZone=()=>{const Z=QuestScene.ZONES;return S.scene.zone==='auto'?QuestScene.zoneForLevel(lvl(S.xp).l):(Z.find(z=>z.id===S.scene.zone)||Z[0])};
+function applyScene(){
+ if(!scene)return false;const z=sceneZone();
+ if(z.id!==shown.z){scene.setZone(z.id);shown.z=z.id}
+ if(S.scene.mount!==shown.m){scene.setMount(S.scene.mount);shown.m=S.scene.mount}
+ if(S.scene.fly!==shown.f){scene.setFly(S.scene.fly);shown.f=S.scene.fly}
+ const m=QuestScene.MOUNTS.find(v=>v.id===S.scene.mount)||QuestScene.MOUNTS[0];
+ $('#zname').textContent=z.name+(S.scene.zone==='auto'?' · auto':'')+(m.id==='foot'?'':' · '+m.name)+(S.scene.fly?' · flying':'');
+ $('#szone').value=S.scene.zone;$('#smount').value=S.scene.mount;$('#sfly').setAttribute('aria-pressed',!!S.scene.fly);
+ let ch=false;if(!S.seen.zones.includes(z.id)){S.seen.zones.push(z.id);ch=true}
+ if(!S.seen.mounts.includes(m.id)){S.seen.mounts.push(m.id);ch=true}if(S.scene.fly&&!S.seen.fly){S.seen.fly=1;ch=true}
+ return ch}
+function zoneBanner(t){const b=$('#zbanner');b.textContent=t;b.classList.add('on');clearTimeout(zoneBanner.t);zoneBanner.t=setTimeout(()=>b.classList.remove('on'),3200)}
+function setHidden(h){$('#hero').classList.toggle('noscene',h||!scene);$('#shide').textContent=h?'Show scene':'Hide scene';$('#shide').setAttribute('aria-pressed',!!h);
+ if(scene)h?scene.pause():scene.resume();try{localStorage.setItem(SCK,h?'1':'')}catch(e){}}
+if(scene){
+ $('#szone').innerHTML='<option value="auto">Zone: auto</option>'+QuestScene.ZONES.map(z=>`<option value="${z.id}">${esc(z.name)}</option>`).join('');
+ $('#smount').innerHTML=QuestScene.MOUNTS.map(m=>`<option value="${m.id}">${m.id==='foot'?'On foot':'Mount: '+esc(m.name)}</option>`).join('');
+ const sceneChange=()=>{applyScene();checkAch(false);save();render()};
+ $('#szone').onchange=e=>{S.scene.zone=e.target.value;sceneChange()};
+ $('#smount').onchange=e=>{S.scene.mount=e.target.value;sceneChange()};
+ $('#sfly').onclick=()=>{S.scene.fly=!S.scene.fly;sceneChange();toast(S.scene.fly?'Taking off':'Back on the ground')};
+ $('#shide').onclick=()=>setHidden($('#shide').getAttribute('aria-pressed')!=='true');
+ let h=false;try{h=localStorage.getItem(SCK)==='1'}catch(e){}setHidden(h);
+}else{$('.scenebar').hidden=true}
 
 function render(){
  const L=lvl(S.xp);
@@ -465,6 +508,7 @@ function render(){
  $('#log').innerHTML=S.log.length?S.log.slice(0,12).map(e=>`<li><span class="g">+${e.xp|0} ${esc(e.s)}</span><span>${esc(e.t)}${e.m?` · ${e.m|0}m`:''}</span><span class="w">${when(e.at)}</span></li>`).join(''):'<li class="empty">Your story starts with the first quest you tick off.</li>';
  $('#ren').innerHTML=S.stats.map((s,i)=>`<div><label class="l" for="sn${i}">${esc(s.short)} name</label><input id="sn${i}" data-stat="${i}" value="${esc(s.name)}" maxlength="18"></div>`).join('');
  renderTimer();
+ applyScene();
 }
 
 function bumpStreak(){const st=S.streak,d=today();if(st.last===d)return;
@@ -501,9 +545,11 @@ function undo(x){
 }
 function toggle(id){const x=qOf(id);if(!x)return;if(isDone(x))undo(x);else complete(x,x.min|0,false);save();render()}
 function levelUp(b,a,got){
+ const zb=window.QuestScene?QuestScene.zoneForLevel(b):null,za=zb?QuestScene.zoneForLevel(a):null,newZone=za&&za.id!==zb.id?za:null;
+ if(newZone&&S.scene.zone==='auto')setTimeout(()=>zoneBanner('New zone discovered: '+newZone.name),300);
  const un=S.rewards.filter(r=>r.lvl>b&&r.lvl<=a&&!r.claimed);
  $('#mh').textContent='Lv '+a;
- $('#mp').textContent=(rank(a)!==rank(b)?`New rank: ${rank(a)}. `:'')+(un.length?'Loot unlocked: '+un.map(r=>r.t).join(', ')+'.':'More loot awaits.');
+ $('#mp').textContent=(rank(a)!==rank(b)?`New rank: ${rank(a)}. `:'')+(un.length?'Loot unlocked: '+un.map(r=>r.t).join(', ')+'. ':'')+(newZone?'New zone: '+newZone.name+'.':un.length?'':'More loot awaits.');
  $('#lvm').classList.add('on');$('#mclose').focus();
 }
 
@@ -661,7 +707,7 @@ $('#impgo').onclick=()=>{let d=null;try{d=JSON.parse($('#imptxt').value)}catch(e
  S=norm(d);init();save();render();$('#impbox').hidden=true;$('#imptxt').value='';toast('Save loaded. Welcome back.')};
 $('#reset').onclick=()=>{$('#resetc').hidden=false};
 $('#resetn').onclick=()=>{$('#resetc').hidden=true};
-$('#resety').onclick=()=>{S.xp=0;S.min=0;S.wk={};S.ach={};S.cnt={};S.title='';S.pd=null;S.pw=null;S.timer=null;S.start=today();S.stats.forEach(s=>{s.xp=0;s.min=0});S.log=[];S.quests.forEach(x=>{x.last=null;x.cx=0;x.ch=0;x.lm=0});S.rewards.forEach(r=>r.claimed=false);S.streak={n:0,best:0,last:null,sh:2,shm:month()};$('#resetc').hidden=true;save();render();toast('Fresh start')};
+$('#resety').onclick=()=>{S.xp=0;S.min=0;S.wk={};S.ach={};S.cnt={};S.title='';S.pd=null;S.pw=null;S.timer=null;S.start=today();S.stats.forEach(s=>{s.xp=0;s.min=0});S.log=[];S.quests.forEach(x=>{x.last=null;x.cx=0;x.ch=0;x.lm=0});S.rewards.forEach(r=>r.claimed=false);S.seen={zones:[],mounts:[],fly:0};shown.z='';S.streak={n:0,best:0,last:null,sh:2,shm:month()};$('#resetc').hidden=true;save();render();toast('Fresh start')};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
 
 init();render();showSync();if(SC)syncNow();
