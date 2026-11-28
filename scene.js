@@ -323,7 +323,11 @@
       } else {
         for (const [a, b, c] of SWORD) P(a, b + lag, c);
       }
-      if (onAnchor) { const top = J.hat ? -5 : R.style === 'cat' ? -2 : 0, ax = (hx + 7 * ps) / W, ay = (hy + top * ps - 3) / H;
+      if (onAnchor) {
+        // steady position: ignores the jog bob, the side wobble and the flying float
+        const top = J.hat ? -5 : R.style === 'cat' ? -2 : 0, liftB = fly ? 10 : 0;
+        const baseY = onFoot ? H - 3 - body.rows.length * ps - liftB : (H - 3 - mh * ps - liftB) - (body.upper - 2) * ps;
+        const ax = (CX - 14 + 7 * ps) / W, ay = (baseY + top * ps - 5) / H;
         if (Math.abs(ax - lastA[0]) > .001 || Math.abs(ay - lastA[1]) > .001) { lastA = [ax, ay]; onAnchor(ax, ay); } }
       embers = embers.filter(p => (p.life -= dt) > 0);
       for (const p of embers) { p.y += p.vy * dt; x.fillStyle = p.life > .5 ? '#ffd166' : '#ff7a2a'; x.fillRect(Math.round(p.x), Math.round(p.y), 1, 1); }

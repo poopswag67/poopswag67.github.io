@@ -390,13 +390,14 @@ input.name:hover,input.name:focus{border-bottom-color:var(--line)}
 [data-skin=wow] .dfbar i{background:linear-gradient(#ffe066,#b8860b)}
 [data-skin=wow] .restbar{background:repeating-linear-gradient(90deg,rgba(80,140,255,.6) 0 6px,rgba(80,140,255,.35) 6px 12px)}
 [data-skin=wow] .restt{color:#6aa8ff}
-.nameplate{position:absolute;z-index:2;left:50%;top:0;transform:translate(-50%,-100%);display:grid;justify-items:center;pointer-events:none;white-space:nowrap;line-height:1.15;color:#fff;font:700 clamp(12px,1.6vw,15px) var(--fb);text-shadow:0 0 2px #000,0 1px 2px #000,1px 0 1px #000,-1px 0 1px #000}
+.nameplate{opacity:0;transition:opacity .3s;position:absolute;z-index:2;left:50%;top:0;transform:translate(-50%,-100%);display:grid;justify-items:center;pointer-events:none;white-space:nowrap;line-height:1.15;color:#fff;font:700 clamp(12px,1.6vw,15px) var(--fb);text-shadow:0 0 2px #000,0 1px 2px #000,1px 0 1px #000,-1px 0 1px #000}
 .nameplate small{font-size:.8em;font-weight:700;color:#e8d29c}
 .nameplate small:empty{display:none}
 [data-skin=pixel] .nameplate{font-family:var(--fh);font-weight:600}
 [data-skin=pixel] .nameplate small{color:#ffe27a}
 [data-skin=wow] .nameplate{font-family:var(--fh);font-weight:400;color:#7fb2ff}
 [data-skin=wow] .nameplate small{color:#ffd100}
+.nameplate.on{opacity:1}
 </style>
 </head>
 <body>
@@ -554,7 +555,7 @@ input.name:hover,input.name:focus{border-bottom-color:var(--line)}
   <div class="row" id="e_delc" hidden><span>Delete this quest?</span><button type="button" id="e_dely" class="danger">Yes, delete</button></div>
 </form></div>
 
-<script src="scene.js"></script>
+<script src="scene.js?v=6"></script>
 <script>
 {
 const K='questlog2-save';
@@ -724,7 +725,7 @@ const SCK=K+'-scene-hidden';
 let scene=null,shown={z:'',m:'',f:null};
 try{if(window.QuestScene)scene=QuestScene($('#scene'))}catch(e){scene=null}
 if(!scene)$('#hero').classList.add('noscene');
-else if(scene.setAnchor)scene.setAnchor((fx,fy)=>{const n=$('#nameplate');n.style.left=(fx*100).toFixed(2)+'%';n.style.top=(fy*100).toFixed(2)+'%'});
+else if(scene.setAnchor)scene.setAnchor((fx,fy)=>{const n=$('#nameplate');n.style.left=(fx*100).toFixed(2)+'%';n.style.top=(fy*100).toFixed(2)+'%';n.classList.add('on')});
 const sceneZone=()=>{const Z=QuestScene.ZONES;return S.scene.zone==='auto'?QuestScene.zoneForLevel(lvl(S.xp).l):(Z.find(z=>z.id===S.scene.zone)||Z[0])};
 function applyScene(){
  if(!scene)return false;const z=sceneZone();

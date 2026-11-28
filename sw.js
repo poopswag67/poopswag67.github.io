@@ -1,7 +1,7 @@
 // Quest Log service worker: makes the app work offline.
 // Bump VERSION whenever any app file changes so phones pick up the update.
-const VERSION = 'questlog2-v5';
-const CORE = ['./', 'index.html', 'scene.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png', 'favicon-64.png'];
+const VERSION = 'questlog2-v6';
+const CORE = ['./', 'index.html', 'scene.js?v=6', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png', 'favicon-64.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
@@ -25,7 +25,7 @@ self.addEventListener('fetch', e => {
   }
   if (url.origin !== location.origin) return;
   // App files: network-first so updates arrive, falling back to the offline copy.
-  e.respondWith(fetch(req).then(res => {
+  e.respondWith(fetch(req, { cache: 'no-cache' }).then(res => {
     const copy = res.clone();
     caches.open(VERSION).then(c => c.put(req, copy));
     return res;
