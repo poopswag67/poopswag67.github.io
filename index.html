@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Quest Log v2</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#16112a">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Quest Log">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful, game-menu crisp, low friction
+   IDEA: a JRPG status screen + quest board + achievements wall for real life
+   PICTURE: pixel hero on a stage beside a live character sheet (level, XP, time played, stats)
+   COLOUR and TYPE: deep plum night / lilac day, coral cape, cyan XP, per-stat colours; Pixelify Sans + Nunito
+   LAYOUT: hero, quest board (Today first), story arcs, time played, achievements, loot, log, settings */
+:root{color-scheme:light dark;
+--bg:light-dark(#f2eefa,#16112a);--panel:light-dark(#ffffff,#231b3f);--edge:light-dark(#2b2140,#5b4b8f);
+--ink:light-dark(#1d1530,#f2edff);--mute:light-dark(#5d5478,#aaa0cb);--track:light-dark(#e4def1,#151029);
+--stage:light-dark(#d9d0f2,#2e2454);--floor:light-dark(#b8abe3,#3d3070);--xp:#2fc4d3;--coral:#ff5d73;--gold:#e8b931}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+.px{font-family:"Pixelify Sans",ui-monospace,monospace}
+.wrap{max-width:1100px;margin:0 auto;padding:calc(clamp(16px,3vw,36px) + env(safe-area-inset-top)) max(4vw,14px,env(safe-area-inset-right)) calc(90px + env(safe-area-inset-bottom)) max(4vw,14px,env(safe-area-inset-left))}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+header h1{font:700 clamp(28px,5vw,40px)/1.05 "Pixelify Sans",monospace;margin:0}
+.note{font-size:13px;color:var(--mute)}
+.panel{background:var(--panel);border:3px solid var(--edge);box-shadow:5px 5px 0 var(--edge);padding:clamp(14px,2.4vw,24px)}
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);padding:0}
+.stage{position:relative;background:var(--stage);min-height:300px;display:grid;place-items:center;border-right:3px solid var(--edge);overflow:hidden}
+.stage::after{content:"";position:absolute;left:0;right:0;bottom:0;height:26%;background:var(--floor);border-top:3px solid var(--edge)}
+.stage svg.hero-px{position:relative;z-index:1;width:min(62%,190px);height:auto;margin-top:-10px;animation:bob 2.4s steps(2) infinite}
+.stage .shadow{position:absolute;z-index:1;bottom:17%;width:min(40%,120px);height:14px;background:rgba(20,10,40,.28);border-radius:50%}
+.badge{position:absolute;z-index:2;top:14px;left:14px;background:var(--coral);color:#fff;border:3px solid var(--edge);padding:4px 10px 2px;font:700 15px/1.2 "Pixelify Sans",monospace}
+.badge b{font-size:28px;display:block;line-height:1}
+.daytag{position:absolute;z-index:2;top:14px;right:14px;background:var(--panel);border:3px solid var(--edge);padding:6px 10px 4px;font:700 14px/1.1 "Pixelify Sans",monospace;text-align:right}
+.daytag b{display:block;font-size:20px}
+.stars{position:absolute;inset:0}
+@keyframes bob{50%{transform:translateY(-6px)}}
+@media(prefers-reduced-motion:reduce){.stage svg.hero-px{animation:none}.toast{animation:none!important}}
+.sheet{padding:clamp(16px,2.6vw,28px)}
+.name{font:700 clamp(28px,4.5vw,40px)/1.05 "Pixelify Sans",monospace;color:var(--ink);background:transparent;border:0;border-bottom:3px dashed transparent;width:100%;padding:0 0 2px}
+.name:hover,.name:focus{border-bottom-color:var(--edge);outline:0}
+.rank{color:var(--mute);font-weight:800;margin:2px 0 14px}
+.xpline{display:flex;justify-content:space-between;gap:8px;font:600 15px/1.3 "Pixelify Sans",monospace;margin-bottom:6px;flex-wrap:wrap}
+.bar{height:14px;background:var(--track);border:3px solid var(--edge);position:relative}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--xp);transition:width .5s steps(8)}
+.bar.big{height:24px}
+.meta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0 18px}
+.meta div{border:2px solid var(--track);padding:6px 8px}
+.meta small{display:block;font-size:12px;color:var(--mute);font-weight:800}
+.meta b{font:700 18px/1.2 "Pixelify Sans",monospace;white-space:nowrap}
+.stats{display:grid;gap:10px}
+.stat{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:2px 10px;align-items:center}
+.stat .sn{grid-row:span 2;font:700 15px/1 "Pixelify Sans",monospace;color:#fff;background:var(--c);border:3px solid var(--edge);text-align:center;padding:8px 0 6px}
+.stat .sl{font-weight:800;font-size:15px}.stat .sv{font:600 14px "Pixelify Sans",monospace;color:var(--mute);white-space:nowrap}
+.stat .bar{grid-column:2/4;height:10px;border-width:2px}
+h2{font:700 clamp(22px,3vw,28px)/1.1 "Pixelify Sans",monospace;margin:0}
+section{margin-top:28px}
+.sh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 6px 8px 2px;margin-bottom:6px}
+.tab{flex:none}
+button{font:600 15px/1 "Pixelify Sans",monospace;color:var(--ink);background:var(--panel);border:3px solid var(--edge);box-shadow:3px 3px 0 var(--edge);min-height:44px;padding:0 14px;cursor:pointer}
+button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--edge)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.qt:focus-visible{outline:3px solid var(--xp);outline-offset:2px}
+.tab[aria-selected=true]{background:var(--ink);color:var(--panel)}
+.tab small{opacity:.7;margin-left:4px}
+.hint{color:var(--mute);font-size:14px;margin:0 0 10px}
+ul{list-style:none;margin:0;padding:0}
+.q{display:grid;grid-template-columns:44px minmax(0,1fr) auto 44px;gap:12px;align-items:center;padding:10px 0;border-bottom:2px dashed var(--track)}
+.q:last-child{border-bottom:0}
+.chk,.tmr{width:44px;padding:0;display:grid;place-items:center}
+.tmr{box-shadow:none;border-width:2px;color:var(--mute)}
+.done .chk{background:var(--xp);color:#10202a}
+.done .qt b{text-decoration:line-through;opacity:.6}
+.qt{cursor:pointer;-webkit-user-select:none;user-select:none}
+.qt b{font-weight:800;display:block;line-height:1.3}
+.chip{display:inline-flex;align-items:center;gap:5px;font:600 12px "Pixelify Sans",monospace;color:var(--mute);margin:2px 8px 0 0}
+.chip.c::before{content:"";width:9px;height:9px;background:var(--c)}
+.qx{font:700 15px/1.2 "Pixelify Sans",monospace;white-space:nowrap;text-align:right}
+.qx small{display:block;color:var(--mute);font-size:12px}
+.boss .qx{color:var(--coral)}
+.boss:not(.done) .chk{border-color:var(--coral)}
+.empty{color:var(--mute);padding:14px 0}
+.clear{background:var(--xp);color:#10202a;font:700 18px "Pixelify Sans",monospace;padding:14px;border:3px solid var(--edge);text-align:center;margin-bottom:8px}
+details.cleared{margin-top:10px}details.cleared summary{font:600 15px "Pixelify Sans",monospace;color:var(--mute);cursor:pointer;min-height:44px;display:flex;align-items:center}
+form.add{display:grid;grid-template-columns:minmax(0,1fr) 110px auto;gap:8px;margin-top:14px}
+input,select,textarea{font:16px Nunito,sans-serif;color:var(--ink);background:var(--bg);border:3px solid var(--edge);min-height:44px;padding:0 10px;width:100%}
+textarea{padding:8px 10px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;margin-top:28px}
+.cols section{margin-top:0}
+.arc{border:3px solid var(--edge);padding:14px;margin-bottom:12px}
+.arc h3{font:700 20px/1.2 "Pixelify Sans",monospace;margin:0;cursor:pointer}
+.arc .why{color:var(--mute);font-style:italic;margin:2px 0 10px}
+.arc .row2{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font:600 14px "Pixelify Sans",monospace;margin:8px 0 0;color:var(--mute)}
+.arc .bar i{background:var(--coral)}
+.big{font:700 clamp(34px,6vw,48px)/1 "Pixelify Sans",monospace}
+.wk{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;align-items:end;height:130px;margin:16px 0 4px;border-bottom:3px solid var(--edge)}
+.wk div{background:var(--xp);border:2px solid var(--edge);border-bottom:0;min-height:3px;position:relative}
+.wk div.now{background:var(--coral)}
+.wkl{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;font:600 11px "Pixelify Sans",monospace;color:var(--mute);text-align:center}
+.split{display:grid;gap:8px;margin-top:16px}
+.split .r{display:grid;grid-template-columns:70px minmax(0,1fr) 64px;gap:10px;align-items:center;font-size:14px}
+.split .r b{font:700 14px "Pixelify Sans",monospace}.split .r span{text-align:right;font:600 14px "Pixelify Sans",monospace;white-space:nowrap}
+.ach{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.a{border:3px solid var(--edge);padding:10px;display:grid;grid-template-columns:34px minmax(0,1fr);gap:4px 10px;align-items:start}
+.a svg{width:34px;height:34px;color:var(--gold)}
+.a b{font:700 14px/1.2 "Pixelify Sans",monospace;display:block}
+.a p{margin:0;font-size:12.5px;color:var(--mute);line-height:1.35}
+.a .bar{grid-column:1/-1;height:8px;border-width:2px;margin-top:4px}.a .bar i{background:var(--gold)}
+.a.lock{opacity:.55}.a.lock svg{color:var(--mute)}
+.a.got{background:light-dark(#fff8dc,#2f2650)}
+.loot li{display:grid;grid-template-columns:58px minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:9px 0;border-bottom:2px dashed var(--track)}
+.lv{font:700 14px "Pixelify Sans",monospace;text-align:center;border:3px solid var(--edge);padding:6px 0 4px;white-space:nowrap}
+.loot .open .lv{background:var(--coral);color:#fff}
+.loot .locked{opacity:.55}.loot .claimed span.t{text-decoration:line-through;opacity:.6}
+.tag{font:600 13px "Pixelify Sans",monospace;color:var(--mute);white-space:nowrap}
+.del{width:44px;padding:0;color:var(--coral)}
+form.addr{grid-template-columns:80px minmax(0,1fr) auto}
+.log li{display:flex;gap:10px;padding:7px 0;border-bottom:2px dashed var(--track);font-size:15px}
+.log .g{font:700 14px "Pixelify Sans",monospace;white-space:nowrap;min-width:72px}
+.log .w{margin-left:auto;color:var(--mute);font-size:13px;white-space:nowrap}
+details.set summary{cursor:pointer;font:700 18px "Pixelify Sans",monospace;min-height:44px;display:flex;align-items:center}
+.ren{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0 16px}
+label.l{font-size:13px;color:var(--mute);font-weight:800;display:block;margin-bottom:3px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.danger{color:var(--coral)}
+.syncbox{border:3px solid var(--edge);padding:14px;margin:0 0 16px}
+.syncbox h3{font:700 18px "Pixelify Sans",monospace;margin:0 0 6px}
+.syncbox a{color:var(--xp)}
+.steps{margin:6px 0 12px;padding-left:20px}
+.two2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:10px}
+@media(max-width:600px){.two2{grid-template-columns:minmax(0,1fr)}}
+.toasts{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);display:grid;gap:8px;z-index:20;pointer-events:none;width:max-content;max-width:92vw}
+.toast{background:var(--ink);color:var(--panel);font:700 17px "Pixelify Sans",monospace;padding:10px 16px;border:3px solid var(--edge);animation:up .25s steps(3)}
+.toast.gold{background:var(--gold);color:#1d1530}
+@keyframes up{from{transform:translateY(12px);opacity:0}}
+.timer{position:fixed;left:0;right:0;bottom:0;z-index:15;background:var(--ink);color:var(--panel);border-top:3px solid var(--edge);padding:10px max(4vw,14px) calc(10px + env(safe-area-inset-bottom));display:none;align-items:center;gap:12px;flex-wrap:wrap}
+.timer.on{display:flex}
+.timer .tt{flex:1 1 160px;font-weight:800;line-height:1.25}.timer .tt small{display:block;opacity:.75;font-weight:600}
+.timer .clock{font:700 28px "Pixelify Sans",monospace;white-space:nowrap}
+.timer button{background:var(--xp);color:#10202a}.timer button.x{background:transparent;color:var(--panel);border-color:var(--panel);box-shadow:none}
+.modal{position:fixed;inset:0;background:rgba(15,8,30,.6);display:none;place-items:center;z-index:30;padding:16px;overflow-y:auto}
+.modal.on{display:grid}
+.modal>.panel{max-width:420px;width:100%}
+.lvlup{text-align:center}.lvlup h3{font:700 44px/1 "Pixelify Sans",monospace;margin:4px 0 6px;color:var(--coral)}
+.lvlup p{margin:6px 0 16px}
+.ed{display:grid;gap:10px}.ed .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.ed h3{font:700 22px "Pixelify Sans",monospace;margin:0}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.hero{grid-template-columns:minmax(0,1fr)}.stage{border-right:0;border-bottom:3px solid var(--edge);min-height:230px}
+.meta{grid-template-columns:repeat(2,minmax(0,1fr))}
+form.add{grid-template-columns:minmax(0,1fr) 92px}form.add button{grid-column:1/-1}
+.q{grid-template-columns:44px minmax(0,1fr) auto;gap:10px}.q .tmr{display:none}
+.wk{height:100px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>Quest Log</h1><span class="note" id="sync">Loading save…</span></header>
+
+<div class="panel hero">
+  <div class="stage">
+    <svg class="stars" aria-hidden="true" width="100%" height="100%"><g fill="currentColor" opacity=".35" style="color:var(--edge)"><rect x="12%" y="40%" width="6" height="6"/><rect x="82%" y="38%" width="6" height="6"/><rect x="70%" y="58%" width="4" height="4"/><rect x="26%" y="14%" width="4" height="4"/><rect x="90%" y="62%" width="4" height="4"/></g></svg>
+    <div class="badge px">LV<b id="lv">1</b></div>
+    <div class="daytag">DAY<b id="day">1</b></div>
+    <div class="shadow"></div>
+    <svg class="hero-px" id="avatar" viewBox="0 0 12 15" shape-rendering="crispEdges" role="img" aria-label="Your pixel hero"></svg>
+  </div>
+  <div class="sheet">
+    <input class="name" id="name" aria-label="Character name" maxlength="28">
+    <div class="rank" id="rank">Novice</div>
+    <div class="xpline"><span id="xptext">0 / 100 XP</span><span id="tonext"></span></div>
+    <div class="bar big"><i id="xpbar" style="width:0"></i></div>
+    <div class="meta">
+      <div><small>Time played</small><b id="played">0h 0m</b></div>
+      <div><small>Streak</small><b id="streak">0 days</b></div>
+      <div><small>Achievements</small><b id="achc">0%</b></div>
+      <div><small>Shields</small><b id="shields">2</b></div>
+    </div>
+    <div class="stats" id="stats"></div>
+  </div>
+</div>
+
+<section class="panel" id="board">
+  <div class="sh"><h2>Quest board</h2><span class="note">Tap a quest's name to edit it</span></div>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <p class="hint" id="hint"></p>
+  <ul id="quests"></ul>
+  <div id="cleared"></div>
+  <form class="add" id="addq">
+    <input id="qt" placeholder="New quest…" maxlength="80" aria-label="Quest name" required>
+    <select id="qs" aria-label="Stat it trains"></select>
+    <button type="submit">Add</button>
+  </form>
+</section>
+
+<section class="panel">
+  <div class="sh"><h2>Story arcs</h2><span class="note">Main quests fill up from the quests linked to them</span></div>
+  <div id="arcs"></div>
+</section>
+
+<div class="cols">
+  <section class="panel">
+    <div class="sh"><h2>Time played</h2></div>
+    <div class="big" id="pbig">0h 0m</div>
+    <div class="note" id="psub"></div>
+    <div class="wk" id="wk" aria-label="Minutes played per week, last 8 weeks"></div>
+    <div class="wkl" id="wkl"></div>
+    <div class="split" id="split"></div>
+  </section>
+  <section class="panel loot">
+    <div class="sh"><h2>Loot table</h2><button id="editr" aria-pressed="false">Edit</button></div>
+    <p class="hint">Real rewards, decided in advance. Hit the level, claim the loot.</p>
+    <ul id="loot"></ul>
+    <form class="add addr" id="addr">
+      <input id="rl" type="number" min="2" max="99" placeholder="Lv" aria-label="Level required" required>
+      <input id="rt" placeholder="Reward…" maxlength="60" aria-label="Reward" required>
+      <button type="submit">Add</button>
+    </form>
+  </section>
+</div>
+
+<section class="panel">
+  <div class="sh"><h2>Achievements</h2><span class="note px" id="achsum"></span></div>
+  <div class="row" style="margin-bottom:14px"><label class="l" for="title" style="margin:0">Display title</label><select id="title" style="width:auto;min-width:200px"></select></div>
+  <div class="ach" id="ach"></div>
+</section>
+
+<section class="panel log">
+  <div class="sh"><h2>Adventure log</h2></div>
+  <ul id="log"></ul>
+</section>
+
+<section class="panel">
+  <details class="set">
+    <summary>Settings</summary>
+    <div class="syncbox" id="syncbox" hidden>
+      <h3>Sync between devices</h3>
+      <div id="soffw">
+        <p class="note" style="margin:0">Keeps your phone and PC in step through a secret gist on your GitHub account. Your save is encrypted with your passphrase before it leaves this device. Use the same token and passphrase on every device.</p>
+        <ol class="note steps">
+          <li><a href="https://github.com/settings/tokens/new?scopes=gist&amp;description=Quest%20Log%20sync" target="_blank" rel="noopener">Create a GitHub token</a> with only the <b>gist</b> box ticked, then copy it.</li>
+          <li>Paste it below and choose a passphrase you will remember. If you forget it, the synced copy can't be opened.</li>
+        </ol>
+        <div class="two2"><div><label class="l" for="stok">GitHub token</label><input id="stok" type="password" autocomplete="off" placeholder="ghp_…"></div><div><label class="l" for="spass">Passphrase</label><input id="spass" type="password" autocomplete="new-password" placeholder="6+ characters"></div></div>
+        <button id="sconnect">Connect</button>
+      </div>
+      <div id="sonw" hidden>
+        <p style="margin:0 0 10px"><b id="sstat"></b></p>
+        <div class="row"><button id="snow">Sync now</button><button id="soff" class="danger">Disconnect this device</button></div>
+      </div>
+      <div id="schoice" hidden style="margin-top:12px">
+        <p id="schtxt" style="margin:0 0 10px"></p>
+        <div class="row"><button id="schr">Use synced save</button><button id="schl">Use this device's</button></div>
+      </div>
+    </div>
+    <div class="ren" id="ren"></div>
+    <div class="row">
+      <button id="copy">Copy save data</button>
+      <button id="dl">Download backup</button>
+      <button id="imp">Import save</button>
+      <button id="reset" class="danger">Reset progress</button>
+    </div>
+    <div class="row" id="resetc" hidden style="margin-top:10px"><span>Wipe all XP, time, achievements and the log?</span><button id="resety" class="danger">Yes, reset</button><button id="resetn">Cancel</button></div>
+    <div id="impbox" hidden style="margin-top:14px">
+      <label for="imptxt" class="l">Paste save data (v1 or v2), or pick a backup file. This replaces your current progress.</label>
+      <textarea id="imptxt" rows="4" style="font:14px ui-monospace,monospace"></textarea>
+      <div class="row" style="margin-top:8px"><input type="file" id="impfile" accept=".json,application/json" style="max-width:260px"><button id="impgo">Load this save</button><button id="impx">Cancel</button></div>
+    </div>
+    <p class="note" style="margin-top:14px">Starter quests and loot are examples. Edit or delete them freely.</p>
+  </details>
+</section>
+</div>
+
+<div class="timer" id="timer" role="status"><div class="tt"><small>Quest in progress</small><span id="tname"></span></div><span class="clock" id="tclock">0:00</span><button id="tstop">Finish</button><button class="x" id="tcancel">Cancel</button></div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<div class="modal" id="lvm" role="dialog" aria-modal="true" aria-labelledby="mh"><div class="panel lvlup"><div class="px" style="font-size:18px">LEVEL UP!</div><h3 id="mh">Lv 2</h3><p id="mp"></p><button id="mclose">Continue</button></div></div>
+<div class="modal" id="edm" role="dialog" aria-modal="true" aria-labelledby="eh"><form class="panel ed" id="edf">
+  <h3 id="eh">Edit quest</h3>
+  <div><label class="l" for="e_t">Quest</label><input id="e_t" maxlength="80" required></div>
+  <div class="two"><div><label class="l" for="e_type">Type</label><select id="e_type"></select></div><div><label class="l" for="e_stat">Stat</label><select id="e_stat"></select></div></div>
+  <div class="two"><div><label class="l" for="e_xp">XP</label><input id="e_xp" type="number" min="1" max="999"></div><div><label class="l" for="e_min">Minutes</label><input id="e_min" type="number" min="0" max="600"></div></div>
+  <div id="e_linkw"><label class="l" for="e_link">Advances story arc</label><select id="e_link"></select></div>
+  <div id="e_whyw"><label class="l" for="e_why">Why this matters</label><input id="e_why" maxlength="120" placeholder="The purpose behind this arc"></div>
+  <div class="row"><button type="submit">Save</button><button type="button" id="e_x">Cancel</button><button type="button" id="e_del" class="danger" style="margin-left:auto">Delete</button></div>
+  <div class="row" id="e_delc" hidden><span>Delete this quest?</span><button type="button" id="e_dely" class="danger">Yes, delete</button></div>
+</form></div>
+
+<script>
+{
+const K='questlog2-save';
+const PRESET={daily:[10,20],weekly:[40,60],main:[150,0],side:[25,30],boss:[120,60]};
+const TYPES=[['today','Today','What is still due today and this week. Clear it for a perfect day.'],['daily','Daily','Resets every day. Small, repeatable wins.'],['weekly','Weekly','Resets every Monday.'],['main','Main story','Your big arcs. Link other quests to them so every tick moves the story.'],['side','Side','One-offs you keep putting off. Bonus XP for the annoying ones.'],['boss','Boss','The task you are dreading. Start the timer, beat it, take the big XP.']];
+const RANKS=[[1,'Novice'],[3,'Adventurer'],[6,'Veteran'],[10,'Champion'],[15,'Hero'],[20,'Legend'],[30,'Mythic']];
+const CH=200;
+const uid=()=>Math.random().toString(36).slice(2,10);
+const $=s=>document.querySelector(s);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const col=c=>/^#[0-9a-f]{6}$/i.test(c)?c:'#888888';
+const dk=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>dk(new Date());
+const wkOf=t=>{const d=new Date(t);d.setDate(d.getDate()-(d.getDay()+6)%7);return 'w'+dk(d)};
+const week=()=>wkOf(Date.now());
+const month=()=>today().slice(0,7);
+const gapDays=(a,b)=>Math.round((new Date(b+'T12:00')-new Date(a+'T12:00'))/864e5);
+const hm=m=>{m=Math.max(0,Math.round(m));return Math.floor(m/60)+'h '+(m%60)+'m'};
+const isDone=x=>x.type==='daily'?x.last===today():x.type==='weekly'?x.last===week():!!x.last;
+const curve=(xp,base,step)=>{let l=1;while(xp>=base+(l-1)*step){xp-=base+(l-1)*step;l++}return{l,into:xp,need:base+(l-1)*step}};
+const lvl=xp=>curve(xp,100,50),slvl=xp=>curve(xp,50,25);
+const rank=l=>RANKS.filter(r=>l>=r[0]).pop()[1];
+
+function fresh(){
+ const m1=uid(),m2=uid(),m3=uid();
+ const q=(t,type,stat,link,xp,min,why)=>({id:type==='main'?link:uid(),t,type,stat,xp:xp||PRESET[type][0],min:min==null?PRESET[type][1]:min,link:type==='main'?null:(link||null),why:why||'',last:null,cx:0,ch:0,lm:0});
+ return {v:2,upd:0,start:today(),name:'Hero',xp:0,min:0,title:'',
+ stats:[{id:'str',short:'STR',name:'Body',color:'#ff5d73',xp:0,min:0},{id:'int',short:'INT',name:'Mind',color:'#4f9dff',xp:0,min:0},{id:'cha',short:'CHA',name:'Social',color:'#e05fc4',xp:0,min:0},{id:'wis',short:'WIS',name:'Rest',color:'#8c7cf0',xp:0,min:0},{id:'gold',short:'GOLD',name:'Career',color:'#d9a521',xp:0,min:0}],
+ quests:[
+  q('Get fit','main','str',m1,150,0,'More energy, feel stronger'),q('Build a new skill','main','int',m2,150,0,'Become someone who finishes things'),q('Level up my career','main','gold',m3,300,0,'Work I am proud of'),
+  q('Walk for 20 minutes','daily','str',m1,10,20),q('Read 10 pages','daily','int',m2,10,15),q('Practise the new skill','daily','int',m2,15,30),q('Lights out on time','daily','wis',null,10,0),
+  q('Three workouts','weekly','str',m1,40,120),q('Work on a career goal','weekly','gold',m3,40,60),q('Catch up with a friend','weekly','cha',null,30,60),q('Plan the week ahead','weekly','wis',null,20,15),
+  q('Clear the inbox','side','gold',m3,25,30),q('Sort the life-admin pile','side','wis',null,25,30),
+  q('Boss: the task I keep avoiding','boss','gold',m3,120,60)],
+ rewards:[[2,'Fancy coffee out'],[3,'A new book'],[5,'Takeaway night'],[8,'A treat for a hobby'],[10,'A new game'],[15,'A day trip']].map(([l,t])=>({id:uid(),lvl:l,t,claimed:false})),
+ log:[],wk:{},ach:{},cnt:{},streak:{n:0,best:0,last:null,sh:2,shm:null},pd:null,pw:null,timer:null};
+}
+// fill in anything missing (also upgrades v1 saves)
+function norm(d){
+ const f=fresh();d.v=2;d.start=d.start||(d.log&&d.log.length?dk(new Date(d.log[d.log.length-1].at)):today());
+ d.min=d.min||0;d.wk=d.wk||{};d.ach=d.ach||{};d.cnt=d.cnt||{};d.title=d.title||'';d.rewards=d.rewards||[];d.log=d.log||[];
+ d.streak=Object.assign({n:0,best:0,last:null,sh:2,shm:null},d.streak||{});d.streak.best=Math.max(d.streak.best||0,d.streak.n||0);
+ d.stats=(d.stats&&d.stats.length?d.stats:f.stats).map(s=>Object.assign({min:0,xp:0},s));
+ d.quests=(d.quests||[]).map(x=>Object.assign({min:PRESET[x.type]?PRESET[x.type][1]:0,link:null,why:'',cx:0,ch:0,lm:0},x));
+ if(d.cnt.q==null)d.cnt.q=d.log.length;
+ return d;
+}
+let S=null;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
+S=S&&S.stats?norm(S):fresh();
+let tab='today',editR=false,editing=null;try{tab=localStorage.getItem(K+'-tab')||'today'}catch(e){}
+if(!TYPES.some(t=>t[0]===tab))tab='today';
+const statOf=id=>S.stats.find(s=>s.id===id)||S.stats[0];
+const qOf=id=>S.quests.find(x=>x.id===id);
+const mains=()=>S.quests.filter(x=>x.type==='main');
+const C=k=>S.cnt[k]||0;
+const inc=(k,n=1)=>S.cnt[k]=Math.max(0,C(k)+n);
+
+// pixel art
+const PIX=["...hhhhhh...","..hhhhhhhh..","..hssssssh..","..ssessess..","..ssssssss..","...ssmmss...","....ssss....",".caaaaaaaacw","ccaaaaaaaacw","cs.aaaaaa.sw","c..bbbbbb..w","c..aaaaaa..w","...ll..ll...","...ll..ll...","..kkk..kkk.."];
+const PC={h:'#3b2a20',s:'#f2c7a5',e:'#1d1530',m:'#c0605a',a:'#2fc4d3',b:'#2b2140',l:'#4b3d6b',k:'#2b2140',c:'#ff5d73',w:'#e3e8f2'};
+$('#avatar').innerHTML=PIX.map((r,y)=>[...r].map((ch,x)=>PC[ch]?`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${PC[ch]}"/>`:'').join('')).join('');
+const ICON={star:["...x...","..xxx..","xxxxxxx",".xxxxx.","..xxx..",".xx.xx.","x.....x"],flame:["...x...","..xx...","..xxx..",".xxxxx.","xxx.xxx","xx...xx",".xxxxx."],clock:[".xxxxx.","x..x..x","x..x..x","x..xx.x","x.....x","x.....x",".xxxxx."],sword:["......x",".....x.","....x..","x..x...",".xx....",".xx....","x..x..."],book:["xxx.xxx","x.x.x.x","xxx.xxx","x.x.x.x","xxx.xxx","x.xxx.x","xxxxxxx"],chest:[".xxxxx.","x.....x","xxxxxxx","x..x..x","x.....x","x.....x","xxxxxxx"],check:["......x",".....xx","x...xx.","xx.xx..",".xxx...","..x....","......."],shield:["xxxxxxx","x.....x","x.xxx.x","x.xxx.x",".x...x.","..x.x..","...x..."]};
+const icon=k=>`<svg viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true">${ICON[k].map((r,y)=>[...r].map((c,x)=>c==='x'?`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="currentColor"/>`:'').join('')).join('')}</svg>`;
+const CHECK='<svg width="20" height="16" viewBox="0 0 10 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M8 0h2v2H9v1H8v1H7v1H6v1H5v1H4v1H3V7H2V6H1V5H0V3h2v1h1v1h1V4h1V3h1V2h1V1h1z"/></svg>';
+const CLOCK='<svg width="18" height="18" viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 0h5v1H1zM0 1h1v5H0zM6 1h1v5H6zM1 6h5v1H1zM3 1h1v3h2v1H3z"/></svg>';
+
+// achievements
+const stLv=()=>S.stats.map(s=>slvl(s.xp).l);
+const ACH=[
+ ['q1','First steps','Complete your first quest','check',1,()=>C('q')],
+ ['q50','Regular','Complete 50 quests','check',50,()=>C('q')],
+ ['q250','Quest machine','Complete 250 quests','check',250,()=>C('q'),'The Relentless'],
+ ['q1000','Thousand tasks','Complete 1,000 quests','check',1000,()=>C('q'),'The Unstoppable'],
+ ['pd1','Perfect day','Clear every daily in one day','star',1,()=>C('pd')],
+ ['pd10','Perfect ten','10 perfect days','star',10,()=>C('pd')],
+ ['pd50','Flawless','50 perfect days','star',50,()=>C('pd'),'The Flawless'],
+ ['pw1','Perfect week','Clear every weekly in one week','star',1,()=>C('pw')],
+ ['pw10','Season of form','10 perfect weeks','star',10,()=>C('pw')],
+ ['s7','On a roll','Reach a 7-day streak','flame',7,()=>S.streak.best],
+ ['s30','Unbroken','Reach a 30-day streak','flame',30,()=>S.streak.best,'The Persistent'],
+ ['s100','Eternal flame','Reach a 100-day streak','flame',100,()=>S.streak.best,'The Eternal'],
+ ['h1','Warmed up','Play for 1 hour','clock',60,()=>S.min,null,1],
+ ['h10','Ten hours in','Play for 10 hours','clock',600,()=>S.min,null,1],
+ ['h50','Committed','Play for 50 hours','clock',3000,()=>S.min,null,1],
+ ['h100','Centurion','Play for 100 hours','clock',6000,()=>S.min,'The Centurion',1],
+ ['h500','No-lifer (in a good way)','Play for 500 hours','clock',30000,()=>S.min,'The Devoted',1],
+ ['t1','In the zone','Finish a timed session','clock',1,()=>C('tm')],
+ ['t60','Deep focus','Finish a timed session of 60+ minutes','clock',1,()=>C('tmL')],
+ ['b1','Boss down','Defeat your first boss','sword',1,()=>C('boss')],
+ ['b10','Bossbreaker','Defeat 10 bosses','sword',10,()=>C('boss'),'Bossbreaker'],
+ ['sd10','Odd-job hero','Complete 10 side quests','check',10,()=>C('side')],
+ ['ch1','Chapter one','Clear a story chapter','book',1,()=>C('ch')],
+ ['ch10','Saga','Clear 10 story chapters','book',10,()=>C('ch'),'The Storyteller'],
+ ['m1','The end… or is it?','Complete a main story arc','book',1,()=>C('main'),'Arc Finisher'],
+ ['l5','Getting serious','Reach level 5','star',5,()=>lvl(S.xp).l],
+ ['l10','Double digits','Reach level 10','star',10,()=>lvl(S.xp).l],
+ ['l20','Endgame','Reach level 20','star',20,()=>lvl(S.xp).l,'The Legendary'],
+ ['sa5','Specialist','Get any stat to Lv 5','shield',5,()=>Math.max(...stLv())],
+ ['sall5','Well-rounded','Get every stat to Lv 5','shield',5,()=>Math.min(...stLv()),'The Well-Rounded'],
+ ['sa10','Master','Get any stat to Lv 10','shield',10,()=>Math.max(...stLv()),'The Master'],
+ ['lt1','Treat yourself','Claim your first loot','chest',1,()=>C('loot')],
+ ['lt5','Hoarder','Claim 5 rewards','chest',5,()=>C('loot')]
+].map(([id,n,d,ic,t,f,title,hrs])=>({id,n,d,ic,t,f,title,hrs}));
+function checkAch(quiet){const got=[];for(const a of ACH){if(!S.ach[a.id]&&a.f()>=a.t){S.ach[a.id]=today();got.push(a)}}
+ if(!quiet)got.forEach((a,i)=>setTimeout(()=>toast('Achievement: '+a.n,'gold'),400+i*500));return got}
+
+function toast(t,c){const d=document.createElement('div');d.className='toast'+(c?' '+c:'');d.textContent=t;$('#toasts').appendChild(d);setTimeout(()=>d.remove(),2600)}
+function streakAlive(){const st=S.streak;if(!st.last)return 0;const g=gapDays(st.last,today())-1;return g<=st.sh?st.n:0}
+function lvlXpTo(target){let need=0;for(let l=1;l<target;l++)need+=100+(l-1)*50;return Math.max(0,need-S.xp)}
+function when(t){const d=new Date(t);return dk(d)===today()?d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):d.toLocaleDateString([],{day:'numeric',month:'short'})}
+
+function qRow(x){const d=isDone(x),st=statOf(x.stat),m=x.link&&qOf(x.link);
+ return `<li class="q ${d?'done':''} ${x.type==='boss'?'boss':''}"><button class="chk" data-act="tog" data-id="${esc(x.id)}" aria-pressed="${d}" aria-label="${d?'Undo':'Complete'}: ${esc(x.t)}">${d?CHECK:''}</button>
+ <div class="qt" data-act="edit" data-id="${esc(x.id)}" tabindex="0" role="button"><b>${esc(x.t)}</b><span class="chip c" style="--c:${col(st.color)}">${esc(st.short)}</span>${m?`<span class="chip">→ ${esc(m.t)}</span>`:''}${tab==='today'?`<span class="chip">${x.type==='daily'?'Daily':x.type==='weekly'?'Weekly':'Boss'}</span>`:''}</div>
+ <span class="qx">+${x.xp|0}${x.min?`<small>${x.min|0}m</small>`:''}</span>${d?'<span></span>':`<button class="tmr" data-act="time" data-id="${esc(x.id)}" aria-label="Start timer: ${esc(x.t)}">${CLOCK}</button>`}</li>`}
+
+function render(){
+ const L=lvl(S.xp);
+ $('#lv').textContent=L.l;$('#day').textContent=gapDays(S.start,today())+1;
+ const ta=ACH.find(a=>a.id===S.title&&S.ach[a.id]);
+ $('#rank').textContent=(ta?ta.title:rank(L.l))+' · Level '+L.l;
+ if(document.activeElement!==$('#name'))$('#name').value=S.name;
+ $('#xptext').textContent=`${L.into} / ${L.need} XP`;$('#tonext').textContent=`${L.need-L.into} to level ${L.l+1}`;
+ $('#xpbar').style.width=(L.into/L.need*100)+'%';
+ const n=streakAlive(),na=Object.keys(S.ach).length;
+ $('#played').textContent=hm(S.min);$('#streak').textContent=n+(n===1?' day':' days');$('#shields').textContent=S.streak.sh;$('#achc').textContent=Math.floor(na/ACH.length*100)+'%';
+ $('#stats').innerHTML=S.stats.map(s=>{const v=slvl(s.xp);return `<div class="stat" style="--c:${col(s.color)}"><span class="sn">${esc(s.short)}</span><span class="sl">${esc(s.name)}</span><span class="sv">Lv ${v.l} · ${hm(s.min)}</span><div class="bar"><i style="width:${v.into/v.need*100}%;background:${col(s.color)}"></i></div></div>`}).join('');
+ // tabs
+ const due=S.quests.filter(x=>['daily','weekly','boss'].includes(x.type));
+ $('#tabs').innerHTML=TYPES.map(([k,lab])=>{let tag;if(k==='today'){const left=due.filter(x=>!isDone(x)).length;tag=left?left+' left':'clear'}else{const all=S.quests.filter(x=>x.type===k);tag=all.filter(isDone).length+'/'+all.length}
+  return `<button class="tab" role="tab" data-act="tab" data-k="${k}" aria-selected="${k===tab}">${lab}<small>${tag}</small></button>`}).join('');
+ $('#hint').textContent=TYPES.find(t=>t[0]===tab)[2];
+ let list,cl=[];
+ if(tab==='today'){const ord={boss:0,daily:1,weekly:2};list=due.filter(x=>!isDone(x)).sort((a,b)=>ord[a.type]-ord[b.type]);cl=due.filter(x=>isDone(x)&&x.type!=='boss'||x.type==='boss'&&x.last===today())}
+ else if(['main','side','boss'].includes(tab)){const all=S.quests.filter(x=>x.type===tab);list=all.filter(x=>!isDone(x));cl=all.filter(isDone)}
+ else{list=S.quests.filter(x=>x.type===tab).sort((a,b)=>isDone(a)-isDone(b))}
+ const dailies=S.quests.filter(x=>x.type==='daily');
+ const allClear=tab==='today'&&!list.length&&due.length;
+ $('#quests').innerHTML=(allClear?`<li class="clear">${dailies.length&&dailies.every(isDone)?'All clear. Perfect day!':'All clear!'}</li>`:'')+(list.length?list.map(qRow).join(''):allClear?'':`<li class="empty">Nothing here yet. Add one below.</li>`);
+ $('#cleared').innerHTML=cl.length?`<details class="cleared"><summary>${tab==='today'?'Done today':'Cleared'} (${cl.length})</summary><ul>${cl.map(qRow).join('')}</ul></details>`:'';
+ $('#qs').innerHTML=S.stats.map(s=>`<option value="${esc(s.id)}">${esc(s.short)}</option>`).join('');
+ $('#qt').placeholder=tab==='today'?'New daily quest…':'New '+(tab==='main'?'story arc':tab+' quest')+'…';
+ // arcs
+ const ms=mains();
+ $('#arcs').innerHTML=ms.length?ms.map(m=>{const linked=S.quests.filter(x=>x.link===m.id).length,d=isDone(m);return `<div class="arc"${d?' style="opacity:.6"':''}><h3 data-act="edit" data-id="${esc(m.id)}" tabindex="0" role="button">${d?'✓ ':''}${esc(m.t)}</h3>${m.why?`<p class="why">${esc(m.why)}</p>`:'<p class="why">Tap the title to add why it matters</p>'}<div class="bar"><i style="width:${(m.cx||0)/CH*100}%"></i></div><div class="row2"><span>Chapter ${(m.ch||0)+1} · ${m.cx|0}/${CH} XP</span><span>${hm(m.lm||0)} invested · ${linked} linked</span></div></div>`}).join(''):'<p class="empty">No story arcs yet. Add a Main story quest, then link dailies and weeklies to it.</p>';
+ // time
+ $('#pbig').textContent=hm(S.min);
+ const wn=week(),wkeys=[];for(let i=7;i>=0;i--)wkeys.push(wkOf(Date.now()-i*7*864e5));
+ const last=S.wk[wkeys[6]]||0,now=S.wk[wn]||0;
+ $('#psub').textContent=`Day ${gapDays(S.start,today())+1} of your adventure · ${hm(now)} this week vs ${hm(last)} last week`;
+ const mx=Math.max(60,...wkeys.map(k=>S.wk[k]||0));
+ $('#wk').innerHTML=wkeys.map(k=>`<div class="${k===wn?'now':''}" style="height:${(S.wk[k]||0)/mx*100}%" title="${hm(S.wk[k]||0)}"></div>`).join('');
+ $('#wkl').innerHTML=wkeys.map(k=>{const d=new Date(k.slice(1)+'T12:00');return `<span>${k===wn?'Now':d.getDate()+'/'+(d.getMonth()+1)}</span>`}).join('');
+ const sm=Math.max(1,...S.stats.map(s=>s.min));
+ $('#split').innerHTML=[...S.stats].sort((a,b)=>b.min-a.min).map(s=>`<div class="r"><b>${esc(s.short)}</b><div class="bar" style="height:10px;border-width:2px"><i style="width:${s.min/sm*100}%;background:${col(s.color)}"></i></div><span>${hm(s.min)}</span></div>`).join('');
+ // loot
+ $('#editr').textContent=editR?'Done':'Edit';$('#editr').setAttribute('aria-pressed',editR);
+ const R=[...S.rewards].sort((a,b)=>a.lvl-b.lvl);
+ $('#loot').innerHTML=R.length?R.map(r=>{const open=L.l>=r.lvl;const cls=r.claimed?'claimed':open?'open':'locked';return `<li class="${cls}"><span class="lv">Lv ${r.lvl|0}</span><span class="t">${esc(r.t)}</span>${r.claimed?'<span class="tag">Claimed</span>':open?`<button data-act="claim" data-id="${esc(r.id)}">Claim</button>`:`<span class="tag">${lvlXpTo(r.lvl)} XP away</span>`}${editR?`<button class="del" data-act="delr" data-id="${esc(r.id)}" aria-label="Delete ${esc(r.t)}">✕</button>`:''}</li>`}).join(''):'<li class="empty">No loot set. Add a reward below.</li>';
+ // achievements
+ $('#achsum').textContent=`${na} / ${ACH.length} · ${Math.floor(na/ACH.length*100)}%`;
+ const sorted=[...ACH].sort((a,b)=>(!!S.ach[b.id])-(!!S.ach[a.id]));
+ $('#ach').innerHTML=sorted.map(a=>{const g=!!S.ach[a.id],cur=Math.min(a.t,a.f()),fmt=v=>a.hrs?Math.floor(v/60)+'h':v;
+  return `<div class="a ${g?'got':'lock'}">${icon(a.ic)}<div><b>${esc(a.n)}</b><p>${esc(a.d)}${a.title?` · Title: ${esc(a.title)}`:''}</p></div>${g?'':`<div class="bar" title="${fmt(cur)} / ${fmt(a.t)}"><i style="width:${cur/a.t*100}%"></i></div>`}</div>`}).join('');
+ const titles=ACH.filter(a=>a.title&&S.ach[a.id]);
+ $('#title').innerHTML=`<option value="">Rank (${rank(L.l)})</option>`+titles.map(a=>`<option value="${a.id}" ${S.title===a.id?'selected':''}>${esc(a.title)}</option>`).join('');
+ $('#title').disabled=!titles.length;
+ // log
+ $('#log').innerHTML=S.log.length?S.log.slice(0,12).map(e=>`<li><span class="g">+${e.xp|0} ${esc(e.s)}</span><span>${esc(e.t)}${e.m?` · ${e.m|0}m`:''}</span><span class="w">${when(e.at)}</span></li>`).join(''):'<li class="empty">Your story starts with the first quest you tick off.</li>';
+ $('#ren').innerHTML=S.stats.map((s,i)=>`<div><label class="l" for="sn${i}">${esc(s.short)} name</label><input id="sn${i}" data-stat="${i}" value="${esc(s.name)}" maxlength="18"></div>`).join('');
+ renderTimer();
+}
+
+function bumpStreak(){const st=S.streak,d=today();if(st.last===d)return;
+ if(!st.last)st.n=1;else{const g=gapDays(st.last,d)-1;if(g<=0)st.n++;else if(g<=st.sh){st.sh-=g;st.n++;toast(`Streak shield used (${g})`)}else st.n=1}
+ st.last=d;st.best=Math.max(st.best||0,st.n)}
+function addTime(st,m,x,mins,sign,at){
+ S.min=Math.max(0,S.min+sign*mins);st.min=Math.max(0,st.min+sign*mins);
+ const wkk=wkOf(at);S.wk[wkk]=Math.max(0,(S.wk[wkk]||0)+sign*mins);
+ if(m)m.lm=Math.max(0,(m.lm||0)+sign*mins)}
+function complete(x,mins,timed){
+ const st=statOf(x.stat),m=x.link&&qOf(x.link);
+ const before=lvl(S.xp).l,sb=slvl(st.xp).l,k=x.type==='daily'?today():x.type==='weekly'?week():today();
+ S.xp+=x.xp;st.xp+=x.xp;x.last=k;const at=Date.now();
+ addTime(st,m,x,mins,1,at);
+ S.log.unshift({q:x.id,k,t:x.t,s:st.short,xp:x.xp,m:mins,at});S.log=S.log.slice(0,3000);
+ inc('q');if(x.type==='boss')inc('boss');if(x.type==='side')inc('side');if(x.type==='main')inc('main');
+ if(timed){inc('tm');if(mins>=60)inc('tmL')}
+ if(x.type==='daily'){bumpStreak();const ds=S.quests.filter(v=>v.type==='daily');if(ds.every(isDone)&&S.pd!==today()){S.pd=today();inc('pd');setTimeout(()=>toast('Perfect day!','gold'),300)}}
+ if(x.type==='weekly'){const ws=S.quests.filter(v=>v.type==='weekly');if(ws.every(isDone)&&S.pw!==week()){S.pw=week();inc('pw');setTimeout(()=>toast('Perfect week!','gold'),300)}}
+ if(m&&m.type==='main'){m.cx=(m.cx||0)+x.xp;while(m.cx>=CH){m.cx-=CH;m.ch=(m.ch||0)+1;inc('ch');const c=m.ch;setTimeout(()=>toast(`${m.t}: Chapter ${c} cleared`,'gold'),600)}}
+ toast(`+${x.xp} ${st.short}${mins?` · ${mins}m`:''}`);
+ const sa=slvl(st.xp).l;if(sa>sb)setTimeout(()=>toast(`${st.name} reached Lv ${sa}`),350);
+ const got=checkAch(false);
+ const after=lvl(S.xp).l;if(after>before)levelUp(before,after,got);
+}
+function undo(x){
+ const st=statOf(x.stat),m=x.link&&qOf(x.link);
+ const i=S.log.findIndex(e=>e.q===x.id&&e.k===x.last);const e=i>=0?S.log[i]:{xp:x.xp,m:x.min,at:Date.now()};
+ if(i>=0)S.log.splice(i,1);
+ S.xp=Math.max(0,S.xp-e.xp);st.xp=Math.max(0,st.xp-e.xp);addTime(st,m,x,e.m||0,-1,e.at);
+ inc('q',-1);if(x.type==='boss')inc('boss',-1);if(x.type==='side')inc('side',-1);if(x.type==='main')inc('main',-1);
+ if(m&&m.type==='main'){m.cx=(m.cx||0)-e.xp;while(m.cx<0&&m.ch>0){m.ch--;m.cx+=CH;inc('ch',-1)}m.cx=Math.max(0,m.cx)}
+ x.last=null;toast(`Undone: −${e.xp} ${st.short}`);
+}
+function toggle(id){const x=qOf(id);if(!x)return;if(isDone(x))undo(x);else complete(x,x.min|0,false);save();render()}
+function levelUp(b,a,got){
+ const un=S.rewards.filter(r=>r.lvl>b&&r.lvl<=a&&!r.claimed);
+ $('#mh').textContent='Lv '+a;
+ $('#mp').textContent=(rank(a)!==rank(b)?`New rank: ${rank(a)}. `:'')+(un.length?'Loot unlocked: '+un.map(r=>r.t).join(', ')+'.':'More loot awaits.');
+ $('#lvm').classList.add('on');$('#mclose').focus();
+}
+
+// timer
+let tick=null;
+function renderTimer(){const t=S.timer,x=t&&qOf(t.id);
+ if(!x){if(t){S.timer=null}$('#timer').classList.remove('on');clearInterval(tick);tick=null;return}
+ $('#tname').textContent=x.t;$('#timer').classList.add('on');
+ const up=()=>{const s=Math.max(0,Math.floor((Date.now()-S.timer.at)/1000));$('#tclock').textContent=(s>=3600?Math.floor(s/3600)+':'+String(Math.floor(s/60)%60).padStart(2,'0'):Math.floor(s/60))+':'+String(s%60).padStart(2,'0')};
+ up();if(!tick)tick=setInterval(()=>{if(S.timer)up()},1000)}
+function startTimer(id){if(S.timer&&S.timer.id!==id){toast('Finish or cancel the current quest first');return}S.timer={id,at:Date.now()};save();render();toast('Timer started')}
+$('#tstop').onclick=()=>{const t=S.timer,x=t&&qOf(t.id);if(!x)return;const mins=Math.max(1,Math.round((Date.now()-t.at)/60000));S.timer=null;
+ if(isDone(x)){const st=statOf(x.stat);addTime(st,x.link&&qOf(x.link),x,mins,1,Date.now());inc('tm');if(mins>=60)inc('tmL');S.log.unshift({q:'extra',k:'',t:x.t+' (extra session)',s:st.short,xp:0,m:mins,at:Date.now()});toast(`+${mins}m played`);checkAch(false)}
+ else complete(x,mins,true);save();render()};
+$('#tcancel').onclick=()=>{S.timer=null;save();render()};
+
+// editor
+function openEdit(id){const x=qOf(id);if(!x)return;editing=id;
+ $('#eh').textContent=x.type==='main'?'Edit story arc':'Edit quest';
+ $('#e_t').value=x.t;$('#e_type').innerHTML=TYPES.slice(1).map(([k,l])=>`<option value="${k}" ${x.type===k?'selected':''}>${l}</option>`).join('');
+ $('#e_stat').innerHTML=S.stats.map(s=>`<option value="${esc(s.id)}" ${x.stat===s.id?'selected':''}>${esc(s.short)} · ${esc(s.name)}</option>`).join('');
+ $('#e_xp').value=x.xp;$('#e_min').value=x.min|0;$('#e_why').value=x.why||'';
+ $('#e_link').innerHTML='<option value="">None</option>'+mains().filter(m=>m.id!==x.id).map(m=>`<option value="${esc(m.id)}" ${x.link===m.id?'selected':''}>${esc(m.t)}</option>`).join('');
+ edType();$('#e_delc').hidden=true;$('#edm').classList.add('on');setTimeout(()=>$('#e_t').focus(),50)}
+function edType(){const mn=$('#e_type').value==='main';$('#e_linkw').hidden=mn;$('#e_whyw').hidden=!mn}
+$('#e_type').onchange=edType;
+const closeEd=()=>{$('#edm').classList.remove('on');editing=null};
+$('#e_x').onclick=closeEd;
+$('#edf').onsubmit=e=>{e.preventDefault();const x=qOf(editing);if(!x)return closeEd();
+ const nt=$('#e_type').value;if(nt!==x.type){x.last=null}
+ x.t=$('#e_t').value.trim()||x.t;x.type=nt;x.stat=$('#e_stat').value;x.xp=Math.min(999,Math.max(1,parseInt($('#e_xp').value,10)||x.xp));x.min=Math.min(600,Math.max(0,parseInt($('#e_min').value,10)||0));
+ if(nt==='main'){x.link=null;x.why=$('#e_why').value.trim()}else{x.link=$('#e_link').value||null;S.quests.forEach(v=>{if(v.link===x.id)v.link=null})}
+ closeEd();save();render();toast('Saved')};
+$('#e_del').onclick=()=>{$('#e_delc').hidden=false};
+$('#e_dely').onclick=()=>{const id=editing;S.quests=S.quests.filter(v=>v.id!==id);S.quests.forEach(v=>{if(v.link===id)v.link=null});if(S.timer&&S.timer.id===id)S.timer=null;closeEd();save();render();toast('Quest deleted')};
+
+// persistence: this device, plus your Claude account when opened inside Claude
+let ref=null,saving=false,again=false,tm=null;
+const sync=t=>$('#sync').textContent=t;
+function save(){S.upd=Date.now();try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}clearTimeout(tm);tm=setTimeout(push,600);if(SC){clearTimeout(stm);stm=setTimeout(syncNow,4000)}if(!ref)sync(navigator.onLine===false?'Offline. Saved on this device.':'Saved on this device')}
+async function push(){if(!ref)return;if(saving){again=true;return}saving=true;
+ try{await ref.set({json:JSON.stringify(S),upd:S.upd});sync('Saved to your account')}catch(e){sync('Couldn’t sync. Saved on this device.')}
+ saving=false;if(again){again=false;push()}}
+if(window.claude&&window.claude.use){$('#dl').hidden=true;(async()=>{
+ const to=setTimeout(()=>sync('Saved on this device'),10000);
+ try{const db=await window.claude.use('db'),user=await window.claude.use('user');
+  if(!db||!user){clearTimeout(to);sync('Saved on this device');return}
+  const id=await user.id();ref=db.collection('data/users/'+id).doc('save');
+  const snap=await ref.get();clearTimeout(to);
+  let data=snap&&typeof snap.data==='function'?snap.data():snap;if(snap&&snap.exists===false)data=null;
+  let remote=null;try{remote=data&&data.json?JSON.parse(data.json):null}catch(e){}
+  if(remote&&remote.stats&&(remote.upd||0)>(S.upd||0)){S=norm(remote);try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}init();render();sync('Loaded from your account')}
+  else if(S.upd)push();else sync('Progress saves to your account');
+ }catch(e){clearTimeout(to);sync('Saved on this device')}})()}
+else{sync('Saved on this device');try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}
+function init(){const m=month();if(S.streak.shm!==m){S.streak.sh=2;S.streak.shm=m}checkAch(true)}
+
+// GitHub gist sync, encrypted (standalone app only)
+const SK='questlog2-sync',FN='questlog-save.json',DESC='Quest Log save (encrypted)';
+let SC=null,stm=null,syncing=false,sAgain=false,pending=null;
+try{SC=JSON.parse(localStorage.getItem(SK))}catch(e){}
+const saveSC=()=>{try{localStorage.setItem(SK,JSON.stringify(SC))}catch(e){}};
+const persistLocal=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const b64=u=>{u=new Uint8Array(u);let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)};
+const ub64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function deriveKey(pass,salt){const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);
+ return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:250000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},true,['encrypt','decrypt'])}
+const scKey=()=>crypto.subtle.importKey('jwk',SC.key,{name:'AES-GCM'},false,['encrypt','decrypt']);
+async function enc(key,salt,obj){const iv=crypto.getRandomValues(new Uint8Array(12));
+ const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(obj)));
+ return JSON.stringify({app:'questlog',v:1,salt:b64(salt),iv:b64(iv),ct:b64(ct)})}
+async function dec(key,txt){const f=JSON.parse(txt);const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:ub64(f.iv)},key,ub64(f.ct));return JSON.parse(new TextDecoder().decode(pt))}
+async function gh(path,opt,token){opt=opt||{};const r=await fetch('https://api.github.com'+path,{method:opt.method||'GET',body:opt.body,cache:'no-store',
+  headers:{Authorization:'Bearer '+(token||SC.token),Accept:'application/vnd.github+json','Content-Type':'application/json'}});
+ if(r.status===401||r.status===403)throw new Error('auth');if(!r.ok)throw new Error('http '+r.status);return r.json()}
+async function readGist(g){const f=g.files&&g.files[FN];if(!f)return null;if(f.truncated){const r=await fetch(f.raw_url,{cache:'no-store'});return r.text()}return f.content}
+function showSync(){
+ if(window.claude&&window.claude.use){$('#syncbox').hidden=true;return}
+ $('#syncbox').hidden=false;$('#soffw').hidden=!!SC;$('#sonw').hidden=!SC;
+ if(SC){const t=SC.err||(SC.hold?'Waiting for you to choose a save below':SC.last?'Synced '+when(SC.last):'Not synced yet');$('#sstat').textContent=t;
+  sync(SC.err?'Sync problem. See Settings.':navigator.onLine===false?'Offline. Will sync when back online.':SC.last?'Synced '+when(SC.last):'Saved on this device')}}
+async function syncNow(){
+ if(!SC||SC.hold)return;if(navigator.onLine===false){showSync();return}
+ if(syncing){sAgain=true;return}syncing=true;clearTimeout(stm);
+ try{const key=await scKey();const g=await gh('/gists/'+SC.gist);const txt=await readGist(g);const remote=txt?await dec(key,txt):null;
+  if(remote&&remote.stats&&(remote.upd||0)>(S.upd||0)){S=norm(remote);persistLocal();init();render()}
+  else if(!remote||(S.upd||0)>(remote.upd||0)){await gh('/gists/'+SC.gist,{method:'PATCH',body:JSON.stringify({files:{[FN]:{content:await enc(key,ub64(SC.salt),S)}}})})}
+  SC.last=Date.now();SC.err='';
+ }catch(e){SC.err=e.message==='auth'?'GitHub rejected the token. Disconnect and reconnect with a new one.':e.message==='http 404'?'Sync file not found. Disconnect and reconnect.':e.name==='OperationError'?'Couldn’t decrypt the synced save. Was the passphrase changed on another device?':'Couldn’t reach GitHub. Will retry.'}
+ saveSC();syncing=false;showSync();if(sAgain){sAgain=false;syncNow()}}
+async function connect(){
+ const token=$('#stok').value.trim(),pass=$('#spass').value;
+ if(!token||pass.length<6){toast('Add a token and a passphrase of 6+ characters');return}
+ if(!window.crypto||!crypto.subtle){toast('This browser can’t encrypt. Use the https:// address.');return}
+ $('#sconnect').disabled=true;$('#sconnect').textContent='Connecting…';
+ try{
+  let gist=null;
+  for(let p=1;p<=10&&!gist;p++){const list=await gh('/gists?per_page=100&page='+p,null,token);gist=list.find(g=>g.files&&g.files[FN])||null;if(list.length<100)break}
+  let salt,key,remote=null;
+  if(gist){const full=await gh('/gists/'+gist.id,null,token);const txt=await readGist(full);salt=ub64(JSON.parse(txt).salt);key=await deriveKey(pass,salt);
+   try{remote=await dec(key,txt)}catch(e){toast('Wrong passphrase for your existing synced save');return}}
+  else{salt=crypto.getRandomValues(new Uint8Array(16));key=await deriveKey(pass,salt);
+   gist=await gh('/gists',{method:'POST',body:JSON.stringify({description:DESC,public:false,files:{[FN]:{content:await enc(key,salt,S)}}})},token)}
+  SC={token,gist:gist.id,salt:b64(salt),key:await crypto.subtle.exportKey('jwk',key),last:remote?0:Date.now(),err:''};
+  $('#stok').value='';$('#spass').value='';
+  if(remote&&remote.stats){
+   if(!S.log.length||(remote.upd||0)>=(S.upd||0)){S=norm(remote);persistLocal();init();render();SC.last=Date.now();toast('Synced save loaded')}
+   else{SC.hold=true;pending=remote;
+    $('#schtxt').textContent=`Both have progress. Synced save: Level ${lvl(remote.xp||0).l}, ${hm(remote.min||0)} played. This device: Level ${lvl(S.xp).l}, ${hm(S.min)} played. Which should every device use?`;
+    $('#schoice').hidden=false}}
+  else toast('Sync connected');
+  saveSC();showSync();
+ }catch(e){toast(e.message==='auth'?'GitHub rejected that token. Check the gist box was ticked.':'Couldn’t connect. Check your connection.')}
+ finally{$('#sconnect').disabled=false;$('#sconnect').textContent='Connect'}}
+$('#sconnect').onclick=connect;
+$('#snow').onclick=()=>{syncNow();toast('Syncing…')};
+$('#soff').onclick=()=>{SC=null;try{localStorage.removeItem(SK)}catch(e){}$('#schoice').hidden=true;showSync();sync('Saved on this device');toast('This device is no longer syncing')};
+$('#schr').onclick=()=>{if(pending){S=norm(pending);persistLocal();init();render()}pending=null;SC.hold=false;SC.last=Date.now();saveSC();$('#schoice').hidden=true;showSync();toast('Using the synced save')};
+$('#schl').onclick=()=>{pending=null;SC.hold=false;saveSC();$('#schoice').hidden=true;save();syncNow();toast('Using this device’s save')};
+addEventListener('online',()=>{showSync();syncNow()});addEventListener('offline',showSync);
+document.addEventListener('visibilitychange',()=>{if(!SC)return;if(document.hidden){if(stm){clearTimeout(stm);syncNow()}}else syncNow()});
+
+// events
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id;
+ if(a==='tab'){tab=b.dataset.k;try{localStorage.setItem(K+'-tab',tab)}catch(e){}render()}
+ else if(a==='tog')toggle(id);
+ else if(a==='edit')openEdit(id);
+ else if(a==='time')startTimer(id);
+ else if(a==='delr'){S.rewards=S.rewards.filter(x=>x.id!==id);save();render()}
+ else if(a==='claim'){const r=S.rewards.find(x=>x.id===id);if(r){r.claimed=true;inc('loot');toast('Loot claimed: '+r.t);checkAch(false);save();render()}}
+});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-act=edit]')){e.preventDefault();openEdit(e.target.dataset.id)}
+ if(e.key==='Escape'){closeEd();$('#lvm').classList.remove('on')}});
+$('#editr').onclick=()=>{editR=!editR;render()};
+$('#addq').onsubmit=e=>{e.preventDefault();const t=$('#qt').value.trim();if(!t)return;const type=tab==='today'?'daily':tab;
+ S.quests.push({id:uid(),t,type,stat:$('#qs').value,xp:PRESET[type][0],min:PRESET[type][1],link:null,why:'',last:null,cx:0,ch:0,lm:0});
+ $('#qt').value='';save();render();toast(type==='main'?'Story arc added':'Quest added · tap it to fine-tune')};
+$('#addr').onsubmit=e=>{e.preventDefault();const t=$('#rt').value.trim(),l=parseInt($('#rl').value,10);if(!t||!l)return;
+ S.rewards.push({id:uid(),lvl:Math.min(99,Math.max(2,l)),t,claimed:false});$('#rt').value='';$('#rl').value='';save();render()};
+$('#name').onchange=e=>{S.name=e.target.value.trim()||'Hero';save();render()};
+$('#title').onchange=e=>{S.title=e.target.value;save();render()};
+$('#ren').addEventListener('change',e=>{const i=e.target.dataset.stat;if(i==null)return;S.stats[i].name=e.target.value.trim()||S.stats[i].short;save();render()});
+$('#mclose').onclick=()=>$('#lvm').classList.remove('on');
+$('#lvm').onclick=e=>{if(e.target.id==='lvm')$('#lvm').classList.remove('on')};
+$('#edm').onclick=e=>{if(e.target.id==='edm')closeEd()};
+$('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(S));toast('Save data copied')}catch(e){toast('Copy not allowed here')}};
+$('#dl').onclick=()=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));a.download='questlog-backup-'+today()+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);toast('Backup downloaded')}catch(e){toast('Use Copy save data here instead')}};
+$('#imp').onclick=()=>{$('#impbox').hidden=false;$('#imptxt').focus()};
+$('#impx').onclick=()=>{$('#impbox').hidden=true;$('#imptxt').value=''};
+$('#impfile').onchange=e=>{const f=e.target.files[0];if(f)f.text().then(t=>$('#imptxt').value=t)};
+$('#impgo').onclick=()=>{let d=null;try{d=JSON.parse($('#imptxt').value)}catch(e){}
+ if(!d||!Array.isArray(d.stats)||!Array.isArray(d.quests)){toast('That doesn’t look like a Quest Log save');return}
+ S=norm(d);init();save();render();$('#impbox').hidden=true;$('#imptxt').value='';toast('Save loaded. Welcome back.')};
+$('#reset').onclick=()=>{$('#resetc').hidden=false};
+$('#resetn').onclick=()=>{$('#resetc').hidden=true};
+$('#resety').onclick=()=>{S.xp=0;S.min=0;S.wk={};S.ach={};S.cnt={};S.title='';S.pd=null;S.pw=null;S.timer=null;S.start=today();S.stats.forEach(s=>{s.xp=0;s.min=0});S.log=[];S.quests.forEach(x=>{x.last=null;x.cx=0;x.ch=0;x.lm=0});S.rewards.forEach(r=>r.claimed=false);S.streak={n:0,best:0,last:null,sh:2,shm:month()};$('#resetc').hidden=true;save();render();toast('Fresh start')};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
+
+init();render();showSync();if(SC)syncNow();
+}
+</script>
+</body>
+</html>
