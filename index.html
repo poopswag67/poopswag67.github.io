@@ -588,8 +588,11 @@ const $=s=>document.querySelector(s);
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const col=c=>/^#[0-9a-f]{6}$/i.test(c)?c:'#888888';
 const dk=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-const today=()=>dk(new Date());
-const wkOf=t=>{const d=new Date(t);d.setDate(d.getDate()-(d.getDay()+6)%7);return 'w'+dk(d)};
+// The game day starts at 4:00 am: dailies, streaks, perfect days and "Today" roll over then, not at midnight.
+const RESET_H=4,RESET_MS=RESET_H*3600000;
+const gday=t=>dk(new Date(t-RESET_MS));
+const today=()=>gday(Date.now());
+const wkOf=t=>{const d=new Date(t-RESET_MS);d.setDate(d.getDate()-(d.getDay()+6)%7);return 'w'+dk(d)};
 const week=()=>wkOf(Date.now());
 const month=()=>today().slice(0,7);
 const gapDays=(a,b)=>Math.round((new Date(b+'T12:00')-new Date(a+'T12:00'))/864e5);
@@ -634,9 +637,9 @@ function fresh(){
 }
 // fill in anything missing (also upgrades v1 saves)
 function norm(d){
- const f=fresh();d.v=2;d.start=d.start||(d.log&&d.log.length?dk(new Date(d.log[d.log.length-1].at)):today());
+ const f=fresh();d.v=2;d.start=d.start||(d.log&&d.log.length?gday(d.log[d.log.length-1].at):today());
  d.min=d.min||0;d.wk=d.wk||{};d.ach=d.ach||{};d.cnt=d.cnt||{};d.title=d.title||'';d.rewards=d.rewards||[];d.log=d.log||[];
- d.prefs=Object.assign({theme:'ff'},d.prefs||{});d.look=Object.assign({race:'lala',job:'drk'},d.look||{});d.restPrefs=Object.assign({act:'auto',spot:'auto'},d.restPrefs||{});d.restS=d.restS||null;d.focus=d.focus||null;d.lastFocus=d.lastFocus||'';d.rest=Object.assign({pool:0,from:null},d.rest||{});d.lastActive=d.lastActive||(d.log&&d.log[0]?dk(new Date(d.log[0].at)):null);d.pdl=d.pdl||[];d.chl=d.chl||[];d.scene=Object.assign({zone:'auto',mount:'foot',fly:false,minion:''},d.scene||{});d.seen=Object.assign({zones:[],mounts:[],fly:0},d.seen||{});
+ d.prefs=Object.assign({theme:'ff'},d.prefs||{});d.look=Object.assign({race:'lala',job:'drk'},d.look||{});d.restPrefs=Object.assign({act:'auto',spot:'auto'},d.restPrefs||{});d.restS=d.restS||null;d.focus=d.focus||null;d.lastFocus=d.lastFocus||'';d.rest=Object.assign({pool:0,from:null},d.rest||{});d.lastActive=d.lastActive||(d.log&&d.log[0]?gday(d.log[0].at):null);d.pdl=d.pdl||[];d.chl=d.chl||[];d.scene=Object.assign({zone:'auto',mount:'foot',fly:false,minion:''},d.scene||{});d.seen=Object.assign({zones:[],mounts:[],fly:0},d.seen||{});
  d.streak=Object.assign({n:0,best:0,last:null,sh:2,shm:null},d.streak||{});d.streak.best=Math.max(d.streak.best||0,d.streak.n||0);
  d.stats=(d.stats&&d.stats.length?d.stats:f.stats).map(s=>Object.assign({min:0,xp:0},s,s.short==='GOLD'?{short:'GIL'}:{}));
  d.quests=(d.quests||[]).map(x=>Object.assign({min:PRESET[x.type]?PRESET[x.type][1]:0,link:null,why:'',cx:0,ch:0,lm:0},x));
@@ -715,7 +718,7 @@ function toast(t,c){
  tg={el:d,at:Date.now(),n:1,k:setTimeout(()=>d.remove(),3000)}}
 function streakAlive(){const st=S.streak;if(!st.last)return 0;const g=gapDays(st.last,today())-1;return g<=st.sh?st.n:0}
 function lvlXpTo(target){let need=0;for(let l=1;l<target;l++)need+=100+(l-1)*50;return Math.max(0,need-S.xp)}
-function when(t){const d=new Date(t);return dk(d)===today()?d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):d.toLocaleDateString([],{day:'numeric',month:'short'})}
+function when(t){const d=new Date(t);return gday(t)===today()?d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):d.toLocaleDateString([],{day:'numeric',month:'short'})}
 
 function qRow(x){const d=isDone(x),st=statOf(x.stat),m=x.link&&qOf(x.link);
  return `<li class="q ${d?'done':''} ${x.type==='boss'?'boss':''}"><button class="chk" data-act="tog" data-id="${esc(x.id)}" aria-pressed="${d}" aria-label="${d?'Undo':'Complete'}: ${esc(x.t)}">${d?CHECK:''}</button>
@@ -812,10 +815,10 @@ function renderMinions(){
 // summary
 const PER=[['today','Today'],['week','This week'],['month','This month'],['all','All time']];
 let sper='week';try{sper=localStorage.getItem(K+'-sper')||'week'}catch(e){}
-function perStart(p){const d=new Date();d.setHours(0,0,0,0);if(p==='today')return d.getTime();if(p==='week'){d.setDate(d.getDate()-(d.getDay()+6)%7);return d.getTime()}if(p==='month'){d.setDate(1);return d.getTime()}return 0}
+function perStart(p){const d=new Date(Date.now()-RESET_MS);d.setHours(RESET_H,0,0,0);if(p==='today')return d.getTime();if(p==='week'){d.setDate(d.getDate()-(d.getDay()+6)%7);return d.getTime()}if(p==='month'){d.setDate(1);return d.getTime()}return 0}
 function renderSummary(){
- const from=perStart(sper),fromK=dk(new Date(from||0)),X=S.log.filter(e=>e.at>=from),L=X.filter(e=>e.q!=='extra'&&e.ty!=='rest'&&e.ty!=='focus'),FS=X.filter(e=>e.ty==='focus');
- const xp=L.concat(FS).reduce((a,e)=>a+(e.xp|0),0),mins=X.reduce((a,e)=>a+(e.m|0),0),days=new Set(X.map(e=>dk(new Date(e.at)))).size;
+ const from=perStart(sper),fromK=from?gday(from):'0000-00-00',X=S.log.filter(e=>e.at>=from),L=X.filter(e=>e.q!=='extra'&&e.ty!=='rest'&&e.ty!=='focus'),FS=X.filter(e=>e.ty==='focus');
+ const xp=L.concat(FS).reduce((a,e)=>a+(e.xp|0),0),mins=X.reduce((a,e)=>a+(e.m|0),0),days=new Set(X.map(e=>gday(e.at))).size;
  $('#sper').innerHTML=PER.map(([k,l])=>`<button class="tab" role="tab" data-act="sper" data-k="${k}" aria-selected="${k===sper}">${l}</button>`).join('');
  const tile=(l,v)=>`<div><small>${l}</small><b>${v}</b></div>`;
  $('#sumtiles').innerHTML=tile('Quests complete',L.length)+tile(T('xp')+' earned',xp.toLocaleString())+tile('Play time',hm(mins))+tile('Days active',days);
