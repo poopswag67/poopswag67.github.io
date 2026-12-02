@@ -30,7 +30,8 @@
   const RACES = {
     lala: { name: 'Lalafell', hair: ['#f4a9c8', '#d987ab'], style: 'twintails', tall: 0 },
     miqo: { name: "Miqo'te", hair: ['#f3f3f8', '#c3c6d6'], style: 'cat', tall: 1 },
-    high: { name: 'Highlander', hair: ['#d0482f', '#8c2717'], style: 'ponytail', tall: 2 }
+    high: { name: 'Highlander', hair: ['#d0482f', '#8c2717'], style: 'ponytail', tall: 2 },
+    nelf: { name: 'Night Elf', hair: ['#d9d5cf', '#9a948d'], skin: '#a58fd6', skinTip: '#8670bd', eye: '#bff3ff', style: 'long', ears: 'long', tall: 3 }
   };
   const ROBE_LEGS = { A: '....kk........', B: '........kk....', N: '....kk..kk....' };
   const JOBS = {
@@ -42,14 +43,19 @@
       legs: (leg, tall) => ['...cccccccc...'].concat(Array(tall).fill('...cccccccc...'), ['..cccccccccc..', '..tttttttttt..', ROBE_LEGS[leg]]) },
     blm: { name: 'Black Mage', main: 'c', hat: 1, staff: { wood: '#3a2a1e', kind: 'fire' }, pal: { c: '#2c2f6b', C: '#474c94', t: '#d9b86a', k: '#1d1530' },
       torso: ['....cccccc....', '...cCccccCc...', '....cccccc....', '....cttttc....'],
-      legs: (leg, tall) => ['...cccccccc...'].concat(Array(tall).fill('...cccccccc...'), ['..cccccccccc..', '..tttttttttt..', ROBE_LEGS[leg]]) }
+      legs: (leg, tall) => ['...cccccccc...'].concat(Array(tall).fill('...cccccccc...'), ['..cccccccccc..', '..tttttttttt..', ROBE_LEGS[leg]]) },
+    war: { name: 'Warrior', main: 'a', tabard: 1, shield: 1, pal: { a: '#8c96a8', A: '#d3d9e4', R: '#8e2a2a', b: '#5a3a20', l: '#4a4f5e', k: '#2c2f3d' },
+      torso: ['....aaaaaa....', '...aARRRRAa...', '....aRRRRa....', '....bbbbbb....'],
+      legs: (leg, tall) => { const L = LEG[leg]; return [L[0]].concat(Array(tall).fill('....ll..ll....'), L.slice(1)); } }
   };
   const HEAD_PLAIN = ['.....HHHH.....', '...HHhhhhHH...', '..HhhhhhhhhH..', '.HhhhhhhhhhhH.', '.HhhhhhhhhhhH.', '.HhhhhhhhhhhH.', '..HhhhhhhhhH..', '...HHHHHHHH...'];
   const HAT = ['.........zz...', '.......zzz....', '......zZzz....', '.....zZzzz....', '....zZzzzz....', '....zzzzzzz...', '...yyyyyyyy...', '.zzzzzzzzzzzz.', 'zzzzzzzzzzzzzz'];
   const HAT_PAL = { z: '#2d2550', Z: '#40366f', y: '#d9b86a' };
+  const SHIELD = (() => { const o = []; for (let y = -4; y <= 4; y++) for (let x = -4; x <= 4; x++) { const d = Math.sqrt(x * x + y * y); if (d > 4.4) continue; o.push([x, y, d > 3.4 ? '#c8cfdb' : d < 1.2 ? '#e8b931' : (x + y) % 3 === 0 ? '#8a5a2e' : '#7a4a24']); } return o; })();
+  const LONG_EARS = [[1, 4], [0, 4], [-1, 3], [-2, 3], [-3, 2]];
   function backRows(R, J, leg) {
     const rows = (R.style === 'twintails' ? HEAD.slice(0, 8) : HEAD_PLAIN.slice());
-    rows.push(R.style === 'cat' ? '.....HhhH.....' : J.hood ? '.....cCCc.....' : '......ss......');
+    rows.push(R.style === 'cat' || R.style === 'long' ? '.....HhhH.....' : J.hood ? '.....cCCc.....' : '......ss......');
     rows.push(J.torso[0], J.torso[1], J.torso[2]);
     for (let i = 0; i < R.tall; i++) rows.push(J.torso[2]);
     rows.push(J.torso[3]);
@@ -59,16 +65,18 @@
   // Front-facing chibi for the cheer pop-up, matching the chosen race and job.
   function frontPx(look, thumb) {
     const R = RACES[look && look.race] || RACES.lala, J = JOBS[look && look.job] || JOBS.drk;
-    const pal = Object.assign({ H: R.hair[1], h: R.hair[0], s: '#f2c7a5', e: '#1d1530', p: '#f3a0a0', m: '#b0505a', r: '#ff5d73' }, J.pal, HAT_PAL);
+    const pal = Object.assign({ H: R.hair[1], h: R.hair[0], s: R.skin || '#f2c7a5', e: R.eye || '#1d1530', p: '#f3a0a0', m: '#b0505a', r: '#ff5d73' }, J.pal, HAT_PAL);
     const head = ['....HHHHHH....', '..HHhhhhhhHH..', '.HhhhhhhhhhhH.', '.HhhhhhhhhhhH.', '.HhhsssssshhH.', '.HhsesssseshH.', '.HhspssssmpshH', '..HhsssssshH..'];
-    const body = J.main === 'a' ? ['...aaaaaaaa...', '..aaAaaaaAaa..', '..aaaaaaaaaa..', '...bbbbbbbb...', '...ll....ll...', '...kk....kk...']
+    const body = J.tabard ? ['...aaaaaaaa...', '..aaARRRRAaa..', '..aaaRRRRaaa..', '...bbbbbbbb...', '...ll....ll...', '...kk....kk...'] : J.main === 'a' ? ['...aaaaaaaa...', '..aaAaaaaAaa..', '..aaaaaaaaaa..', '...bbbbbbbb...', '...ll....ll...', '...kk....kk...']
       : ['...cccccccc...', '..ccCccccCcc..', '..cccccccccc..', '...cttttttc...', '..cccccccccc..', '..tttttttttt..', '...kk....kk...'];
     const out = [], px = (x, y, c) => { if (c) out.push([x, y, c]); };
     if (R.style === 'twintails') { for (let i = 0; i < 6; i++) { px(-1, 3 + i, i > 4 ? pal.H : pal.h); px(0, 3 + i, pal.H); px(14, 3 + i, i > 4 ? pal.H : pal.h); px(13, 3 + i, pal.H); } }
+    if (R.style === 'long') { for (let i = 0; i < 7; i++) { px(1, 4 + i, pal.H); px(12, 4 + i, pal.H); px(2, 4 + i, pal.h); px(11, 4 + i, pal.h); } }
     if (R.style === 'ponytail') { for (let i = 0; i < 6 + R.tall; i++) { px(1, 4 + i, pal.H); px(12, 4 + i, pal.H); } }
     head.concat(body).forEach((r, y) => { for (let x = 0; x < 14; x++) { const c = r[x]; if (c && c !== '.') px(x, y, pal[c]); } });
     if (R.style === 'twintails') { px(0, 2, pal.r); px(1, 2, pal.r); px(12, 2, pal.r); px(13, 2, pal.r); }
     if (J.hat) HAT.forEach((r, i) => { for (let x = 0; x < 14; x++) { const c = r[x]; if (c !== '.') px(x, i - 5, HAT_PAL[c]); } });
+    if (R.ears === 'long') LONG_EARS.forEach(([a, b], i) => { px(a, b, i > 3 ? R.skinTip : pal.s); px(13 - a, b, i > 3 ? R.skinTip : pal.s); });
     if (R.style === 'cat') { [[3, -2, 'H'], [3, -1, 'H'], [4, -1, 'p'], [3, 0, 'H'], [4, 0, 'h'], [10, -2, 'H'], [10, -1, 'H'], [9, -1, 'p'], [10, 0, 'H'], [9, 0, 'h']].forEach(([x, y, c]) => px(x, y, pal[c])); }
     const sl = pal[J.main], sk = pal.s;
     px(1, 9, sl); px(1, 10, sl); px(1, 11, sk);
@@ -78,7 +86,7 @@
   }
   function cheerSVG(look) {
     const f = frontPx(look, true);
-    return { viewBox: '-2 -7 18 22', svg: f.px.map(([x, y, c]) => '<rect x="' + x + '" y="' + y + '" width="1.02" height="1.02" fill="' + c + '"/>').join('') };
+    return { viewBox: '-4 -7 21 22', svg: f.px.map(([x, y, c]) => '<rect x="' + x + '" y="' + y + '" width="1.02" height="1.02" fill="' + c + '"/>').join('') };
   }
 
   // ---- minions: tiny companions that tag along beside the hero ----
@@ -244,7 +252,7 @@
       const bob = (still || fly) ? 0 : M.bob[fi], up = bob < 0;
       const lift = fly ? Math.round(10 + (still ? 0 : Math.sin(t * 2.2) * 1.5)) : 0;
       const R = RACES[look.race] || RACES.lala, J = JOBS[look.job] || JOBS.drk;
-      const pal = Object.assign({ h: R.hair[0], H: R.hair[1], s: HC.s, r: HC.r }, J.pal);
+      const pal = Object.assign({ h: R.hair[0], H: R.hair[1], s: R.skin || HC.s, r: HC.r }, J.pal);
       const body = backRows(R, J, leg), onFoot = M.id === 'foot';
       if (!fly && leg !== lastLeg && leg !== 'N' && !still && M.dust) {
         const fx = leg === 'A' ? CX + 3 : CX - 5;
@@ -304,7 +312,12 @@
         const base = body.upper;
         [[8, 0], [9, 1], [10, 1], [11, 0], [12, -1], [12, -2], [11, -3]].forEach(([a, b], i) => P(a + (i > 2 ? sway : 0), base + b + tailY, i === 6 ? pal.H : pal.h));
       }
+      if (R.style === 'long') {
+        for (let i = 0; i < 7; i++) { const w = i < 4 ? 6 : i < 6 ? 4 : 2, x0 = 7 - w / 2 + (i > 3 ? sway : 0); for (let k = 0; k < w; k++) P(x0 + k, 6 + i + tailY, k === 0 || k === w - 1 ? pal.H : pal.h); }
+      }
+      if (J.shield) for (const [a, b, c] of SHIELD) P(7 + a, 12 + b + (up ? 1 : 0), c);
       if (J.hat) HAT.forEach((r, i) => { for (let c = 0; c < 14; c++) { const ch = r[c]; if (ch !== '.') P(c, i - 5, HAT_PAL[ch]); } });
+      if (R.ears === 'long') LONG_EARS.forEach(([a, b], i) => { P(a, b, i > 3 ? R.skinTip : pal.s); P(13 - a, b, i > 3 ? R.skinTip : pal.s); });
       if (R.style === 'cat') [[3, 0], [4, 0], [3, -1], [4, -1], [3, -2], [9, 0], [10, 0], [9, -1], [10, -1], [10, -2]].forEach(([a, b], i) => P(a, b, i === 2 || i === 4 || i === 6 || i === 9 ? pal.H : pal.h));
       const sleeve = pal[J.main], armL = leg === 'A' ? 1 : 2;
       for (let i = 0; i < armL; i++) P(3, 11 + i, i === armL - 1 ? pal.s : sleeve);
@@ -327,8 +340,13 @@
           P(13, -8 + lag, '#fff3c4');
           if (!still && Math.random() < dt * 9) embers.push({ x: hx + 13 * ps + rnd(-2, 3), y: hy + (-10 + lag) * ps, vy: rnd(-14, -7), life: rnd(.4, .9) });
         }
+      } else if (J.shield) {
+        P(10, 10, sleeve); P(11, 11, sleeve); P(12, 12, pal.s);
+        for (let k = -1; k <= 1; k++) P(12 + k, 13 + lag, '#e8b931');
+        for (let r = 14; r <= 19; r++) { P(12, r + lag, '#d3d9e4'); P(13, r + lag, '#8c96a8'); }
+        P(12, 20 + lag, '#d3d9e4');
       } else {
-        for (const [a, b, c] of SWORD) P(a, b + lag, c);
+        for (const [a, b, c] of SWORD) P(a, b + lag, c === HC.s ? pal.s : c);
       }
       if (onAnchor) {
         // steady position: ignores the jog bob, the side wobble and the flying float
@@ -381,7 +399,7 @@
         if (restCfg.spot === 'auto' && now - rLastSpot > 120000) { rSpot = pick(ZONES.map(z => z.id), rSpot); rLastSpot = now; setZone(rSpot); restInfo(); }
       }
       const R = RACES[look.race] || RACES.lala, J = JOBS[look.job] || JOBS.drk, ps = 2, gy = H - 4;
-      const pal = Object.assign({ h: R.hair[0], H: R.hair[1], s: HC.s, r: HC.r }, J.pal);
+      const pal = Object.assign({ h: R.hair[0], H: R.hair[1], s: R.skin || HC.s, r: HC.r }, J.pal);
       const act = rAct, hx = CX - 26, breathe = still ? 0 : (Math.floor(t * 1.2) % 2);
       decor(t, gy);
       // mount grazes on the right, minion relaxes on the left
@@ -400,7 +418,8 @@
       }
       // weapon set down beside the hero
       if (act !== 'cook' && act !== 'garden') {
-        if (J.staff) { const sx = hx - 8; R_(sx, gy - 34, 2, 34, J.staff.wood); if (J.staff.kind === 'leaf') { R_(sx - 2, gy - 38, 6, 2, '#7fd18b'); R_(sx, gy - 40, 2, 6, '#7fd18b'); R_(sx, gy - 38, 2, 2, '#ffffff'); } else { R_(sx - 2, gy - 40, 6, 6, Math.floor(t * 8) % 2 ? '#ff7a2a' : '#ffd166'); R_(sx, gy - 38, 2, 2, '#fff3c4'); } }
+        if (J.shield) { const sx = hx - 12; for (const [a, b, c] of SHIELD) R_(sx + a * 2, gy - 10 + b * 2, 2, 2, c); R_(sx + 10, gy - 22, 2, 18, '#d3d9e4'); R_(sx + 12, gy - 22, 1, 18, '#8c96a8'); R_(sx + 7, gy - 24, 8, 2, '#e8b931'); R_(sx + 10, gy - 28, 2, 4, '#5a3a20'); }
+        else if (J.staff) { const sx = hx - 8; R_(sx, gy - 34, 2, 34, J.staff.wood); if (J.staff.kind === 'leaf') { R_(sx - 2, gy - 38, 6, 2, '#7fd18b'); R_(sx, gy - 40, 2, 6, '#7fd18b'); R_(sx, gy - 38, 2, 2, '#ffffff'); } else { R_(sx - 2, gy - 40, 6, 6, Math.floor(t * 8) % 2 ? '#ff7a2a' : '#ffd166'); R_(sx, gy - 38, 2, 2, '#fff3c4'); } }
         else { const sx = hx - 12; R_(sx, gy - 44, 8, 40, '#c3cbd9'); R_(sx + 6, gy - 44, 2, 40, '#f4f7fb'); R_(sx, gy - 44, 2, 40, '#6f7890'); R_(sx + 2, gy - 48, 4, 4, '#c3cbd9'); R_(sx + 3, gy - 50, 2, 2, '#d7dde8'); R_(sx - 4, gy - 4, 16, 2, '#3b3f4f'); R_(sx + 2, gy - 2, 4, 2, '#5a3a20'); }
       }
       const back = (sit) => {
@@ -409,6 +428,8 @@
         if (R.style === 'twintails') [[-1, -1], [14, 1]].forEach(([col, dir]) => { for (let i = 0; i < 7; i++) { const cx = col + (i > 5 ? dir : 0); P(cx, 3 + i, i > 5 ? pal.H : pal.h); P(cx - dir, 3 + i, i < 6 ? pal.H : pal.h); } if (!J.hat) { P(col === -1 ? 0 : 13, 2, pal.r); P(col === -1 ? 1 : 12, 2, pal.r); } });
         for (let ry = 0; ry < rows.length; ry++) for (let rx = 0; rx < 14; rx++) { const ch = rows[ry][rx]; if (pal[ch]) P(rx, ry, pal[ch]); }
         if (R.style === 'ponytail') for (let i = 0; i < 6 + R.tall; i++) { const w = i < 3 ? 3 : 2, x0 = w === 3 ? 5 : 6; for (let k = 0; k < w; k++) P(x0 + k, 6 + i, k === w - 1 ? pal.H : pal.h); }
+        if (R.style === 'long') for (let i = 0; i < 7; i++) { const w = i < 4 ? 6 : i < 6 ? 4 : 2, x0 = 7 - w / 2; for (let k = 0; k < w; k++) P(x0 + k, 6 + i, k === 0 || k === w - 1 ? pal.H : pal.h); }
+        if (R.ears === 'long') LONG_EARS.forEach(([a, b], i) => { P(a, b, i > 3 ? R.skinTip : pal.s); P(13 - a, b, i > 3 ? R.skinTip : pal.s); });
         if (R.style === 'cat') [[8, 0], [9, 1], [10, 1], [11, 0], [12, -1], [12, -2], [11, -3]].forEach(([a, b], i) => P(a + (i > 2 && breathe ? 1 : 0), up - 1 + b, i === 6 ? pal.H : pal.h));
         if (J.hat) HAT.forEach((r, i) => { for (let c = 0; c < 14; c++) if (r[c] !== '.') P(c, i - 5, HAT_PAL[r[c]]); });
         if (R.style === 'cat') [[3, 0], [4, 0], [3, -1], [4, -1], [3, -2], [9, 0], [10, 0], [9, -1], [10, -1], [10, -2]].forEach(([a, b]) => P(a, b, pal.h));
