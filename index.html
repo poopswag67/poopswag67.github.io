@@ -446,58 +446,173 @@ header{align-items:center}.gear{margin-left:auto;width:44px;padding:0;display:gr
  .wrap{padding-bottom:calc(160px + env(safe-area-inset-bottom))}
 }
 .hl li.empty{display:block}
+/* ---- Housing: the room fills the page (sideways on a portrait phone) ---- */
+.hbox{position:relative;overflow:hidden;background:#140e1e;border:1px solid var(--line);box-shadow:var(--win)}
+.hrot{position:absolute;left:0;top:0;transform-origin:50% 50%}
+.hrot canvas{display:block;width:100%;height:100%;image-rendering:pixelated;cursor:pointer}
+.hhud{position:absolute;left:10px;top:10px;padding:5px 10px 4px;font:700 14px var(--fb)}
+.hhud .gil{color:#e8d29c;margin:0}
+.hbtns{position:absolute;right:10px;top:10px;display:flex;gap:6px}
+.hbtns button,.hbtns button:hover,.hbtns button:focus{min-height:34px;padding:5px 12px;font:600 13px var(--fb);box-shadow:none;color:#f4efe2;background:rgba(14,14,32,.72)}
+.hbtns button[aria-pressed=true]{background:rgba(232,210,156,.92);color:#1d1530;border-color:#e8d29c}
+.htip{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);padding:5px 12px 4px;font:600 12px var(--fb);white-space:nowrap;pointer-events:none}
+.hpanel{position:absolute;right:10px;top:54px;bottom:10px;width:min(300px,46%);overflow:auto;padding:8px 10px 10px;font-size:13px}
+.hpanel[hidden]{display:none}
+.hph{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.hph h3{flex:1 1 auto;margin:0;font:700 16px var(--fh,var(--fb));color:#e8d29c}
+.hpx{min-height:0;width:28px;height:28px;padding:0;background:none!important;border:0!important;box-shadow:none!important;color:#f4efe2!important;font-size:18px;line-height:1}
+.hlist{list-style:none;margin:0;padding:0}
+.hlist li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.08)}
+.hlist li.on b{color:#e8d29c}
+.hlist b{font:600 13px/1.25 var(--fb);color:#fff}
+.hlist b small{display:block;font-weight:500;color:#b9b2a2;font-size:11px}
+.hlist small{color:#b9b2a2;font-size:11px;text-align:right}
+.hlist button{min-height:28px;padding:3px 10px;font-size:12px;white-space:nowrap;box-shadow:none}
+.hlist button[aria-disabled=true]{opacity:.55}
+.hlist .tag{color:#e8d29c;font-size:12px;font-weight:700}
+.hpanel .lnk{background:none!important;border:0!important;box-shadow:none!important;color:#e8d29c!important;padding:2px 0;min-height:0;font:600 12px var(--fb);text-align:right}
+.hstyles{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:6px}
+.hstyles button{min-height:30px;padding:3px 6px;font-size:12px;box-shadow:none}
+.hstyles button[aria-pressed=true]{background:rgba(232,210,156,.9);color:#1d1530;border-color:#e8d29c}
+.hnote{margin:4px 0 8px;color:#d9d2c0;font-size:12px}
+.hflip{display:block;margin:10px 0 0 auto}
+body.onhouse .wrap{padding-bottom:0}
+@media(max-width:760px){
+ #housing{margin:0 calc(-1 * max(4vw,14px))}
+ .hbox{border-left:0;border-right:0;box-shadow:none}
+ body.onhouse .wrap{padding-top:env(safe-area-inset-top)}
+}
+/* no title bar: settings live in the tab bar */
+.synct{margin:0 0 12px}
+@media(max-width:370px){[data-skin=pixel] .nav button{font-size:8.5px}}
+.nav .navset{flex:0 0 52px}
+.nav .navset span{display:none}
+.wrap{padding-top:calc(12px + env(safe-area-inset-top))}
+@media(max-width:760px){.nav .navset{flex:1 1 0}.nav .navset span{display:inline}.wrap{padding-top:calc(10px + env(safe-area-inset-top))}body.onadv .wrap{padding-top:env(safe-area-inset-top)}.nav{gap:3px;padding-left:max(4px,env(safe-area-inset-left));padding-right:max(4px,env(safe-area-inset-right))}.nav button{font-size:10px;padding:4px 0;letter-spacing:-.01em}}
+/* while resting on Adventure: the rest bar's clock moves into the HUD and the choices sit where the zone label was */
+.adv .restchip{display:none}
+body.onadv.resting #rbar{display:none!important}
+body.onadv.resting .adv .restchip{display:inline-block;color:#9fd4ff}
+body.onadv.resting .adv #znamewrap{display:none}
+.adv .restctl{left:12px;bottom:12px;right:auto;max-width:calc(100% - 190px)}
+@media(max-width:760px){.adv .restctl{left:8px;right:auto;bottom:8px;max-width:calc(100% - 166px)}}
+body:has(#fbar.on) .adv .restctl{bottom:calc(12px + var(--fbh,64px))}
+/* ---- Adventure: the scene fills the page, with a HUD and quest tracker floating on top ---- */
+.adv{position:relative}
+.adv .stage{height:calc(100vh - 200px);min-height:320px;border:1px solid var(--line);border-bottom:1px solid var(--line);box-shadow:var(--win);background:#2e2454}
+.adv.paused .stage canvas{filter:saturate(.85)}
+.glass{background:rgba(14,14,32,.72);color:#f4efe2;border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+[data-skin=ff] .glass{border-color:rgba(201,168,97,.55);border-radius:6px}
+[data-skin=wow] .glass{border-color:rgba(255,209,0,.45);background:rgba(18,12,8,.74)}
+[data-skin=pixel] .glass{border:3px solid var(--line);background:rgba(29,21,48,.8)}
+.adv .hud{position:absolute;z-index:3;top:12px;left:12px;width:min(380px,calc(100% - 24px));display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;padding:8px 10px 8px 8px;align-items:center}
+.adv .hud .badge{position:static;grid-row:1/3;padding:3px 9px 2px;font-size:12px;text-align:center}
+.adv .hud .badge b{font-size:24px}
+.adv .hud .rank{margin:0;color:#f4efe2;font:700 14px/1.2 var(--fb);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.adv .hud .bar.big{height:12px;margin:3px 0 2px;background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.25)}
+.adv .hud .xpline{font-size:12px;margin:0;color:#d9d2c0;grid-column:1/-1}
+.adv .hud .xpline #tonext{color:#b9b2a2}
+.adv .hud .restt{color:#9fd4ff}
+.adv .hud .hudtx{min-width:0}
+.adv .chips{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap;font:600 12px/1 var(--fb);color:#d9d2c0}
+.adv .chips span{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);padding:4px 7px 3px;white-space:nowrap}
+[data-skin=ff] .adv .chips span{border-radius:4px}
+.adv .chips b{color:#fff}
+.tracker{position:absolute;z-index:3;top:12px;right:12px;width:min(320px,calc(100% - 24px));max-height:calc(100% - 90px);display:flex;flex-direction:column;overflow:hidden}
+.trhead{display:flex;align-items:center;gap:6px;padding:6px 6px 6px 10px;border-bottom:1px solid rgba(255,255,255,.12)}
+.tracker.min .trhead{border-bottom:0}
+.trtog{flex:1 1 auto;display:flex;align-items:center;gap:8px;background:none!important;border:0!important;box-shadow:none!important;color:#f4efe2!important;padding:2px 0;min-height:30px;font:700 15px var(--fh,var(--fb));text-align:left}
+.trtog b{font:600 12px var(--fb);color:#e8d29c;margin-left:auto}
+.trchev{width:0;height:0;border:5px solid transparent;border-top-color:#e8d29c;margin-top:4px;transition:transform .2s}
+.tracker.min .trchev{transform:rotate(180deg);margin-top:-4px}
+.trdf{padding:4px 9px!important;min-height:28px;font-size:12px!important}
+.tracker.min .trdf,.tracker.min .trbody{display:none}
+.tracker.min{width:auto;max-width:calc(100% - 24px)}
+.trbody{overflow:auto;padding:2px 8px 6px}
+.trbody ul{list-style:none;margin:0;padding:0}
+.tq{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.08)}
+.tq:last-child{border-bottom:0}
+.tq .chk{width:28px;height:28px;min-height:0;padding:0;display:grid;place-items:center}
+.tq .chk svg{width:14px;height:12px}
+.tq .tn{display:block;font:600 14px/1.25 var(--fb);color:#fff}
+.tq small{display:flex;align-items:center;gap:5px;font-size:11px;color:#b9b2a2;margin-top:1px}
+.tq small i{width:7px;height:7px;display:inline-block}
+.tq .tx{font:700 13px var(--fb);color:#e8d29c}
+.tq.done .tn{text-decoration:line-through;opacity:.6}
+.tracker .clear{list-style:none;padding:8px 2px;color:#e8d29c;font:600 14px var(--fb)}
+.trmore{display:block;width:100%;margin-top:4px;background:none!important;border:0!important;box-shadow:none!important;color:#e8d29c!important;font:600 12px var(--fb);min-height:28px;padding:2px}
+.adv .zname{left:12px;bottom:12px;padding:6px 10px 5px;font:600 13px var(--fb);cursor:pointer;display:flex;align-items:center;gap:6px;max-width:calc(100% - 190px)}
+.adv .zname span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.adv .zname:after{content:'';border:4px solid transparent;border-top-color:#e8d29c;margin-top:4px;flex:none}
+.adv .zname select{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;font-size:16px}
+.adv .ctl{position:absolute;z-index:3;right:12px;bottom:12px;display:flex;gap:8px}
+.adv .ctl button{width:44px;height:44px;min-height:0;padding:0;display:grid;place-items:center;box-shadow:none}
+.adv .ctl button svg{width:20px;height:20px}
+.adv .ctl button[aria-pressed=true]{background:rgba(232,210,156,.9);color:#1d1530;border-color:#e8d29c}
+.adv .restctl{position:absolute;z-index:3;left:12px;bottom:12px;display:flex;gap:6px;padding:5px;max-width:calc(100% - 190px)}
+.adv .restctl[hidden]{display:none}
+.adv .restctl select{flex:1 1 0;min-width:0;width:auto;font-size:13px;padding:4px 6px;min-height:30px;background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.2)}
+.adv .restctl option,.adv .zname option{color:#111;background:#fff}
+.adv .zbanner{top:46%}
+body.onadv .wrap{padding-bottom:0}
+@media(max-width:760px){
+ .adv{margin:0 calc(-1 * max(4vw,14px))}
+ .adv .stage{border-left:0;border-right:0;box-shadow:none}
+ .adv .hud{left:8px;top:8px;width:calc(100% - 16px);grid-template-columns:auto minmax(0,1fr) auto}
+ .adv .hud .chips{grid-column:3;grid-row:1/3;flex-direction:column;align-items:stretch;gap:3px}
+ .adv .hud .chips span{font-size:11px;padding:3px 6px 2px;text-align:right}
+ .adv .hud .xpline{grid-column:1/-1}
+ .tracker{top:auto;right:8px;width:min(270px,64%);max-height:46%;bottom:auto}
+ .tracker{top:calc(8px + var(--hudh,96px) + 8px)}
+ .adv .zname{left:8px;bottom:8px;max-width:calc(100% - 170px)}
+ .adv .ctl{right:8px;bottom:8px;gap:6px}
+ .adv .ctl button{width:42px;height:42px}
+ .adv .restctl{left:8px;bottom:8px;max-width:calc(100% - 166px)}
+ body:has(#fbar.on) .adv .ctl,body:has(#fbar.on) .adv .zname{bottom:calc(8px + var(--fbh,64px))}
+}
+@media(min-width:761px){body:has(#fbar.on) .adv .ctl,body:has(#fbar.on) .adv .zname{bottom:calc(12px + var(--fbh,64px))}}
 </style>
 </head>
 <body>
 <div class="wrap">
-<header><h1>Quest Log</h1><span class="note" id="sync">Data Center: connecting…</span><button id="gear" class="gear" aria-label="System Configuration"></button></header>
 <nav class="nav" id="nav" aria-label="Pages"></nav>
 
-<section class="panel" id="dutysec" data-fold="duty">
-  <div class="sh"><h2 data-t="today">Duty List</h2><button id="dfbtn2" class="dfbtn" data-t="df">Duty Finder</button></div>
-  <ul id="duty"></ul><div id="dutydone"></div>
-</section>
 <section class="panel" id="statsec" data-fold="stats">
   <div class="sh"><h2>Stats</h2></div>
+  <div class="meta"><div><small>Achievements</small><b id="achc2">0%</b></div><div><small>Streak shields</small><b id="shields2">2</b></div><div><small>Best streak</small><b id="best2">0 days</b></div><div><small>Play time</small><b id="played2">0h 0m</b></div></div>
   <div id="statsbox"></div>
 </section>
 <section class="panel" id="looksec" data-fold="look">
   <div class="sh"><h2>Appearance</h2></div>
   <div class="looks" id="looks"></div>
 </section>
-<div class="panel hero" id="hero">
+<div class="hero adv" id="hero">
   <div class="stage" id="stage">
     <canvas id="scene" width="128" height="90" role="img" aria-label="Your hero travelling through the current zone"></canvas>
-    <div class="badge px">LV<b id="lv">1</b></div>
-    <div class="daytag">DAY<b id="day">1</b></div>
-    <div class="zname" id="zname"></div>
     <div class="nameplate" id="nameplate" aria-hidden="true"><small id="nptitle"></small><span id="npname"></span></div>
+    <div class="hud glass">
+      <div class="badge px">LV<b id="lv">1</b></div>
+      <div class="hudtx">
+        <div class="rank" id="rank">Novice</div>
+        <div class="bar big"><i id="xpbar" style="width:0"></i><b class="restbar" id="restbar"></b></div>
+        <div class="xpline"><span id="xptext">0 / 100 XP</span><span class="restt" id="restt" hidden></span><span id="tonext"></span></div>
+      </div>
+      <div class="chips"><span>Day <b id="day">1</b></span><span>Streak <b id="streak">0 days</b></span><span><b id="played">0h 0m</b> played</span><span class="restchip"><span data-t="resting">Resting</span> <b id="zclock">0:00</b></span></div>
+    </div>
+    <aside class="tracker glass" id="tracker" aria-label="Duty List">
+      <div class="trhead"><button class="trtog" id="trtog" aria-expanded="true"><span data-t="today">Duty List</span><b id="trcount"></b><i class="trchev"></i></button><button id="dfbtn2" class="dfbtn trdf" data-t="df">Duty Finder</button></div>
+      <div class="trbody"><ul id="duty"></ul><button class="trmore" id="trmore" hidden></button></div>
+    </aside>
     <div class="zbanner" id="zbanner" role="status"></div>
-  </div>
-  <div class="sheet" data-fold="character">
-    <div class="sh charhead"><h2 data-t="character">Character</h2></div>
-    <div class="rank" id="rank">Novice</div>
-    <div class="xpline"><span id="xptext">0 / 100 XP</span><span class="restt" id="restt" hidden></span><span id="tonext"></span></div>
-    <div class="bar big"><i id="xpbar" style="width:0"></i><b class="restbar" id="restbar"></b></div>
-    <div class="meta">
-      <div><small>Play time</small><b id="played">0h 0m</b></div>
-      <div><small>Streak</small><b id="streak">0 days</b></div>
-      <div><small>Achievements</small><b id="achc">0%</b></div>
-      <div><small>Shields</small><b id="shields">2</b></div>
-    </div>
-    <div class="stats" id="stats"></div>
-    <div class="scenebar">
-      <select id="szone" aria-label="Scene zone"></select>
-      <select id="srace" aria-label="Race"></select>
-      <select id="sjob" aria-label="Job"></select>
-      <select id="smount" aria-label="Mount"></select>
-      <select id="sminion" aria-label="Minion"></select>
-      <button id="sfly" aria-pressed="false">Take flight</button>
-      <button id="srest" aria-pressed="false" data-t="rest">Retire to Sanctuary</button>
-      <button id="shide" aria-pressed="false">Hide scene</button>
-      <div class="restctl" id="restctl" hidden><select id="ract" aria-label="Rest activity"></select><select id="rspot" aria-label="Rest location"></select></div>
+    <div class="restctl glass" id="restctl" hidden><select id="ract" aria-label="Rest activity"></select><select id="rspot" aria-label="Rest location"></select></div>
+    <label class="zname glass" id="znamewrap"><span id="zname"></span><select id="szone" aria-label="Choose zone"></select></label>
+    <div class="ctl">
+      <button id="sfly" class="glass" aria-pressed="false" aria-label="Take flight"></button>
+      <button id="srest" class="glass" aria-pressed="false" aria-label="Retire to Sanctuary"></button>
+      <button id="shide" class="glass" aria-pressed="false" aria-label="Pause scene"></button>
     </div>
   </div>
+  <div hidden><span id="shields"></span><span id="achc"></span><select id="srace" aria-label="Race"></select><select id="sjob" aria-label="Job"></select><select id="smount" aria-label="Mount"></select><select id="sminion" aria-label="Minion"></select><div class="stats" id="stats"></div><div id="dutydone"></div></div>
 </div>
 
 <section class="panel" id="board" data-fold="journal">
@@ -537,13 +652,14 @@ header{align-items:center}.gear{margin-left:auto;width:44px;padding:0;display:gr
   </section>
 </div>
 
-<section class="panel" data-fold="housing" id="housing">
-  <div class="sh"><h2 data-t="housing">Housing</h2><span class="gil" id="gil"></span></div>
-  <div class="room"><canvas id="room" width="200" height="112" role="img" aria-label="Your house"></canvas></div>
-  <div class="growth" id="growth"></div>
-  <div class="hslots" id="hslots"></div>
-  <h3 class="subh" style="margin-top:18px"><span data-t="shop">Housing merchant</span> <span class="note" id="shopnote"></span></h3>
-  <div class="shop" id="shop"></div>
+<section class="hpage" id="housing">
+  <div class="hbox" id="hbox"><div class="hrot" id="hrot">
+    <canvas id="room" width="200" height="112" role="img" aria-label="Your house. Tap furniture to change it."></canvas>
+    <div class="hhud glass"><span class="gil" id="gil"></span></div>
+    <div class="hbtns"><button class="glass" id="hdecor">Decorate</button><button class="glass" id="hshop" data-t="shop">Housing merchant</button></div>
+    <div class="htip glass" id="htip">Tap furniture to change it</div>
+    <div class="hpanel glass" id="hpanel" hidden></div>
+  </div></div>
 </section>
 
 <section class="panel" data-fold="achievements">
@@ -569,6 +685,7 @@ header{align-items:center}.gear{margin-left:auto;width:44px;padding:0;display:gr
 <section class="panel" data-fold="config">
   <div class="sh"><h2 data-t="config">System Configuration</h2></div>
   <div>
+    <p class="note synct" id="sync">Data Center: connecting…</p>
     <div class="syncbox" id="syncbox" hidden>
       <h3>Sync between devices</h3>
       <div id="soffw">
@@ -634,8 +751,8 @@ header{align-items:center}.gear{margin-left:auto;width:44px;padding:0;display:gr
   <div class="row" id="e_delc" hidden><span>Delete this quest?</span><button type="button" id="e_dely" class="danger">Yes, delete</button></div>
 </form></div>
 
-<script src="scene.js?v=9"></script>
-<script src="house.js?v=1"></script>
+<script src="scene.js?v=10"></script>
+<script src="house.js?v=2"></script>
 <script>
 {
 const K='questlog2-save';
@@ -717,7 +834,7 @@ const C=k=>S.cnt[k]||0;
 const inc=(k,n=1)=>S.cnt[k]=Math.max(0,C(k)+n);
 
 // pixel art
-const ICON={house:['...x...','..xxx..','.xxxxx.','xxxxxxx','.x...x.','.x.x.x.','.xxxxx.'],chart:['......x','.....xx','...x.xx','..xxxxx','.xxxxxx','xxxxxxx','xxxxxxx'],gear:['..x.x..','.xxxxx.','xxx.xxx','xx...xx','xxx.xxx','.xxxxx.','..x.x..'],star:["...x...","..xxx..","xxxxxxx",".xxxxx.","..xxx..",".xx.xx.","x.....x"],flame:["...x...","..xx...","..xxx..",".xxxxx.","xxx.xxx","xx...xx",".xxxxx."],clock:[".xxxxx.","x..x..x","x..x..x","x..xx.x","x.....x","x.....x",".xxxxx."],sword:["......x",".....x.","....x..","x..x...",".xx....",".xx....","x..x..."],book:["xxx.xxx","x.x.x.x","xxx.xxx","x.x.x.x","xxx.xxx","x.xxx.x","xxxxxxx"],chest:[".xxxxx.","x.....x","xxxxxxx","x..x..x","x.....x","x.....x","xxxxxxx"],check:["......x",".....xx","x...xx.","xx.xx..",".xxx...","..x....","......."],shield:["xxxxxxx","x.....x","x.xxx.x","x.xxx.x",".x...x.","..x.x..","...x..."]};
+const ICON={house:['...x...','..xxx..','.xxxxx.','xxxxxxx','.x...x.','.x.x.x.','.xxxxx.'],chart:['......x','.....xx','...x.xx','..xxxxx','.xxxxxx','xxxxxxx','xxxxxxx'],gear:['..x.x..','.xxxxx.','xxx.xxx','xx...xx','xxx.xxx','.xxxxx.','..x.x..'],star:["...x...","..xxx..","xxxxxxx",".xxxxx.","..xxx..",".xx.xx.","x.....x"],flame:["...x...","..xx...","..xxx..",".xxxxx.","xxx.xxx","xx...xx",".xxxxx."],clock:[".xxxxx.","x..x..x","x..x..x","x..xx.x","x.....x","x.....x",".xxxxx."],sword:["......x",".....x.","....x..","x..x...",".xx....",".xx....","x..x..."],book:["xxx.xxx","x.x.x.x","xxx.xxx","x.x.x.x","xxx.xxx","x.xxx.x","xxxxxxx"],chest:[".xxxxx.","x.....x","xxxxxxx","x..x..x","x.....x","x.....x","xxxxxxx"],check:["......x",".....xx","x...xx.","xx.xx..",".xxx...","..x....","......."],wing:['x......','xx.....','xxx..x.','.xxxxxx','..xxxxx','...xxx.','.......'],tent:['...x...','..xxx..','..x.x..','.x...x.','.x.x.x.','x..x..x','xxxxxxx'],pause:['.......','.xx.xx.','.xx.xx.','.xx.xx.','.xx.xx.','.xx.xx.','.......'],play:['.x.....','.xx....','.xxx...','.xxxx..','.xxx...','.xx....','.x.....'],boot:['..xxx..','..xxx..','..xxx..','..xxxx.','.xxxxxx','.xxxxxx','.......'],shield:["xxxxxxx","x.....x","x.xxx.x","x.xxx.x",".x...x.","..x.x..","...x..."]};
 const icon=k=>`<svg viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true">${ICON[k].map((r,y)=>[...r].map((c,x)=>c==='x'?`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="currentColor"/>`:'').join('')).join('')}</svg>`;
 const CHECK='<svg width="20" height="16" viewBox="0 0 10 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M8 0h2v2H9v1H8v1H7v1H6v1H5v1H4v1H3V7H2V6H1V5H0V3h2v1h1v1h1V4h1V3h1V2h1V1h1z"/></svg>';
 const CLOCK='<svg width="18" height="18" viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 0h5v1H1zM0 1h1v5H0zM6 1h1v5H6zM1 6h5v1H1zM3 1h1v3h2v1H3z"/></svg>';
@@ -810,7 +927,7 @@ document.querySelectorAll('[data-fold]').forEach(p=>{
 });
 
 // hero scene
-const SCK=K+'-scene-hidden';
+const SCK=K+'-scene-paused';
 let scene=null,shown={z:'',m:'',f:null};
 try{if(window.QuestScene)scene=QuestScene($('#scene'))}catch(e){scene=null}
 if(!scene)$('#hero').classList.add('noscene');
@@ -826,15 +943,15 @@ function applyScene(){
  const lk=S.look.race+'/'+S.look.job;if(lk!==shown.l){scene.setLook(S.look);shown.l=lk;setCheerSprite()}
  $('#srace').value=S.look.race;$('#sjob').value=S.look.job;
  const rk=S.restS?'on/'+S.restPrefs.act+'/'+S.restPrefs.spot:'off';if(rk!==shown.r){scene.setRest(!!S.restS,S.restPrefs);shown.r=rk}
- $('#srest').setAttribute('aria-pressed',!!S.restS);$('#srest').textContent=S.restS?T('restStop'):T('rest');$('#restctl').hidden=!S.restS;$('#ract').value=S.restPrefs.act;$('#rspot').value=S.restPrefs.spot;
+ $('#srest').setAttribute('aria-pressed',!!S.restS);$('#srest').innerHTML=icon(S.restS?'boot':'tent');$('#srest').setAttribute('aria-label',S.restS?T('restStop'):T('rest'));$('#srest').title=S.restS?T('restStop'):T('rest');$('#restctl').hidden=!S.restS;document.body.classList.toggle('resting',!!S.restS);$('#ract').value=S.restPrefs.act;$('#rspot').value=S.restPrefs.spot;
  const m=QuestScene.MOUNTS.find(v=>v.id===S.scene.mount)||QuestScene.MOUNTS[0];
  if(S.restS&&restNow)$('#zname').textContent=`${T('resting')} · ${restNow.actName} · ${restNow.spotName}`;else $('#zname').textContent=z.name+(S.scene.zone==='auto'?' · auto':'')+(m.id==='foot'?'':' · '+m.name)+(S.scene.fly?' · flying':'');
- $('#szone').value=S.scene.zone;$('#smount').value=S.scene.mount;$('#sfly').setAttribute('aria-pressed',!!S.scene.fly);$('#sfly').textContent=S.scene.fly?T('land'):T('fly');
+ $('#szone').value=S.scene.zone;$('#smount').value=S.scene.mount;$('#sfly').setAttribute('aria-pressed',!!S.scene.fly);$('#sfly').innerHTML=icon('wing');$('#sfly').setAttribute('aria-label',S.scene.fly?T('land'):T('fly'));$('#sfly').title=S.scene.fly?T('land'):T('fly');
  let ch=false;if(!S.seen.zones.includes(z.id)){S.seen.zones.push(z.id);ch=true}
  if(!S.seen.mounts.includes(m.id)){S.seen.mounts.push(m.id);ch=true}if(S.scene.fly&&!S.seen.fly){S.seen.fly=1;ch=true}
  return ch}
 function zoneBanner(t){const b=$('#zbanner');b.textContent=t;b.classList.add('on');clearTimeout(zoneBanner.t);zoneBanner.t=setTimeout(()=>b.classList.remove('on'),3200)}
-function setHidden(h){$('#hero').classList.toggle('noscene',h||!scene);$('#shide').textContent=h?'Show scene':'Hide scene';$('#shide').setAttribute('aria-pressed',!!h);
+function setHidden(h){$('#hero').classList.toggle('paused',!!h);$('#shide').innerHTML=icon(h?'play':'pause');$('#shide').setAttribute('aria-label',h?'Resume scene':'Pause scene');$('#shide').title=h?'Resume scene':'Pause scene (saves battery)';$('#shide').setAttribute('aria-pressed',!!h);
  syncScenePlay();try{localStorage.setItem(SCK,h?'1':'')}catch(e){}}
 var curPage;
 function syncScenePlay(){if(!scene)return;const hid=$('#shide').getAttribute('aria-pressed')==='true';((curPage||'adventure')==='adventure'&&!hid)?scene.resume():scene.pause()}
@@ -857,7 +974,7 @@ if(scene){
  $('#sfly').onclick=()=>{S.scene.fly=!S.scene.fly;sceneChange();toast(S.scene.fly?'Taking off':'Back on the ground')};
  $('#shide').onclick=()=>setHidden($('#shide').getAttribute('aria-pressed')!=='true');
  let h=false;try{h=localStorage.getItem(SCK)==='1'}catch(e){}setHidden(h);
-}else{$('.scenebar').hidden=true}
+}else{$('.ctl').hidden=true;$('#znamewrap').hidden=true}
 
 // cheer: a front-facing chibi of your hero (race + job) pops up with a thumbs up
 function setCheerSprite(){if(!window.QuestScene||!QuestScene.cheerSVG)return;const c=QuestScene.cheerSVG(S.look),sv=$('#cheersp');sv.setAttribute('viewBox',c.viewBox);sv.innerHTML=c.svg}
@@ -879,23 +996,55 @@ const owns=id=>{const it=HC_()[id];if(!it)return false;if(it.price===0)return tr
 const statMin=id=>{const st=S.stats.find(v=>v.id===id);return st?st.min|0:0};
 const hash=str=>{let h=2166136261;for(const ch of str){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
 function shopStock(){const wk=week(),c=HC_();return Object.keys(c).filter(id=>c[id].price>0).sort((a,b)=>hash(wk+a)-hash(wk+b)).slice(0,4)}
+let hpanel='',hback='';
+const HGROW={shelf:['books','Books',24,'int',60],corner:['dummy','Training dummy',4,'str',120],plant:['plant','Houseplant',4,'wis',60],desk:['desk','Desk',4,'gold',120]};
+function hGrowth(){const g={};Object.values(HGROW).forEach(([k,,max,st,per])=>g[k]=Math.min(max,Math.floor(statMin(st)/per)));return g}
 function renderHousing(){
  if(!house){$('#housing').hidden=true;return}
- const c=HC_(),slots=Object.assign({},QuestHouse.DEFAULT_SLOTS,S.home.slots);
- const growth={books:Math.min(24,Math.floor(statMin('int')/60)),dummy:Math.min(4,Math.floor(statMin('str')/120)),plant:Math.min(4,Math.floor(statMin('wis')/60)),desk:Math.min(4,Math.floor(statMin('gold')/120))};
+ const slots=Object.assign({},QuestHouse.DEFAULT_SLOTS,S.home.slots),growth=hGrowth();
  house.update({style:S.home.style,slots,growth,trophies:Object.keys(S.ach).length,look:S.look,minion:minionOpen(S.scene.minion)?S.scene.minion:'',minions:Object.keys(MINION_ACH).filter(minionOpen)});
  $('#gil').textContent=`${(S.gil|0).toLocaleString()} ${T('money')}`;
- $('#growth').innerHTML=[['Books',growth.books+' / 24'],['Training dummy',growth.dummy+' / 4'],['Houseplant',growth.plant+' / 4'],['Desk',growth.desk+' / 4'],['Trophies',Math.min(8,Object.keys(S.ach).length)+' / 8']].map(([l,v])=>`<span class="gchip"><b>${l}</b> ${v}</span>`).join('');
- $('#hslots').innerHTML=`<label><span>Style</span><select data-hs="style">${Object.entries(QuestHouse.STYLES).map(([k,v])=>`<option value="${k}" ${S.home.style===k?'selected':''}>${esc(v.name)}</option>`).join('')}</select></label>`+
-  Object.entries(QuestHouse.SLOTS).map(([slot,label])=>{const list=Object.keys(c).filter(id=>c[id].slot===slot&&owns(id));const none=(slot==='rug'||slot==='wall')?`<option value="">None</option>`:'';
-   return `<label><span>${esc(label)}</span><select data-hs="${slot}">${none}${list.map(id=>`<option value="${id}" ${slots[slot]===id?'selected':''}>${esc(c[id].name)}</option>`).join('')}</select></label>`}).join('');
- const stock=shopStock();
- $('#shopnote').textContent='new stock every Monday';
- $('#shop').innerHTML=stock.map(id=>{const it=c[id],have=owns(id),can=(S.gil|0)>=it.price;
-  return `<div class="sitem"><b>${esc(it.name)}</b><small>${esc(QuestHouse.SLOTS[it.slot])} · ${it.price.toLocaleString()} ${T('money')}</small>${have?'<span class="tag">Owned</span>':`<button data-act="buy" data-id="${id}" ${can?'':'aria-disabled="true"'}>${can?'Buy':'Need '+(it.price-(S.gil|0)).toLocaleString()+' more'}</button>`}</div>`}).join('');
+ renderHPanel();
 }
-$('#hslots').addEventListener('change',e=>{const k=e.target.dataset.hs;if(!k)return;if(k==='style')S.home.style=e.target.value;else S.home.slots[k]=e.target.value;save();render()});
-function buyItem(id){const it=HC_()[id];if(!it||owns(id))return;if((S.gil|0)<it.price){toast(`Not enough ${T('money')} yet`);return}
+function hItemRow(id,slot){const c=HC_(),it=c[id],cur=(Object.assign({},QuestHouse.DEFAULT_SLOTS,S.home.slots))[slot]===id,stock=shopStock();
+ let right;
+ if(owns(id))right=cur?'<span class="tag">Placed</span>':`<button data-act="hplace" data-id="${id}">Place</button>`;
+ else if(it.ach){const a=ACH.find(v=>v.id===it.ach);right=`<small>Achievement: ${esc(a?a.n:'???')}</small>`}
+ else if(stock.includes(id)){const can=(S.gil|0)>=it.price;right=`<button data-act="buy" data-id="${id}" ${can?'':'aria-disabled="true"'}>${can?'Buy':'Need'} ${it.price.toLocaleString()}</button>`}
+ else right=`<small>${it.price.toLocaleString()} ${esc(T('money'))} · not in stock</small>`;
+ return `<li class="${cur?'on':''}"><b>${esc(it.name)}</b>${right}</li>`}
+function renderHPanel(){
+ const p=$('#hpanel'),c=HC_(),slots=Object.assign({},QuestHouse.DEFAULT_SLOTS,S.home.slots);
+ $('#htip').hidden=!!hpanel||!!S.home.tipDone;$('#hdecor').setAttribute('aria-pressed',hpanel==='decor');$('#hshop').setAttribute('aria-pressed',hpanel==='shop');
+ if(!hpanel){p.hidden=true;return}p.hidden=false;
+ const head=(t,back)=>`<div class="hph">${back?`<button class="hpx" data-act="hp" data-id="${back}" aria-label="Back">‹</button>`:''}<h3>${esc(t)}</h3><button class="hpx" data-act="hp" data-id="" aria-label="Close">✕</button></div>`;
+ let h='';
+ if(hpanel==='decor'){
+  h=head('Decorate')+`<div class="hstyles">${Object.entries(QuestHouse.STYLES).map(([k,v])=>`<button data-act="hstyle" data-id="${k}" aria-pressed="${S.home.style===k}">${esc(v.name)}</button>`).join('')}</div>`
+   +`<ul class="hlist">${Object.entries(QuestHouse.SLOTS).map(([k,l])=>{const id=slots[k];return `<li><b>${esc(l)}</b><button data-act="hp" data-id="${k}" class="lnk">${id&&c[id]?esc(c[id].name):'None'} ›</button></li>`}).join('')}</ul>`
+   +(hRotated()?`<button class="lnk hflip" data-act="hflip">Flip the sideways view</button>`:'');
+ }else if(hpanel==='shop'){
+  h=head(T('shop'))+`<ul class="hlist">${shopStock().map(id=>{const it=c[id],have=owns(id),can=(S.gil|0)>=it.price;
+   return `<li><b>${esc(it.name)}<small>${esc(QuestHouse.SLOTS[it.slot])}</small></b>${have?'<span class="tag">Owned</span>':`<button data-act="buy" data-id="${id}" ${can?'':'aria-disabled="true"'}>${can?'Buy':'Need'} ${it.price.toLocaleString()}</button>`}</li>`}).join('')}</ul><p class="hnote">New stock every Monday</p>`;
+ }else if(hpanel==='trophies'){
+  const n=Object.keys(S.ach).length;h=head('Trophies')+`<p class="hnote">${Math.min(8,n)} / 8 on the wall. One for each achievement you earn.</p>`;
+ }else{
+  const slot=hpanel,g=HGROW[slot];
+  if(g){const v=hGrowth()[g[0]],st=statOf(g[3]);h=head(QuestHouse.SLOTS[slot],hback)+`<p class="hnote"><b>${esc(g[1])} ${v} / ${g[2]}</b> · grows as you log ${esc(st.name)} time</p>`}
+  else h=head(QuestHouse.SLOTS[slot],hback);
+  const ids=Object.keys(c).filter(id=>c[id].slot===slot);
+  h+=`<ul class="hlist">${(slot==='rug'||slot==='wall')?`<li class="${slots[slot]?'':'on'}"><b>None</b>${slots[slot]?`<button data-act="hplace" data-id="none:${slot}">Place</button>`:'<span class="tag">Placed</span>'}</li>`:''}${ids.map(id=>hItemRow(id,slot)).join('')}</ul>`;
+ }
+ p.innerHTML=h;
+}
+function openHP(id,back){hpanel=id;hback=back||'';if(!S.home.tipDone&&id&&id!=='decor'&&id!=='shop'){S.home.tipDone=1;save()}renderHPanel()}
+$('#hdecor').onclick=()=>openHP(hpanel==='decor'?'':'decor');
+$('#hshop').onclick=()=>openHP(hpanel==='shop'?'':'shop');
+$('#room').addEventListener('click',e=>{const r=$('#room').getBoundingClientRect(),rot=hRotated();
+ // undo the sideways turn to find where on the room the tap landed
+ let fx,fy;if(rot){const k=hFlip?-1:1;const u=(e.clientY-r.top)/r.height,v=(e.clientX-r.left)/r.width;fx=k>0?u:1-u;fy=k>0?1-v:v}else{fx=(e.clientX-r.left)/r.width;fy=(e.clientY-r.top)/r.height}
+ const id=house.hit(fx,fy);openHP(id&&id!==hpanel?id:'')});
+function buyItem(id){const it=HC_()[id];if(!it||owns(id))return;if((S.gil|0)<it.price){toast(`Not enough ${T('money')} yet`);return}if(!shopStock().includes(id))return;
  S.gil-=it.price;S.home.owned.push(id);S.home.slots[it.slot]=id;toast(`You purchased: ${it.name}.`);cheer(false);save();render()}
 
 function renderMinions(){
@@ -949,6 +1098,7 @@ function render(){
  {const rp=S.rest.pool|0,a=L.into/L.need*100,w=Math.min(100-a,rp/L.need*100);$('#restbar').style.left=a+'%';$('#restbar').style.width=(rp?w:0)+'%';$('#restt').hidden=!rp;$('#restt').textContent=`${T('rested')} +${rp}`;$('#restt').title='Your next quests earn double until this runs out'}
  const n=streakAlive(),na=Object.keys(S.ach).length;
  $('#played').textContent=hm(S.min);$('#streak').textContent=n+(n===1?' day':' days');$('#shields').textContent=S.streak.sh;$('#achc').textContent=Math.floor(na/ACH.length*100)+'%';
+ $('#played2').textContent=hm(S.min);$('#shields2').textContent=S.streak.sh;$('#achc2').textContent=Math.floor(na/ACH.length*100)+'%';{const bs=Math.max(S.streak.best|0,n);$('#best2').textContent=bs+(bs===1?' day':' days')}
  $('#stats').innerHTML=S.stats.map(s=>{const v=slvl(s.xp);return `<div class="stat" style="--c:${col(s.color)}"><span class="sn">${esc(s.short)}</span><span class="sl">${esc(s.name)}</span><span class="sv">Lv ${v.l} · ${hm(s.min)}</span><div class="bar"><i style="width:${v.into/v.need*100}%;background:${col(s.color)}"></i></div></div>`}).join('');
  // tabs
  const due=S.quests.filter(x=>['daily','weekly','boss'].includes(x.type));
@@ -1050,7 +1200,7 @@ if(scene&&scene.setRestInfo)scene.setRestInfo(i=>{restNow=i;$('#rname').textCont
 function renderRest(){
  const on=!!S.restS;$('#rbar').classList.toggle('on',on);
  if(!on){clearInterval(rtick);rtick=null;return}
- const up=()=>{if(!S.restS)return;const s=Math.min(10800,Math.max(0,Math.floor((Date.now()-S.restS.at)/1000)));$('#rclock').textContent=(s>=3600?Math.floor(s/3600)+':'+String(Math.floor(s/60)%60).padStart(2,'0'):Math.floor(s/60))+':'+String(s%60).padStart(2,'0')};
+ const up=()=>{if(!S.restS)return;const s=Math.min(10800,Math.max(0,Math.floor((Date.now()-S.restS.at)/1000)));$('#rclock').textContent=(s>=3600?Math.floor(s/3600)+':'+String(Math.floor(s/60)%60).padStart(2,'0'):Math.floor(s/60))+':'+String(s%60).padStart(2,'0');$('#zclock').textContent=$('#rclock').textContent};
  up();if(!rtick)rtick=setInterval(up,1000)}
 function startRest(){if(S.timer){toast('Finish or cancel the current quest first');return}if(S.focus){toast('End your focus session first');return}S.restS={at:Date.now()};save();render()}
 function stopRest(){
@@ -1257,6 +1407,10 @@ document.addEventListener('click',e=>{
  else if(a==='minion'){S.scene.minion=S.scene.minion===id?'':id;applyScene();checkAch(false);save();render()}
  else if(a==='fspick')logFocus(id);
  else if(a==='buy')buyItem(id);
+ else if(a==='hp')openHP(id,hpanel==='decor'?'decor':'');
+ else if(a==='hplace'){if(id.startsWith('none:'))S.home.slots[id.slice(5)]='';else if(owns(id))S.home.slots[HC_()[id].slot]=id;save();render()}
+ else if(a==='hstyle'){S.home.style=id;save();render()}
+ else if(a==='hflip'){hFlip=!hFlip;try{localStorage.setItem(K+'-hflip',hFlip?'1':'')}catch(e){}fitHouse()}
  else if(a==='claim'){const r=S.rewards.find(x=>x.id===id);if(r){r.claimed=true;r.claimedAt=Date.now();inc('loot');toast(T('loot')(r.t));checkAch(false);save();render()}}
 });
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-act=edit]')){e.preventDefault();openEdit(e.target.dataset.id)}
@@ -1289,13 +1443,22 @@ $('#resety').onclick=()=>{S.xp=0;S.min=0;S.wk={};S.ach={};S.cnt={};S.title='';S.
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){accrueRest();render()}});
 
 // ---- pages ----
+// quest tracker floating over the scene: next few duties, tap to tick, expand for all, collapse to a pill
+const TRK=K+'-tracker';let trMin=false,trAll=false;try{trMin=localStorage.getItem(TRK)==='min'}catch(e){}
+function trRow(x){const d=isDone(x),st=statOf(x.stat);
+ return `<li class="tq ${d?'done':''} ${x.type==='boss'?'boss':''}"><button class="chk" data-act="tog" data-id="${esc(x.id)}" aria-pressed="${d}" aria-label="${d?'Undo':'Complete'}: ${esc(x.t)}">${d?CHECK:''}</button><span class="tt"><span class="tn">${esc(x.t)}</span><small><i style="background:${st?st.color:'#888'}"></i>${x.type==='daily'?'Daily':x.type==='weekly'?'Weekly':'Trial'}</small></span><b class="tx">+${x.xp}</b></li>`}
 function renderDuty(){
  const due=S.quests.filter(x=>['daily','weekly','boss'].includes(x.type)),ord={boss:0,daily:1,weekly:2};
  const open=due.filter(x=>!isDone(x)).sort((a,b)=>ord[a.type]-ord[b.type]),done=due.filter(x=>isDone(x)&&(x.type!=='boss'||x.last===today()));
- const dailies=S.quests.filter(x=>x.type==='daily');
- $('#duty').innerHTML=open.length?open.map(x=>qRow(x,true)).join(''):`<li class="clear">${dailies.length&&dailies.every(isDone)?'All clear. Perfect day!':'All clear!'}</li>`;
- $('#dutydone').innerHTML=done.length?`<details class="cleared"><summary>Done today (${done.length})</summary><ul>${done.map(x=>qRow(x,true)).join('')}</ul></details>`:'';
+ const dailies=S.quests.filter(x=>x.type==='daily'),N=4,show=trAll?open:open.slice(0,N);
+ $('#duty').innerHTML=open.length?show.map(trRow).join(''):`<li class="clear">${dailies.length&&dailies.every(isDone)?'All clear. Perfect day!':'All clear!'}</li>`;
+ const more=$('#trmore');more.hidden=open.length<=N&&!(trAll&&done.length);more.textContent=trAll?'Show fewer':`+${open.length-N} more`;
+ if(trAll&&done.length)$('#duty').insertAdjacentHTML('beforeend',done.map(trRow).join(''));
+ $('#trcount').textContent=open.length?open.length+' left':'✓';
+ $('#tracker').classList.toggle('min',trMin);$('#trtog').setAttribute('aria-expanded',!trMin);
 }
+$('#trtog').onclick=()=>{trMin=!trMin;try{localStorage.setItem(TRK,trMin?'min':'')}catch(e){}renderDuty()};
+$('#trmore').onclick=()=>{trAll=!trAll;renderDuty()};
 $('#dfbtn2').onclick=dutyFinder;
 const PAGES=[['adventure',()=>'Adventure','sword'],['journal',()=>T('journal'),'book'],['character',()=>T('character'),'shield'],['housing',()=>T('housing'),'house'],['records',()=>'Records','chart']];
 (function buildPages(){
@@ -1303,7 +1466,7 @@ const PAGES=[['adventure',()=>'Adventure','sword'],['journal',()=>T('journal'),'
  const mk=id=>{const d=document.createElement('div');d.className='page';d.dataset.page=id;after.parentNode.insertBefore(d,after.nextSibling);after=d;return d};
  const pg={};PAGES.forEach(([id])=>pg[id]=mk(id));pg.config=mk('config');
  const put=(id,els)=>els.forEach(el=>{if(el)pg[id].appendChild(el)});
- put('adventure',[$('#hero'),$('#dutysec')]);
+ put('adventure',[$('#hero')]);
  put('journal',[$('#board'),document.querySelector('[data-fold=scenario]')]);
  put('character',[$('#statsec'),$('#looksec'),document.querySelector('[data-fold=achievements]')]);
  put('housing',[$('#housing')]);
@@ -1314,23 +1477,40 @@ const PAGES=[['adventure',()=>'Adventure','sword'],['journal',()=>T('journal'),'
  const looks=$('#looks');[['srace','Race'],['sjob','Job'],['smount','Mount'],['sminion','Minion']].forEach(([id,l])=>{const el=document.getElementById(id);if(!el)return;const lab=document.createElement('label');const sp=document.createElement('span');sp.textContent=l;lab.appendChild(sp);lab.appendChild(el);looks.appendChild(lab)});
 })();
 function renderNav(){
- $('#nav').innerHTML=PAGES.map(([id,lab,ic])=>`<button data-act="page" data-id="${id}" ${curPage===id?'aria-current="page"':''}>${icon(ic)}<span>${esc(lab())}</span></button>`).join('');
- $('#gear').innerHTML=curPage==='config'?'<span aria-hidden="true">✕</span>':icon('gear');$('#gear').setAttribute('aria-label',curPage==='config'?'Close settings':'System Configuration');
+ $('#nav').innerHTML=PAGES.map(([id,lab,ic])=>`<button data-act="page" data-id="${id}" ${curPage===id?'aria-current="page"':''}>${icon(ic)}<span>${esc(lab())}</span></button>`).join('')
+  +`<button class="navset" data-act="page" data-id="config" aria-label="${esc(T('config'))}" title="${esc(T('config'))}" ${curPage==='config'?'aria-current="page"':''}>${icon('gear')}<span>Settings</span></button>`;
 }
 let lastPage='adventure';
+function fitStage(){const st=$('#stage');if(!st||curPage!=='adventure')return;
+ const top=st.getBoundingClientRect().top+scrollY,nav=$('#nav'),phone=matchMedia('(max-width:760px)').matches;
+ const below=phone?nav.getBoundingClientRect().height:12;st.style.height=Math.max(320,innerHeight-top-below)+'px'}
+addEventListener('resize',fitStage);
+let hFlip=false;try{hFlip=localStorage.getItem(K+'-hflip')==='1'}catch(e){}
+const hRotated=()=>matchMedia('(max-width:760px) and (orientation:portrait)').matches;
+function fitHouse(){const box=$('#hbox'),rot=$('#hrot');if(!box||!house||curPage!=='housing')return;
+ const top=box.getBoundingClientRect().top+scrollY,phone=matchMedia('(max-width:760px)').matches,below=phone?$('#nav').getBoundingClientRect().height:12;
+ const bw=box.clientWidth;let bh=Math.max(240,innerHeight-top-below);
+ if(hRotated()){box.style.height=bh+'px';const L=bh,S_=bw;const a=house.fit(L,S_);let w=L,h=Math.round(L/a);if(h>S_){h=S_;w=Math.round(S_*a)}
+  rot.style.width=w+'px';rot.style.height=h+'px';rot.style.left=((bw-w)/2)+'px';rot.style.top=((bh-h)/2)+'px';rot.style.transform=`rotate(${hFlip?-90:90}deg)`;box.classList.add('rot')}
+ else{const a=house.fit(bw,bh);let w=bw,h=Math.round(bw/a);if(h>bh){h=bh;w=Math.round(bh*a)}box.style.height=h+'px';
+  rot.style.width=w+'px';rot.style.height=h+'px';rot.style.left=((bw-w)/2)+'px';rot.style.top='0px';rot.style.transform='';box.classList.remove('rot')}
+ renderHPanel()}
+addEventListener('resize',fitHouse);try{matchMedia('(orientation:portrait)').addEventListener('change',fitHouse)}catch(e){}
+try{const ro=new ResizeObserver(()=>{const h=$('.adv .hud');if(h)$('#stage').style.setProperty('--hudh',h.offsetHeight+'px');const tb=[...document.querySelectorAll('.timer')].find(e=>e.offsetHeight);document.body.style.setProperty('--fbh',(tb?tb.offsetHeight:64)+'px')});ro.observe($('.adv .hud'));document.querySelectorAll('.timer').forEach(e=>ro.observe(e))}catch(e){}
 function go(p,push){
  if(!document.querySelector(`.page[data-page="${p}"]`))p='adventure';
  if(p!=='config')lastPage=p;curPage=p;
  document.querySelectorAll('.page').forEach(el=>el.classList.toggle('on',el.dataset.page===p));
- renderNav();syncScenePlay();
+ document.body.classList.toggle('onadv',p==='adventure');document.body.classList.toggle('onhouse',p==='housing');
+ if(p==='config'){const c=document.querySelector('[data-fold=config]');if(c&&c.classList.contains('folded'))c.querySelector('.fold').click()}
+ renderNav();syncScenePlay();fitStage();fitHouse();
  if(p!=='config')try{localStorage.setItem(K+'-page',p)}catch(e){}
  if(push!==false&&location.hash!=='#'+p){try{history.pushState(null,'','#'+p)}catch(e){location.hash=p}}
  window.scrollTo(0,0);
 }
-$('#gear').onclick=()=>go(curPage==='config'?lastPage:'config');
 addEventListener('hashchange',()=>go(location.hash.slice(1),false));
 addEventListener('popstate',()=>go(location.hash.slice(1)||lastPage,false));
-document.addEventListener('click',e=>{const b=e.target.closest('[data-act=page]');if(b)go(b.dataset.id)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act=page]');if(b)go(b.dataset.id==='config'&&curPage==='config'?lastPage:b.dataset.id)});
 {let start='adventure';try{start=localStorage.getItem(K+'-page')||'adventure'}catch(e){}const h=location.hash.slice(1);if(h&&document.querySelector(`.page[data-page="${h}"]`))start=h;go(start,false)}
 
 init();applySkin();render();showSync();if(SC)syncNow();

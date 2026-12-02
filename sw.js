@@ -1,7 +1,7 @@
 // Quest Log service worker: makes the app work offline.
 // Bump VERSION whenever any app file changes so phones pick up the update.
-const VERSION = 'questlog2-v12';
-const CORE = ['./', 'index.html', 'scene.js?v=9', 'house.js?v=1', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png', 'favicon-64.png'];
+const VERSION = 'questlog2-v13';
+const CORE = ['./', 'index.html', 'scene.js?v=10', 'house.js?v=2', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png', 'favicon-64.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));

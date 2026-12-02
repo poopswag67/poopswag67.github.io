@@ -2,7 +2,7 @@
    Usage: const h = QuestHouse(canvas); h.update(model); h.pause(); h.resume();
    model = { style, slots: { slot: itemId }, growth: { books, dummy, plant, desk }, trophies: n, look, minion, minions: [ids] } */
 (function () {
-  const W = 200, H = 112, FLOOR = 76;
+  const W = 200, H = 112, FLOOR = 76; // the furnished room is 200 wide; the canvas can be wider (CW) and the extra is plain wall and floor
   const STYLES = {
     cottage: { name: 'Cosy cottage', wall: '#d9c39a', wall2: '#cdb487', wains: '#8a5a2e', floor: '#9a6a3a', floor2: '#86592f', beam: '#5a3a20' },
     manor: { name: 'Eorzean manor', wall: '#c9ced9', wall2: '#bcc3d0', wains: '#2f3f6b', floor: '#6b5a4a', floor2: '#5d4e40', beam: '#d9b86a' },
@@ -39,21 +39,23 @@
   const DEFAULT_SLOTS = { bed: 'straw_bed', table: 'rough_table', rug: '', light: 'candle', window: 'plain_window', wall: '', corner: 'dummy', shelf: 'bookshelf', desk: 'writing_desk', plant: 'houseplant' };
 
   window.QuestHouse = function (canvas) {
-    const x = canvas.getContext('2d'); canvas.width = W; canvas.height = H; x.imageSmoothingEnabled = false;
+    const x = canvas.getContext('2d'); let CW = W, OX = 0; canvas.width = W; canvas.height = H; x.imageSmoothingEnabled = false;
     let M = { style: 'cottage', slots: DEFAULT_SLOTS, growth: {}, trophies: 0, look: {}, minion: '', minions: [] };
     let running = true, raf = 0, last = 0, t0 = performance.now(), heroX = 90, heroDir = 1, heroWait = 0, mnX = 140, mnDir = -1;
     const R = (a, b, w, h, c) => { x.fillStyle = c; x.fillRect(Math.round(a), Math.round(b), w, h); };
     const item = s => M.slots && M.slots[s];
 
     function room(st) {
-      R(0, 0, W, FLOOR, st.wall);
-      for (let i = 0; i < W; i += 8) R(i, 6, 4, FLOOR - 22, st.wall2);
-      R(0, FLOOR - 16, W, 16, st.wains); R(0, FLOOR - 17, W, 1, 'rgba(255,255,255,.18)');
-      R(0, 0, W, 6, st.beam); R(0, 6, W, 1, 'rgba(0,0,0,.25)');
-      R(0, FLOOR, W, H - FLOOR, st.floor);
-      for (let r = FLOOR + 6; r < H; r += 7) R(0, r, W, 1, st.floor2);
-      for (let i = 0; i < 12; i++) R((i * 37 + (i % 2) * 15) % W, FLOOR + 1 + (i % 5) * 7, 1, 6, st.floor2);
-      R(0, FLOOR, W, 1, 'rgba(0,0,0,.3)');
+      const L = -OX, w = CW;
+      R(L, 0, w, FLOOR, st.wall);
+      for (let i = L - ((L % 8) + 8) % 8; i < L + w; i += 8) R(i, 6, 4, FLOOR - 22, st.wall2);
+      R(L, FLOOR - 16, w, 16, st.wains); R(L, FLOOR - 17, w, 1, 'rgba(255,255,255,.18)');
+      R(L, 0, w, 6, st.beam); R(L, 6, w, 1, 'rgba(0,0,0,.25)');
+      for (let i = L - ((L % 40) + 40) % 40; i < L + w; i += 40) R(i, 0, 3, 6, 'rgba(0,0,0,.18)');
+      R(L, FLOOR, w, H - FLOOR, st.floor);
+      for (let r = FLOOR + 6; r < H; r += 7) R(L, r, w, 1, st.floor2);
+      for (let i = 0; i < 12 + Math.round(OX / 8); i++) R(L + (i * 37 + (i % 2) * 15) % w, FLOOR + 1 + (i % 5) * 7, 1, 6, st.floor2);
+      R(L, FLOOR, w, 1, 'rgba(0,0,0,.3)');
     }
     function windowAt(t) {
       const id = item('window'), wx = 82, wy = 14, ww = 30, wh = 28;
@@ -164,6 +166,7 @@
     function draw(now) {
       const dt = Math.min(.2, Math.max(0, (now - last) / 1000)); last = now; const t = (now - t0) / 1000;
       const st = STYLES[M.style] || STYLES.cottage;
+      x.setTransform(1, 0, 0, 1, OX, 0);
       room(st); windowAt(t); wallArt(t); trophies(); light(t); shelf(); corner(t); desk(t); plant(t); bed(); table(); rug(); minionBeds();
       hero(t, dt); minion(t, dt);
     }
@@ -173,7 +176,27 @@
       raf = requestAnimationFrame(loop);
     }
     last = performance.now() - 200; raf = requestAnimationFrame(loop);
+    // where each piece of furniture sits in the room, for tapping (room coordinates; smallest first)
+    const HITS = [
+      ['light', 90, 4, 20, 10], ['window', 78, 12, 38, 34], ['wall', 142, 6, 34, 44], ['trophies', 38, 10, 38, 22],
+      ['plant', 124, 36, 18, 41], ['candle', 68, 48, 10, 14], ['desk', 58, 46, 32, 31], ['corner', 38, 32, 20, 45], ['table', 92, 58, 40, 19],
+      ['shelf', 2, 24, 34, 57], ['bed', 146, 30, 52, 47], ['rug', 62, 84, 84, 22]
+    ];
     return {
+      // fit the canvas to a box: at least the 200-wide room, wider boxes get extra wall either side
+      fit(bw, bh) {
+        const nw = Math.max(W, Math.min(320, Math.round(H * bw / Math.max(1, bh))));
+        if (nw !== CW || canvas.width !== nw) { CW = nw; OX = (CW - W) >> 1; canvas.width = CW; canvas.height = H; x.imageSmoothingEnabled = false; last = performance.now() - 200; }
+        return CW / H;
+      },
+      // fx, fy: 0..1 across the canvas; returns the slot (or 'trophies') under that point
+      hit(fx, fy) {
+        const px = fx * CW - OX, py = fy * H;
+        for (const [id, a, b, w, h] of HITS) if (px >= a && px <= a + w && py >= b && py <= b + h) { if (id === 'light' && !(item('light') === 'chandelier' || item('light') === 'lantern')) continue; if (id === 'candle') { if (item('light') === 'candle') return 'light'; continue; } return id; }
+        if (item('light') === 'candle' && px >= 68 && px <= 78 && py >= 48 && py <= 62) return 'light';
+        if (px >= 58 && px <= 90 && py >= 40 && py <= 77) return 'desk';
+        return '';
+      },
       update(m) { M = Object.assign({}, M, m || {}); M.slots = Object.assign({}, DEFAULT_SLOTS, (m && m.slots) || {}); },
       pause() { running = false; cancelAnimationFrame(raf); },
       resume() { if (running) return; running = true; last = performance.now() - 200; raf = requestAnimationFrame(loop); }

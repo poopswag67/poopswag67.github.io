@@ -1,7 +1,7 @@
 /* Quest Log hero scene: a tiny chibi tank jogging away from the camera through level-based zones.
    Usage: const scene = QuestScene(canvas); scene.setZone('forest'); scene.ZONES; scene.zoneForLevel(lv) */
 (function () {
-  const H = 90, HZ = 44;
+  let H = 90, HZ = 44, CH = 90, K = 1, KM = 1; // H: the ground line the hero stands on; CH: canvas height; HZ: horizon; K: how tall the sky is
   let W = 128, CX = 64; // width adapts to the box the canvas sits in (see fit)
   const ZONES = [
     { id: 'meadow', name: 'Greenwood meadow', from: 1, sky: ['#7ec8f0', '#9ed6f3', '#c4eaf8'], far: '#a3cf8f', hill: '#7ab566', g: '#62b04f', gd: '#4e9a3e', p: '#d2ad72', pd: '#a8854f', edge: '#9b7b4c', props: ['tree', 'tree', 'flower', 'rock', 'flower'], sun: '#fff3b0', clouds: 1, mt: 'hill' },
@@ -174,17 +174,28 @@
   window.QuestScene = function (canvas) {
     const x = canvas.getContext('2d');
     x.imageSmoothingEnabled = false;
-    // Keep 90 pixels of height and give the scene as much width as the box has room for, so nothing is cropped or stretched.
+    // Fill the whole box: pick a pixel size from the box, then a taller sky on phones and a wider view on PCs.
     function fit() {
       const r = canvas.getBoundingClientRect(); if (!r.width || !r.height) return;
-      const nw = Math.max(110, Math.min(360, Math.round(H * r.width / r.height)));
-      if (nw !== W || canvas.width !== nw || canvas.height !== H) { W = nw; CX = W >> 1; canvas.width = W; canvas.height = H; x.imageSmoothingEnabled = false; }
+      const s = Math.max(2, Math.min(3.6, r.width / 160, r.height / 170));
+      const nw = Math.max(110, Math.min(420, Math.round(r.width / s))), nh = Math.max(90, Math.min(420, Math.round(r.height / s)));
+      if (nw === W && nh === CH && canvas.width === nw && canvas.height === nh) return;
+      W = nw; CX = W >> 1; CH = nh;
+      H = CH - Math.max(3, Math.round(CH * .15)); HZ = Math.round(CH * .5); if (H - HZ < 44) HZ = H - 44; HZ = Math.max(30, HZ);
+      K = HZ / 44; KM = Math.max(1, Math.min(2.2, K * .85));
+      canvas.width = W; canvas.height = CH; x.imageSmoothingEnabled = false;
+      flakes = Array.from({ length: Math.round(40 * CH / 90) }, () => ({ x: rnd(0, W), y: rnd(0, CH), v: rnd(6, 14) }));
+      sky = Array.from({ length: Math.round(3 * K) }, (_, i) => ({ y: 5 + Math.round(i * HZ * .62 / Math.max(1, 3 * K)) + (i % 2) * 2, o: i * 47, v: 1.4 + (i % 3) * .5, w: 10 + (i * 7) % 9 }));
     }
-    fit();
-    try { new ResizeObserver(fit).observe(canvas); } catch (e) { addEventListener('resize', fit); }
+    let sky = [], flakes = [];
     const rnd = (a, b) => a + Math.random() * (b - a);
     let resting = false, restCfg = { act: 'auto', spot: 'auto' }, rAct = 'campfire', rSpot = 'meadow', rLastAct = 0, rLastSpot = 0, preRestZone = 'meadow', onRestInfo = null, rParts = [], lastRestDraw = 0;
-    let Zn = ZONES[0], mount = MOUNTS[0], minion = '', look = { race: 'lala', job: 'drk' }, embers = [], flying = false, running = true, props = [], dets = [], flakes = [], dust = [], lastLeg = '', last = performance.now(), t0 = last, raf = 0;
+    let Zn = ZONES[0], mount = MOUNTS[0], minion = '', look = { race: 'lala', job: 'drk' }, embers = [], flying = false, running = true, props = [], dets = [], dust = [], lastLeg = '', last = performance.now(), t0 = last, raf = 0;
+    fit();
+    try { new ResizeObserver(fit).observe(canvas); } catch (e) { addEventListener('resize', fit); }
+    // after a minute without a tap the animation drops to a lower frame rate to save battery
+    let lastInput = performance.now();
+    ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(ev => addEventListener(ev, () => { lastInput = performance.now(); }, { passive: true }));
     const reduce = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
     const spawn = far => ({ X: (Math.random() < .5 ? -1 : 1) * rnd(36, 90 + Math.max(0, W - 128)), z: far ? rnd(10, 14) : rnd(1, 14), k: Zn.props[Math.floor(Math.random() * Zn.props.length)] });
     const spawnD = far => { const on = Math.random() < .45; return { X: on ? rnd(-26, 26) : (Math.random() < .5 ? -1 : 1) * rnd(34, 70), z: far ? rnd(8, 12) : rnd(.6, 12), path: on }; };
@@ -192,7 +203,7 @@
       Zn = ZONES.find(z => z.id === id) || ZONES[0];
       props = Array.from({ length: 26 }, () => spawn(false));
       dets = Array.from({ length: 70 }, () => spawnD(false));
-      flakes = Array.from({ length: 40 }, () => ({ x: rnd(0, W), y: rnd(0, H), v: rnd(6, 14) }));
+      flakes = Array.from({ length: Math.round(40 * CH / 90) }, () => ({ x: rnd(0, W), y: rnd(0, CH), v: rnd(6, 14) }));
     }
     function farY(xp, mt, seed) {
       if (mt === 'mesa') { const s = Math.sin(xp * .07 + seed); return s > .3 ? 12 : s > -.2 ? 5 : 3; }
@@ -207,34 +218,58 @@
         x.fillStyle = pal[ch]; x.fillRect(x0, y0, Math.max(1, x1 - x0), Math.max(1, y1 - y0));
       }
     }
+    // ---- sky: bands, sun or moon, clouds, stars, and extras that only show when there is a tall sky ----
+    function drawSky(t, still) {
+      const b1 = Math.round(HZ * .27), b2 = Math.round(HZ * .59);
+      x.fillStyle = Zn.sky[0]; x.fillRect(0, 0, W, b1); x.fillStyle = Zn.sky[1]; x.fillRect(0, b1, W, b2 - b1); x.fillStyle = Zn.sky[2]; x.fillRect(0, b2, W, HZ - b2);
+      if (K > 1.5) { x.fillStyle = Zn.sky[1]; for (let xp = 0; xp < W; xp += 2) { x.fillRect(xp, b1 - 1, 1, 1); } x.fillStyle = Zn.sky[2]; for (let xp = 1; xp < W; xp += 2) x.fillRect(xp, b2 - 1, 1, 1); }
+      const tall = K > 1.6, sy = Math.round(HZ * (tall ? .5 : .14)), sx = Math.round(W * (tall ? .2 : .16));
+      if (Zn.id === 'snow' && tall) {
+        for (let b = 0; b < 2; b++) for (let xp = 0; xp < W; xp++) {
+          const y0 = Math.round(HZ * (.34 + b * .12) + Math.sin(xp * .045 + t * (still ? 0 : .35) + b * 2) * 6 + Math.sin(xp * .13 + b) * 2);
+          x.fillStyle = b ? 'rgba(150,120,255,.28)' : 'rgba(110,240,190,.38)'; x.fillRect(xp, y0, 1, 7 + (xp + b) % 3);
+        }
+      }
+      if (Zn.stars) { const n = Math.round(22 * K * K * .7) + 8, top = Math.round(HZ * .7); x.fillStyle = '#ffffff'; for (let i = 0; i < n; i++) if ((i + Math.floor(t * 2)) % 7) x.fillRect((i * 53 + (i * i) % 17) % W, (i * 29) % top, 1, 1);
+        if (tall && !still) { const ph = t % 11; if (ph < .7) { const k = ph / .7, ax = W * .2 + k * W * .35, ay = HZ * .1 + k * HZ * .18; x.fillStyle = 'rgba(255,255,255,.9)'; x.fillRect(Math.round(ax), Math.round(ay), 2, 1); x.fillStyle = 'rgba(255,255,255,.4)'; x.fillRect(Math.round(ax) - 4, Math.round(ay) - 1, 4, 1); } } }
+      if (Zn.sun) { const r = tall ? 6 : 4; if (tall) { x.fillStyle = 'rgba(255,255,255,.18)'; circ(sx, sy, r + 4); } x.fillStyle = Zn.sun; circ(sx, sy, r); }
+      if (Zn.moon) { const r = tall ? 7 : 3; if (tall) { x.fillStyle = 'rgba(243,233,255,.12)'; circ(sx, sy, r + 5); } x.fillStyle = Zn.moon; circ(sx, sy, r); x.fillStyle = Zn.sky[0]; circ(sx + Math.round(r * .55), sy - Math.round(r * .35), Math.round(r * .8)); }
+      if (Zn.clouds) for (const c of sky) {
+        const cx = ((c.o + t * (still ? 0 : c.v)) % (W + 40)) - 20, w = c.w + (tall ? 6 : 0);
+        x.fillStyle = 'rgba(255,255,255,.85)'; x.fillRect(Math.round(cx), c.y, w, 2); x.fillRect(Math.round(cx) + 3, c.y - 1, w - 6, 1); if (tall) { x.fillRect(Math.round(cx) + 5, c.y - 2, w - 12, 1); x.fillStyle = 'rgba(200,215,235,.6)'; x.fillRect(Math.round(cx) + 2, c.y + 2, w - 4, 1); }
+      }
+      if (tall && (Zn.id === 'meadow' || Zn.id === 'forest' || Zn.id === 'desert') && !still) {
+        x.fillStyle = Zn.id === 'desert' ? '#6b4430' : '#2e3550';
+        for (let i = 0; i < 3; i++) { const bx = Math.round(((t * 6 + i * 9 + (Math.floor(t / 40) % 3) * 30) % (W + 60)) - 30), by = Math.round(HZ * .38 + i * 4 + Math.sin(t + i) * 1.5), f = Math.floor(t * 4 + i) % 2;
+          x.fillRect(bx, by, 1, 1); x.fillRect(bx - 1, by - f, 1, 1); x.fillRect(bx + 1, by - f, 1, 1); x.fillRect(bx - 2, by - 1, 1, 1 - f || 1); x.fillRect(bx + 2, by - 1, 1, 1 - f || 1); }
+      }
+    }
+    function circ(cx, cy, r) { for (let yy = -r; yy <= r; yy++) { const h = Math.round(Math.sqrt(Math.max(0, r * r - yy * yy + r * .6))); x.fillRect(cx - h, cy + yy, h * 2 + 1, 1); } }
     function draw(now) {
       const dt = Math.max(0, Math.min(.05, (now - last) / 1000)); last = now;
       const t = Math.max(0, (now - t0) / 1000), still = reduce(), sp = (still || resting) ? 0 : mount.sp * (flying ? 1.3 : 1);
-      x.fillStyle = Zn.sky[0]; x.fillRect(0, 0, W, 12); x.fillStyle = Zn.sky[1]; x.fillRect(0, 12, W, 14); x.fillStyle = Zn.sky[2]; x.fillRect(0, 26, W, HZ - 26);
-      if (Zn.stars) { x.fillStyle = '#ffffff'; for (let i = 0; i < 22; i++) if ((i + Math.floor(t * 2)) % 7) x.fillRect((i * 53) % W, (i * 29) % 22, 1, 1); }
-      if (Zn.sun) { x.fillStyle = Zn.sun; x.fillRect(20, 6, 6, 6); x.fillRect(19, 7, 8, 4); x.fillRect(21, 5, 4, 8); }
-      if (Zn.moon) { x.fillStyle = Zn.moon; x.fillRect(22, 5, 5, 5); x.fillRect(21, 6, 7, 3); x.fillStyle = Zn.sky[0]; x.fillRect(24, 5, 3, 3); }
-      if (Zn.clouds) { x.fillStyle = 'rgba(255,255,255,.85)'; for (let i = 0; i < 3; i++) { const c = ((i * 47 + t * 2.2) % (W + 30)) - 15; x.fillRect(c, 6 + i * 5, 12, 2); x.fillRect(c + 3, 5 + i * 5, 6, 1); } }
+      drawSky(t, still);
       const seed = ZONES.indexOf(Zn) * 1.7;
       for (let xp = 0; xp < W; xp++) {
-        const fy = farY(xp, Zn.mt, seed); x.fillStyle = Zn.far; x.fillRect(xp, HZ - fy, 1, fy);
-        if (Zn.mt === 'peak' && fy > 11) { x.fillStyle = '#ffffff'; x.fillRect(xp, HZ - fy, 1, Math.min(3, fy - 10)); }
+        const f0 = farY(xp / KM, Zn.mt, seed), fy = Math.round(f0 * KM); x.fillStyle = Zn.far; x.fillRect(xp, HZ - fy, 1, fy);
+        if (Zn.mt === 'peak' && f0 > 11) { x.fillStyle = '#ffffff'; x.fillRect(xp, HZ - fy, 1, Math.round(Math.min(3, f0 - 10) * KM)); }
       }
       if (Zn.castle) {
-        x.fillStyle = Zn.far; [[-12, 4, 18], [-8, 16, 13], [9, 4, 18], [-3, 6, 20]].forEach(([a, w, h]) => x.fillRect(CX + a, HZ - h, w, h));
-        for (let i = 0; i < 4; i++) x.fillRect(CX - 8 + i * 4, HZ - 15, 2, 2);
-        x.fillStyle = '#ffd27a'; [[-11, HZ - 14], [10, HZ - 14], [-1, HZ - 16], [-5, HZ - 9], [5, HZ - 9]].forEach(([a, b]) => x.fillRect(CX + a, b, 1, 1));
+        const k = Math.round(KM), cf = (a, b, w, h) => x.fillRect(CX + a * k, HZ - b * k, w * k, h * k);
+        x.fillStyle = Zn.far; [[-12, 4, 18], [-8, 16, 13], [9, 4, 18], [-3, 6, 20]].forEach(([a, w, h]) => cf(a, h, w, h));
+        for (let i = 0; i < 4; i++) cf(-8 + i * 4, 15, 2, 2);
+        x.fillStyle = '#ffd27a'; [[-11, 14], [10, 14], [-1, 16], [-5, 9], [5, 9]].forEach(([a, b]) => cf(a, b, 1, 1));
       }
-      for (let xp = 0; xp < W; xp++) { const hy = 3 + 2 * Math.sin(xp * .13 + seed * 2); x.fillStyle = Zn.hill; x.fillRect(xp, HZ - hy, 1, hy); }
-      x.fillStyle = Zn.g; x.fillRect(0, HZ, W, H - HZ);
-      for (let y = HZ; y < H; y++) {
+      for (let xp = 0; xp < W; xp++) { const hy = Math.round((3 + 2 * Math.sin(xp * .13 / KM + seed * 2)) * KM); x.fillStyle = Zn.hill; x.fillRect(xp, HZ - hy, 1, hy); }
+      x.fillStyle = Zn.g; x.fillRect(0, HZ, W, CH - HZ);
+      for (let y = HZ; y < CH; y++) {
         const d = (y - HZ + 1) / (H - HZ), hw = 1 + 30 * d;
         x.fillStyle = Zn.p; x.fillRect(Math.round(CX - hw), y, Math.round(hw * 2), 1);
         x.fillStyle = Zn.edge; x.fillRect(Math.round(CX - hw) - 1, y, 1, 1); x.fillRect(Math.round(CX + hw), y, 1, 1);
       }
       for (const p of dets) {
         p.z -= sp * dt; if (p.z < .5) Object.assign(p, spawnD(true));
-        const d = 1 / p.z, y = Math.round(HZ + (H - HZ) * d), sx = Math.round(CX + p.X * d); if (y <= HZ + 1) continue;
+        const d = 1 / p.z, y = Math.round(HZ + (H - HZ) * d), sx = Math.round(CX + p.X * d); if (y <= HZ + 1 || y > CH + 8) continue;
         const s = Math.max(1, Math.round(d * 1.6)); x.fillStyle = p.path ? Zn.pd : Zn.gd;
         if (p.path) x.fillRect(sx, y - s, s + 1, s); else { x.fillRect(sx, y - s * 2, 1, s * 2); x.fillRect(sx + s, y - s * 2 + 1, 1, s * 2 - 1); x.fillRect(sx - s, y - s, 1, s); }
       }
@@ -244,7 +279,7 @@
         const d = 1 / p.z, y = HZ + (H - HZ) * d, sx = CX + p.X * d; if (y <= HZ + 1) return;
         sprite(SP[p.k], sx, y, d * SH[p.k], p.k === 'torch' && flick ? PC_FLICK : PC);
       });
-      if (Zn.flakes) { x.fillStyle = '#ffffff'; for (const f of flakes) { f.y += f.v * dt * (still ? 0 : 1); f.x += Math.sin(t + f.v) * dt * 3; if (f.y > H) { f.y = 0; f.x = rnd(0, W); } x.fillRect(Math.round(f.x), Math.round(f.y), 1, 1); } }
+      if (Zn.flakes) { x.fillStyle = '#ffffff'; for (const f of flakes) { f.y += f.v * dt * (still ? 0 : 1); f.x += Math.sin(t + f.v) * dt * 3; if (f.y > CH) { f.y = 0; f.x = rnd(0, W); } x.fillRect(Math.round(f.x), Math.round(f.y), 1, 1); } }
       if (resting) { drawRest(t, dt, still, now); return; }
       // hero (on foot or mounted, grounded or flying), built from race + job
       const M = mount, ps = 2, fly = flying, fi = still ? 1 : Math.abs(Math.floor(t * M.fps)) % 4;
@@ -352,7 +387,7 @@
         // steady position: ignores the jog bob, the side wobble and the flying float
         const top = J.hat ? -5 : R.style === 'cat' ? -2 : 0, liftB = fly ? 10 : 0;
         const baseY = onFoot ? H - 3 - body.rows.length * ps - liftB : (H - 3 - mh * ps - liftB) - (body.upper - 2) * ps;
-        const ax = (CX - 14 + 7 * ps) / W, ay = (baseY + top * ps - 5) / H;
+        const ax = (CX - 14 + 7 * ps) / W, ay = (baseY + top * ps - 5) / CH;
         if (Math.abs(ax - lastA[0]) > .001 || Math.abs(ay - lastA[1]) > .001) { lastA = [ax, ay]; onAnchor(ax, ay); } }
       embers = embers.filter(p => (p.life -= dt) > 0);
       for (const p of embers) { p.y += p.vy * dt; x.fillStyle = p.life > .5 ? '#ffd166' : '#ff7a2a'; x.fillRect(Math.round(p.x), Math.round(p.y), 1, 1); }
@@ -495,11 +530,12 @@
       }
       rParts = rParts.filter(p => (p.life -= dt) > 0);
       for (const p of rParts) { if (p.g) p.vy += 30 * dt; p.x += p.vx * dt; p.y += p.vy * dt; x.fillStyle = p.c; x.fillRect(Math.round(p.x), Math.round(p.y), p.s, p.s); }
-      if (onAnchor && pose) { const ax = (hx + 7 * ps) / W, ay = (pose.hy + (pose.top || 0) * ps + breathe - 5) / H; if (Math.abs(ax - lastA[0]) > .001 || Math.abs(ay - lastA[1]) > .001) { lastA = [ax, ay]; onAnchor(ax, ay); } }
+      if (onAnchor && pose) { const ax = (hx + 7 * ps) / W, ay = (pose.hy + (pose.top || 0) * ps + breathe - 5) / CH; if (Math.abs(ax - lastA[0]) > .001 || Math.abs(ay - lastA[1]) > .001) { lastA = [ax, ay]; onAnchor(ax, ay); } }
     }
     function loop(now) {
       if (!running) return;
-      if (resting && now - lastRestDraw < 110) { raf = requestAnimationFrame(loop); return; }
+      const gap = resting ? 110 : now - lastInput > 60000 ? 45 : 0;
+      if (gap && now - lastRestDraw < gap) { raf = requestAnimationFrame(loop); return; }
       lastRestDraw = now;
       try { draw(now); } catch (e) { if (window.console) console.error('QuestScene', e); }
       raf = requestAnimationFrame(loop);
