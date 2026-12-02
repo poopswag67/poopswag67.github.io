@@ -367,17 +367,19 @@
     const R_ = (a, b, w, h, c) => { x.fillStyle = c; x.fillRect(Math.round(a), Math.round(b), w, h); };
     const glyph = (g, a, b, c, sc) => { const m = GLYPH[g]; for (let r = 0; r < m.length; r++) for (let q = 0; q < m[r].length; q++) if (m[r][q] !== '.') R_(a + q * sc, b + r * sc, sc, sc, c); };
     const pick = (list, not) => { const o = list.filter(v => v !== not); return o[Math.floor(Math.random() * o.length)] || list[0]; };
-    function restInfo() { if (onRestInfo) { const z = ZONES.find(v => v.id === rSpot) || ZONES[0]; onRestInfo({ act: rAct, actName: ACT_NAMES[rAct], spot: rSpot, spotName: z.name }); } }
+    const SPOTS = () => ZONES.map(z => z.id).concat('home');
+    const spotZone = id => id === 'home' ? 'meadow' : id;
+    function restInfo() { if (onRestInfo) { const z = ZONES.find(v => v.id === rSpot) || ZONES[0]; onRestInfo({ act: rAct, actName: ACT_NAMES[rAct], spot: rSpot, spotName: rSpot === 'home' ? 'Home' : z.name }); } }
     function setRest(on, cfg) {
       if (cfg) restCfg = Object.assign({ act: 'auto', spot: 'auto' }, cfg);
       const was = resting, now = performance.now(); resting = !!on; rParts = [];
       if (resting) {
-        if (!was) { preRestZone = Zn.id; rSpot = restCfg.spot === 'auto' ? pick(ZONES.map(z => z.id), '') : restCfg.spot; rAct = restCfg.act === 'auto' ? pick(ACTS, '') : restCfg.act; rLastAct = rLastSpot = now; }
+        if (!was) { preRestZone = Zn.id; rSpot = restCfg.spot === 'auto' ? pick(SPOTS(), '') : restCfg.spot; rAct = restCfg.act === 'auto' ? pick(ACTS, '') : restCfg.act; rLastAct = rLastSpot = now; }
         else { if (restCfg.spot !== 'auto') rSpot = restCfg.spot; if (restCfg.act !== 'auto') rAct = restCfg.act; rLastAct = rLastSpot = now; }
-        setZone(rSpot); lastA = [-1, -1]; restInfo();
+        setZone(spotZone(rSpot)); lastA = [-1, -1]; restInfo();
       } else if (was) { setZone(preRestZone); lastA = [-1, -1]; }
     }
-    function waterCol() { return { meadow: '#4a8fd0', forest: '#3f7fae', desert: '#3fa0b8', snow: '#8fc3e0', castle: '#3a4a78' }[rSpot] || '#4a8fd0'; }
+    function waterCol() { return { home: '#4a8fd0', meadow: '#4a8fd0', forest: '#3f7fae', desert: '#3fa0b8', snow: '#8fc3e0', castle: '#3a4a78' }[rSpot] || '#4a8fd0'; }
     function pond(cx, cy, rx, ry) { for (let yy = -ry; yy <= ry; yy++) { const half = Math.round(Math.sqrt(Math.max(0, 1 - (yy / (ry + .5)) ** 2)) * rx); R_(cx - half, cy + yy, half * 2, 1, waterCol()); } R_(cx - rx * .4, cy - 1, rx * .5, 1, 'rgba(255,255,255,.45)'); R_(cx + rx * .1, cy + 1, rx * .3, 1, 'rgba(255,255,255,.3)'); }
     function fire(fx, fy, t) {
       R_(fx - 6, fy - 1, 12, 2, '#6b4a2b'); R_(fx - 4, fy - 2, 8, 1, '#8a5a2b');
@@ -387,7 +389,18 @@
     }
     function bigTree(tx, gy) { R_(tx - 2, gy - 26, 5, 26, '#6b4a2b'); x.fillStyle = '#3f8f3a'; for (let yy = -12; yy <= 12; yy++) { const half = Math.round(Math.sqrt(1 - (yy / 12.5) ** 2) * 15); x.fillRect(tx - half, gy - 38 + yy, half * 2, 1); } R_(tx - 8, gy - 44, 6, 3, '#62b34f'); }
     function decor(t, gy) {
-      if (rSpot === 'meadow') bigTree(CX - 52, gy);
+      if (rSpot === 'home') {
+        const hx0 = CX - 84, hw = 40, top = gy - 30;
+        R_(hx0, top, hw, 30, '#efe2c4'); R_(hx0, top, hw, 2, '#d8c49c'); for (let i = 0; i < 4; i++) R_(hx0 + 2 + i * 10, top + 2, 1, 28, '#d8c49c');
+        for (let r = 0; r < 14; r++) R_(hx0 - 4 + r, top - r, hw + 8 - r * 2, 1, r % 3 ? '#a8432f' : '#8c3524');
+        R_(hx0 + 28, top - 16, 5, 9, '#7a6a5a'); if (Math.random() < .2) rParts.push({ x: hx0 + 30, y: top - 18, vx: rnd(1, 3), vy: rnd(-6, -3), life: rnd(1, 1.6), c: 'rgba(230,230,240,.55)', s: 2 });
+        R_(hx0 + 16, gy - 14, 9, 14, '#7a4a24'); R_(hx0 + 22, gy - 8, 1, 2, '#e8b931');
+        R_(hx0 + 4, top + 8, 9, 8, '#5a3a20'); R_(hx0 + 5, top + 9, 7, 6, Math.floor(t * 2) % 7 ? '#ffd27a' : '#ffbf4d'); R_(hx0 + 8, top + 9, 1, 6, '#5a3a20');
+        R_(hx0 + 28, top + 8, 9, 8, '#5a3a20'); R_(hx0 + 29, top + 9, 7, 6, '#ffd27a');
+        R_(hx0 + 2, gy - 3, 10, 3, '#3f8f3a'); R_(hx0 + 3, gy - 5, 2, 2, '#ff7aa8'); R_(hx0 + 8, gy - 5, 2, 2, '#ffe066');
+        for (let i = 0; i < 6; i++) R_(hx0 + hw + 2 + i * 5, gy - 9, 2, 9, '#c9a46a'); R_(hx0 + hw + 2, gy - 7, 27, 1, '#c9a46a'); R_(hx0 + hw + 2, gy - 4, 27, 1, '#c9a46a');
+      }
+      else if (rSpot === 'meadow') bigTree(CX - 52, gy);
       else if (rSpot === 'forest') { R_(CX + 38, gy - 6, 26, 6, '#6b4a2b'); R_(CX + 38, gy - 6, 26, 1, '#8a5a2b'); R_(CX + 62, gy - 6, 2, 6, '#c9a46a'); sprite(SP.pine, CX - 52, gy, 4.5, PC); }
       else if (rSpot === 'desert') { for (let i = 0; i < 24; i++) R_(CX - 50 + Math.round(Math.sin(i / 8) * 3), gy - i, 3, 1, '#8a5a2b'); [[-1, -1], [1, -1], [-1, 0], [1, 0]].forEach(([dx, dy]) => { for (let i = 0; i < 9; i++) R_(CX - 49 + dx * i, gy - 24 + dy * 2 + Math.round(i * i / 14), 2, 2, '#4f8f45'); }); }
       else if (rSpot === 'snow') { pond(CX + 50, gy - 4, 16, 3); if (Math.random() < .25) rParts.push({ x: CX + 50 + rnd(-12, 12), y: gy - 6, vx: rnd(-2, 2), vy: rnd(-8, -4), life: rnd(.8, 1.4), c: 'rgba(255,255,255,.55)', s: 2 }); sprite(SP.spine, CX - 52, gy, 4.5, PC); }
@@ -396,7 +409,7 @@
     function drawRest(t, dt, still, now) {
       if (!still) {
         if (restCfg.act === 'auto' && now - rLastAct > 30000) { rAct = pick(ACTS, rAct); rLastAct = now; restInfo(); }
-        if (restCfg.spot === 'auto' && now - rLastSpot > 120000) { rSpot = pick(ZONES.map(z => z.id), rSpot); rLastSpot = now; setZone(rSpot); restInfo(); }
+        if (restCfg.spot === 'auto' && now - rLastSpot > 120000) { rSpot = pick(SPOTS(), rSpot); rLastSpot = now; setZone(spotZone(rSpot)); restInfo(); }
       }
       const R = RACES[look.race] || RACES.lala, J = JOBS[look.job] || JOBS.drk, ps = 2, gy = H - 4;
       const pal = Object.assign({ h: R.hair[0], H: R.hair[1], s: R.skin || HC.s, r: HC.r }, J.pal);
@@ -509,6 +522,7 @@
   window.QuestScene.RACES = RACES;
   window.QuestScene.JOBS = JOBS;
   window.QuestScene.cheerSVG = cheerSVG;
+  window.QuestScene.frontPx = frontPx;
   window.QuestScene.MINIONS = MINIONS;
   window.QuestScene.REST_ACTS = { campfire: 'Campfire', fish: 'Fishing', nap: 'Napping', read: 'Reading', cook: 'Cooking', garden: 'Gardening' };
   window.QuestScene.minionSVG = minionSVG;

@@ -1,0 +1,186 @@
+/* Quest Log housing: a cosy cutaway room with furniture slots and decor that grows with real progress.
+   Usage: const h = QuestHouse(canvas); h.update(model); h.pause(); h.resume();
+   model = { style, slots: { slot: itemId }, growth: { books, dummy, plant, desk }, trophies: n, look, minion, minions: [ids] } */
+(function () {
+  const W = 200, H = 112, FLOOR = 76;
+  const STYLES = {
+    cottage: { name: 'Cosy cottage', wall: '#d9c39a', wall2: '#cdb487', wains: '#8a5a2e', floor: '#9a6a3a', floor2: '#86592f', beam: '#5a3a20' },
+    manor: { name: 'Eorzean manor', wall: '#c9ced9', wall2: '#bcc3d0', wains: '#2f3f6b', floor: '#6b5a4a', floor2: '#5d4e40', beam: '#d9b86a' },
+    grove: { name: 'Moonlit grove', wall: '#3d3a6b', wall2: '#36335f', wains: '#2a6b6b', floor: '#4a4060', floor2: '#40375a', beam: '#9adbd0' },
+    tavern: { name: 'Tavern', wall: '#7a4a2e', wall2: '#6e4229', wains: '#3b2416', floor: '#5a3a24', floor2: '#4e321f', beam: '#2a1a10' }
+  };
+  // Everything that can sit in a slot. price: Gil; ach: earned by an achievement instead; grow: decor that grows by itself.
+  const SLOTS = { bed: 'Bed', table: 'Table', rug: 'Rug', light: 'Lighting', window: 'Window', wall: 'Wall art', corner: 'Corner', shelf: 'Shelf', desk: 'Desk', plant: 'Plant' };
+  const CATALOG = {
+    straw_bed: { slot: 'bed', name: 'Straw bed', price: 0 },
+    quilt_bed: { slot: 'bed', name: 'Patchwork quilt bed', price: 300 },
+    canopy_bed: { slot: 'bed', name: 'Canopy bed', price: 900 },
+    rough_table: { slot: 'table', name: 'Rough-hewn table', price: 0 },
+    round_table: { slot: 'table', name: 'Round oak table', price: 250 },
+    feast_table: { slot: 'table', name: 'Feast table', price: 700 },
+    woven_rug: { slot: 'rug', name: 'Woven rug', price: 150 },
+    grand_rug: { slot: 'rug', name: 'Grand carpet', price: 400 },
+    moon_rug: { slot: 'rug', name: 'Moon-silver rug', ach: 'fs25' },
+    candle: { slot: 'light', name: 'Candle', price: 0 },
+    lantern: { slot: 'light', name: 'Iron lantern', price: 200 },
+    chandelier: { slot: 'light', name: 'Crystal chandelier', price: 800 },
+    plain_window: { slot: 'window', name: 'Plain window', price: 0 },
+    arched_window: { slot: 'window', name: 'Arched window', price: 300 },
+    stained_window: { slot: 'window', name: 'Stained glass window', price: 900 },
+    painting: { slot: 'wall', name: 'Landscape painting', price: 200 },
+    tapestry: { slot: 'wall', name: 'Hunting tapestry', price: 450 },
+    raid_banner: { slot: 'wall', name: 'Raid banner', ach: 'b10' },
+    dummy: { slot: 'corner', name: 'Training dummy', price: 0, grow: 'dummy' },
+    armour_stand: { slot: 'corner', name: 'Armour stand', price: 350 },
+    bookshelf: { slot: 'shelf', name: 'Bookshelf', price: 0, grow: 'books' },
+    writing_desk: { slot: 'desk', name: 'Writing desk', price: 0, grow: 'desk' },
+    houseplant: { slot: 'plant', name: 'Houseplant', price: 0, grow: 'plant' }
+  };
+  const DEFAULT_SLOTS = { bed: 'straw_bed', table: 'rough_table', rug: '', light: 'candle', window: 'plain_window', wall: '', corner: 'dummy', shelf: 'bookshelf', desk: 'writing_desk', plant: 'houseplant' };
+
+  window.QuestHouse = function (canvas) {
+    const x = canvas.getContext('2d'); canvas.width = W; canvas.height = H; x.imageSmoothingEnabled = false;
+    let M = { style: 'cottage', slots: DEFAULT_SLOTS, growth: {}, trophies: 0, look: {}, minion: '', minions: [] };
+    let running = true, raf = 0, last = 0, t0 = performance.now(), heroX = 90, heroDir = 1, heroWait = 0, mnX = 140, mnDir = -1;
+    const R = (a, b, w, h, c) => { x.fillStyle = c; x.fillRect(Math.round(a), Math.round(b), w, h); };
+    const item = s => M.slots && M.slots[s];
+
+    function room(st) {
+      R(0, 0, W, FLOOR, st.wall);
+      for (let i = 0; i < W; i += 8) R(i, 6, 4, FLOOR - 22, st.wall2);
+      R(0, FLOOR - 16, W, 16, st.wains); R(0, FLOOR - 17, W, 1, 'rgba(255,255,255,.18)');
+      R(0, 0, W, 6, st.beam); R(0, 6, W, 1, 'rgba(0,0,0,.25)');
+      R(0, FLOOR, W, H - FLOOR, st.floor);
+      for (let r = FLOOR + 6; r < H; r += 7) R(0, r, W, 1, st.floor2);
+      for (let i = 0; i < 12; i++) R((i * 37 + (i % 2) * 15) % W, FLOOR + 1 + (i % 5) * 7, 1, 6, st.floor2);
+      R(0, FLOOR, W, 1, 'rgba(0,0,0,.3)');
+    }
+    function windowAt(t) {
+      const id = item('window'), wx = 82, wy = 14, ww = 30, wh = 28;
+      const sky = (() => { const h = new Date().getHours(); return h >= 20 || h < 6 ? ['#1e2550', '#2e3870'] : h >= 17 ? ['#e08a5a', '#f5c07a'] : ['#8fd0ff', '#c9ecff']; })();
+      if (id === 'arched_window') { R(wx - 2, wy - 6, ww + 4, wh + 8, '#5a3a20'); R(wx, wy - 4, ww, wh + 4, sky[0]); R(wx + 4, wy - 6, ww - 8, 2, '#5a3a20'); R(wx, wy + wh / 2, ww, wh / 2, sky[1]); }
+      else if (id === 'stained_window') { R(wx - 2, wy - 2, ww + 4, wh + 4, '#3b2a1a'); const c = ['#d94a4a', '#4a8fd0', '#e8b931', '#5fae6a', '#9a6ad0']; for (let a = 0; a < 5; a++) for (let b = 0; b < 4; b++) R(wx + a * 6, wy + b * 7, 6, 7, c[(a + b * 2) % 5]); for (let a = 1; a < 5; a++) R(wx + a * 6, wy, 1, wh, '#3b2a1a'); for (let b = 1; b < 4; b++) R(wx, wy + b * 7, ww, 1, '#3b2a1a'); x.fillStyle = 'rgba(255,240,200,.08)'; x.fillRect(wx - 10, FLOOR, ww + 20, 20); return; }
+      else { R(wx - 2, wy - 2, ww + 4, wh + 4, '#5a3a20'); R(wx, wy, ww, wh, sky[0]); R(wx, wy + wh / 2, ww, wh / 2, sky[1]); }
+      R(wx + ww / 2, wy - (id === 'arched_window' ? 4 : 0), 1, wh + (id === 'arched_window' ? 4 : 0), '#5a3a20'); R(wx, wy + wh / 2, ww, 1, '#5a3a20');
+      R(wx + 3, wy + 3, 6, 2, '#ffffff'); R(wx - 4, wy + wh + 2, ww + 8, 2, '#7a4a24');
+      x.fillStyle = 'rgba(255,250,220,.07)'; x.fillRect(wx - 6, FLOOR, ww + 12, 24);
+    }
+    function wallArt(t) {
+      const id = item('wall'), ax = 146;
+      if (id === 'painting') { R(ax - 2, 14, 30, 22, '#b8862f'); R(ax, 16, 26, 18, '#8fd0ff'); R(ax, 26, 26, 8, '#62b04f'); R(ax + 4, 22, 8, 4, '#7ab566'); R(ax + 18, 18, 4, 4, '#fff3b0'); }
+      else if (id === 'tapestry') { R(ax - 2, 10, 30, 2, '#5a3a20'); R(ax, 12, 26, 30, '#8e2a2a'); R(ax + 2, 14, 22, 26, '#a8432f'); R(ax + 9, 20, 8, 10, '#e8b931'); R(ax + 11, 18, 4, 14, '#e8b931'); for (let i = 0; i < 6; i++) R(ax + 1 + i * 4, 42, 2, 3, '#e8b931'); }
+      else if (id === 'raid_banner') { R(ax + 12, 8, 2, 40, '#5a3a20'); R(ax + 2, 10, 22, 28, '#2f3f6b'); R(ax + 2, 38, 11, 6, '#2f3f6b'); R(ax + 13, 38, 11, 4, '#2f3f6b'); R(ax + 8, 16, 10, 12, '#d9b86a'); R(ax + 12, 14, 2, 18, '#d9b86a'); }
+    }
+    function light(t) {
+      const id = item('light'), fl = Math.floor(t * 6) % 2;
+      if (id === 'chandelier') { R(99, 6, 1, 6, '#3b3f4f'); R(88, 12, 24, 2, '#d9b86a'); for (let i = 0; i < 5; i++) { R(89 + i * 5, 9, 1, 3, '#f3ede2'); R(89 + i * 5, 7 + fl, 1, 2, '#ffd27a'); R(89 + i * 5, 14, 1, 3, '#bfe8ff'); } x.fillStyle = 'rgba(255,220,150,.10)'; x.fillRect(60, 6, 80, 70); }
+      else if (id === 'lantern') { R(99, 6, 1, 8, '#3b3f4f'); R(95, 14, 9, 10, '#3b3f4f'); R(96, 15, 7, 8, fl ? '#ffd27a' : '#ffbf4d'); x.fillStyle = 'rgba(255,200,120,.09)'; x.fillRect(70, 10, 60, 60); }
+    }
+    function candle(t, cx, cy) { const fl = Math.floor(t * 7) % 2; R(cx, cy - 4, 2, 4, '#f3ede2'); R(cx, cy - 6 - fl, 2, 2, '#ffd27a'); R(cx, cy - 7 - fl, 1, 1, '#fff3c4'); x.fillStyle = 'rgba(255,200,120,.12)'; x.fillRect(cx - 10, cy - 16, 22, 18); }
+    function shelf() {
+      const sx = 4, top = 26, books = Math.min(24, M.growth.books | 0);
+      R(sx, top, 30, FLOOR - top + 4, '#6b4a2b'); R(sx + 2, top + 2, 26, FLOOR - top - 2, '#4a3220');
+      const cols = ['#8e2a2a', '#2f3f6b', '#3f7f4a', '#b8862f', '#6a3f8e', '#2a6b6b'];
+      for (let s = 0; s < 3; s++) {
+        const by = top + 2 + s * 16; R(sx + 2, by + 14, 26, 2, '#6b4a2b');
+        for (let b = 0; b < 8; b++) { const n = s * 8 + b; if (n >= books) break; const h = 9 + ((n * 7) % 4); R(sx + 3 + b * 3, by + 14 - h, 3, h, cols[(n * 5) % cols.length]); R(sx + 3 + b * 3, by + 16 - h, 3, 1, 'rgba(255,255,255,.25)'); }
+      }
+    }
+    function corner(t) {
+      const id = item('corner'), cx = 44;
+      if (id === 'armour_stand') {
+        const f = window.QuestScene && QuestScene.JOBS ? QuestScene.JOBS[(M.look && M.look.job) || 'drk'] : null, p = f ? f.pal : {}, main = p.a || p.c || '#8c96a8', hi = p.A || p.C || '#d3d9e4';
+        R(cx + 5, 34, 2, FLOOR - 34, '#5a3a20'); R(cx, FLOOR - 2, 12, 3, '#5a3a20'); R(cx + 1, 38, 10, 14, main); R(cx + 2, 40, 2, 4, hi); R(cx + 8, 40, 2, 4, hi); R(cx - 1, 38, 2, 6, main); R(cx + 11, 38, 2, 6, main); R(cx + 3, 30, 6, 7, main);
+        return;
+      }
+      const lvl = Math.min(4, M.growth.dummy | 0);
+      R(cx + 5, 44, 2, FLOOR - 44, '#7a4a24'); R(cx, FLOOR - 2, 12, 3, '#5a3a20');
+      R(cx + 1, 44, 10, 16, '#c9a46a'); R(cx - 3, 46, 18, 3, '#c9a46a'); R(cx + 3, 36, 6, 7, '#c9a46a');
+      R(cx + 1, 50, 10, 1, '#8a6a3a'); R(cx + 1, 55, 10, 1, '#8a6a3a');
+      const marks = [[cx + 3, 47, 3, 1], [cx + 6, 52, 1, 3], [cx + 2, 57, 4, 1], [cx + 4, 38, 2, 1], [cx + 8, 48, 1, 4], [cx - 2, 47, 2, 1], [cx + 9, 57, 2, 1], [cx + 5, 41, 1, 1]];
+      for (let i = 0; i < lvl * 2; i++) { const [a, b, w, h] = marks[i]; R(a, b, w, h, '#6b4a2b'); }
+      if (lvl >= 3) { R(cx + 4, 58, 4, 2, '#c9a46a'); R(cx + 5, 60, 2, 3, '#e8d8b0'); }
+      if (lvl >= 4) { R(cx + 9, 36, 2, 2, '#d94a4a'); }
+    }
+    function desk(t) {
+      const dx = 60, lvl = Math.min(4, M.growth.desk | 0);
+      R(dx, FLOOR - 16, 22, 3, '#7a4a24'); R(dx + 1, FLOOR - 13, 2, 13, '#6b4a2b'); R(dx + 19, FLOOR - 13, 2, 13, '#6b4a2b'); R(dx + 1, FLOOR - 13, 20, 5, '#6b4a2b');
+      R(dx + 23, FLOOR - 14, 2, 14, '#6b4a2b'); R(dx + 22, FLOOR - 8, 6, 2, '#7a4a24');
+      R(dx + 3, FLOOR - 18, 6, 2, '#f3ede2'); R(dx + 16, FLOOR - 20, 1, 4, '#3b2a1a'); R(dx + 15, FLOOR - 17, 3, 1, '#2f3f6b');
+      if (lvl >= 1) { R(dx + 3, FLOOR - 20, 6, 2, '#ece4cf'); }
+      if (lvl >= 2) { R(dx + 3, FLOOR - 23, 6, 3, '#f3ede2'); R(dx + 10, FLOOR - 18, 4, 2, '#e8b931'); }
+      if (lvl >= 3) { R(dx + 10, FLOOR - 21, 4, 3, '#e8b931'); R(dx + 18, FLOOR - 19, 3, 3, '#8e2a2a'); }
+      if (lvl >= 4) { R(dx + 3, FLOOR - 27, 6, 4, '#ece4cf'); R(dx + 10, FLOOR - 24, 4, 3, '#ffd27a'); }
+      if (item('light') === 'candle') candle(t, dx + 12, FLOOR - 16);
+    }
+    function table() {
+      const id = item('table'), tx = 100;
+      if (id === 'round_table') { R(tx, FLOOR - 12, 24, 3, '#9a6a3a'); R(tx + 2, FLOOR - 13, 20, 1, '#b07a44'); R(tx + 11, FLOOR - 9, 2, 9, '#7a4a24'); R(tx + 6, FLOOR - 1, 12, 2, '#7a4a24'); R(tx + 4, FLOOR - 15, 4, 3, '#f3ede2'); R(tx + 15, FLOOR - 16, 3, 4, '#d94a4a'); }
+      else if (id === 'feast_table') { R(tx - 6, FLOOR - 12, 36, 3, '#7a4a24'); R(tx - 6, FLOOR - 9, 36, 2, '#8e2a2a'); R(tx - 4, FLOOR - 7, 2, 7, '#5a3a20'); R(tx + 26, FLOOR - 7, 2, 7, '#5a3a20'); R(tx, FLOOR - 16, 6, 4, '#c9773a'); R(tx + 10, FLOOR - 15, 5, 3, '#e8b931'); R(tx + 19, FLOOR - 17, 3, 5, '#5fae6a'); R(tx + 24, FLOOR - 15, 3, 3, '#ff7a2a'); }
+      else { R(tx, FLOOR - 11, 22, 3, '#8a5a2b'); R(tx + 1, FLOOR - 8, 2, 8, '#6b4a2b'); R(tx + 19, FLOOR - 8, 2, 8, '#6b4a2b'); R(tx + 6, FLOOR - 14, 4, 3, '#c9a46a'); }
+    }
+    function rug() {
+      const id = item('rug'), rx = 72, ry = FLOOR + 14;
+      if (id === 'woven_rug') { R(rx, ry, 64, 10, '#b8862f'); for (let i = 0; i < 8; i++) R(rx + 2 + i * 8, ry + 2, 4, 6, '#8e2a2a'); R(rx, ry, 64, 1, '#d9b86a'); R(rx, ry + 9, 64, 1, '#d9b86a'); }
+      else if (id === 'grand_rug') { R(rx - 6, ry - 2, 76, 14, '#2f3f6b'); R(rx - 3, ry, 70, 10, '#8e2a2a'); R(rx + 24, ry + 2, 16, 6, '#d9b86a'); R(rx + 28, ry + 3, 8, 4, '#2f3f6b'); }
+      else if (id === 'moon_rug') { R(rx, ry, 64, 10, '#3d3a6b'); for (let i = 0; i < 10; i++) R(rx + 3 + i * 6, ry + 2 + (i % 3) * 2, 1, 1, '#dfe6ff'); R(rx + 28, ry + 2, 8, 6, '#c9d2ff'); R(rx + 31, ry + 2, 5, 5, '#3d3a6b'); }
+    }
+    function plant(t) {
+      const lvl = Math.min(4, M.growth.plant | 0), px = 128, sway = Math.floor(t * 1.5) % 2;
+      R(px, FLOOR - 8, 10, 8, '#a8543a'); R(px - 1, FLOOR - 9, 12, 2, '#c2664a');
+      const leaves = [[4, 3], [2, 5], [7, 6], [3, 9], [6, 11], [4, 14], [1, 13], [8, 16], [5, 19]];
+      R(px + 4, FLOOR - 10 - lvl * 4, 2, lvl * 4 + 2, '#3f8f3a');
+      for (let i = 0; i < Math.min(leaves.length, 2 + lvl * 2); i++) { const [a, b] = leaves[i]; R(px + a - 2 + (b > 8 ? sway : 0), FLOOR - 9 - b, 4, 2, i % 2 ? '#62b34f' : '#4e9a3e'); }
+      if (lvl >= 4) { R(px + 3, FLOOR - 31, 4, 3, '#ff7aa8'); R(px + 4, FLOOR - 30, 2, 1, '#ffe066'); }
+    }
+    function bed() {
+      const id = item('bed'), bx = 150;
+      if (id === 'canopy_bed') { R(bx - 2, FLOOR - 40, 2, 40, '#5a3a20'); R(bx + 44, FLOOR - 40, 2, 40, '#5a3a20'); R(bx - 2, FLOOR - 42, 48, 3, '#5a3a20'); R(bx, FLOOR - 39, 44, 6, '#8e2a2a'); R(bx, FLOOR - 33, 4, 20, '#a8432f'); R(bx + 40, FLOOR - 33, 4, 20, '#a8432f'); }
+      R(bx, FLOOR - 12, 44, 8, '#6b4a2b'); R(bx, FLOOR - 4, 3, 4, '#5a3a20'); R(bx + 41, FLOOR - 4, 3, 4, '#5a3a20'); R(bx - 1, FLOOR - 22, 4, 18, '#6b4a2b');
+      if (id === 'quilt_bed' || id === 'canopy_bed') { const c = ['#d94a4a', '#e8b931', '#4a8fd0', '#5fae6a']; for (let i = 0; i < 9; i++) for (let j = 0; j < 2; j++) R(bx + 10 + i * 4, FLOOR - 17 + j * 3, 4, 3, c[(i + j) % 4]); R(bx + 3, FLOOR - 17, 8, 5, '#f3ede2'); }
+      else { R(bx + 3, FLOOR - 16, 40, 4, '#d8c49c'); R(bx + 3, FLOOR - 17, 8, 4, '#f3ede2'); R(bx + 14, FLOOR - 15, 28, 3, '#a8836a'); }
+    }
+    function trophies() {
+      const n = Math.min(8, M.trophies | 0); if (!n) return;
+      for (let i = 0; i < n; i++) { const a = 40 + (i % 4) * 9, b = 12 + Math.floor(i / 4) * 10; R(a, b, 7, 8, '#6b4a2b'); R(a + 1, b + 1, 5, 6, i % 3 === 0 ? '#e8b931' : i % 3 === 1 ? '#c8cfdb' : '#c2774a'); R(a + 3, b + 2, 1, 3, '#6b4a2b'); }
+    }
+    function minionBeds() {
+      const list = (M.minions || []).slice(0, 6);
+      list.forEach((id, i) => { const a = 6 + i * 11, b = H - 7; R(a, b, 10, 4, ['#8e2a2a', '#2f3f6b', '#5fae6a', '#b8862f', '#6a3f8e', '#2a6b6b'][i % 6]); R(a + 1, b - 1, 8, 1, '#f3ede2'); });
+    }
+    function hero(t, dt) {
+      if (!window.QuestScene || !QuestScene.frontPx) return;
+      if (heroWait > 0) heroWait -= dt; else { heroX += heroDir * dt * 10; if (heroX > 118 || heroX < 72) { heroDir *= -1; heroWait = 2 + Math.random() * 3; } }
+      const f = QuestScene.frontPx(M.look || {}, false), ps = 2, hy = FLOOR + 20 - f.rows * ps + (heroWait > 0 ? 0 : (Math.floor(t * 6) % 2));
+      R(heroX - 2, FLOOR + 19, 30, 3, 'rgba(0,0,0,.18)');
+      for (const [a, b, c] of f.px) R(heroX + a * ps, hy + b * ps, ps, ps, c);
+    }
+    function minion(t, dt) {
+      const MN = window.QuestScene && QuestScene.MINIONS && QuestScene.MINIONS[M.minion]; if (!MN) return;
+      mnX += mnDir * dt * 6; if (mnX > 170 || mnX < 130) mnDir *= -1;
+      const hop = MN.float ? Math.round(Math.sin(t * 2) * 2) - 6 : -Math.round(Math.abs(Math.sin(t * 5)) * 2), ps = 2, h = MN.rows.length;
+      for (let r = 0; r < h; r++) for (let c = 0; c < MN.rows[r].length; c++) { const col = MN.pal[MN.rows[r][c]]; if (col) R(mnX + c * ps, FLOOR + 22 - h * ps + hop + r * ps, ps, ps, col); }
+    }
+    function draw(now) {
+      const dt = Math.min(.2, Math.max(0, (now - last) / 1000)); last = now; const t = (now - t0) / 1000;
+      const st = STYLES[M.style] || STYLES.cottage;
+      room(st); windowAt(t); wallArt(t); trophies(); light(t); shelf(); corner(t); desk(t); plant(t); bed(); table(); rug(); minionBeds();
+      hero(t, dt); minion(t, dt);
+    }
+    function loop(now) {
+      if (!running) return;
+      if (now - last >= 110) { try { draw(now); } catch (e) { if (window.console) console.error('QuestHouse', e); } }
+      raf = requestAnimationFrame(loop);
+    }
+    last = performance.now() - 200; raf = requestAnimationFrame(loop);
+    return {
+      update(m) { M = Object.assign({}, M, m || {}); M.slots = Object.assign({}, DEFAULT_SLOTS, (m && m.slots) || {}); },
+      pause() { running = false; cancelAnimationFrame(raf); },
+      resume() { if (running) return; running = true; last = performance.now() - 200; raf = requestAnimationFrame(loop); }
+    };
+  };
+  window.QuestHouse.STYLES = STYLES;
+  window.QuestHouse.SLOTS = SLOTS;
+  window.QuestHouse.CATALOG = CATALOG;
+  window.QuestHouse.DEFAULT_SLOTS = DEFAULT_SLOTS;
+})();
