@@ -66,9 +66,14 @@
   function frontPx(look, thumb) {
     const R = RACES[look && look.race] || RACES.lala, J = JOBS[look && look.job] || JOBS.drk;
     const pal = Object.assign({ H: R.hair[1], h: R.hair[0], s: R.skin || '#f2c7a5', e: R.eye || '#1d1530', p: '#f3a0a0', m: '#b0505a', r: '#ff5d73' }, J.pal, HAT_PAL);
-    const head = ['....HHHHHH....', '..HHhhhhhhHH..', '.HhhhhhhhhhhH.', '.HhhhhhhhhhhH.', '.HhhsssssshhH.', '.HhsesssseshH.', '.HhspssssmpshH', '..HhsssssshH..'];
-    const body = J.tabard ? ['...aaaaaaaa...', '..aaARRRRAaa..', '..aaaRRRRaaa..', '...bbbbbbbb...', '...ll....ll...', '...kk....kk...'] : J.main === 'a' ? ['...aaaaaaaa...', '..aaAaaaaAaa..', '..aaaaaaaaaa..', '...bbbbbbbb...', '...ll....ll...', '...kk....kk...']
-      : ['...cccccccc...', '..ccCccccCcc..', '..cccccccccc..', '...cttttttc...', '..cccccccccc..', '..tttttttttt..', '...kk....kk...'];
+    // face: eyes two pixels tall, blush either side, mouth centred; every row mirrors left to right
+    const head = ['....HHHHHH....', '..HHhhhhhhHH..', '.HhhhhhhhhhhH.', '.HhhhhhhhhhhH.', '.HhhsssssshhH.', '.HhsesssseshH.', '.HhpessssephH.', '..HhssmmsshH..'];
+    // same height as the back view: race height adds torso and leg rows, legs are three rows like the back
+    const t = R.tall | 0, rep = (r, n) => Array(n).fill(r);
+    const body = J.main === 'a'
+      ? (J.tabard ? ['...aaaaaaaa...', '..aaARRRRAaa..', '..aaaRRRRaaa..'].concat(rep('..aaaRRRRaaa..', t)) : ['...aaaaaaaa...', '..aaAaaaaAaa..', '..aaaaaaaaaa..'].concat(rep('..aaaaaaaaaa..', t)))
+          .concat(['...bbbbbbbb...', '...ll....ll...'], rep('...ll....ll...', t), ['...ll....ll...', '...kk....kk...'])
+      : ['...cccccccc...', '..ccCccccCcc..', '..cccccccccc..'].concat(rep('..cccccccccc..', t), ['...cttttttc...', '...cccccccc...', '...cccccccc...'], rep('...cccccccc...', t), ['..cccccccccc..', '..tttttttttt..', '...kk....kk...']);
     const out = [], px = (x, y, c) => { if (c) out.push([x, y, c]); };
     if (R.style === 'twintails') { for (let i = 0; i < 6; i++) { px(-1, 3 + i, i > 4 ? pal.H : pal.h); px(0, 3 + i, pal.H); px(14, 3 + i, i > 4 ? pal.H : pal.h); px(13, 3 + i, pal.H); } }
     if (R.style === 'long') { for (let i = 0; i < 7; i++) { px(1, 4 + i, pal.H); px(12, 4 + i, pal.H); px(2, 4 + i, pal.h); px(11, 4 + i, pal.h); } }
@@ -82,11 +87,11 @@
     px(1, 9, sl); px(1, 10, sl); px(1, 11, sk);
     if (thumb) { px(12, 9, sl); px(13, 8, sl); px(14, 7, sk); px(15, 7, sk); px(14, 6, sk); px(14, 5, sk); }
     else { px(12, 9, sl); px(12, 10, sl); px(12, 11, sk); }
-    return { px: out, rows: head.length + body.length, legs: J.main === 'a' ? 2 : 1, pal };
+    return { px: out, rows: head.length + body.length, legs: J.main === 'a' ? 3 + t : 1, pal };
   }
   function cheerSVG(look) {
     const f = frontPx(look, true);
-    return { viewBox: '-4 -7 21 22', svg: f.px.map(([x, y, c]) => '<rect x="' + x + '" y="' + y + '" width="1.02" height="1.02" fill="' + c + '"/>').join('') };
+    return { viewBox: '-4 -7 21 ' + (f.rows + 8), svg: f.px.map(([x, y, c]) => '<rect x="' + x + '" y="' + y + '" width="1.02" height="1.02" fill="' + c + '"/>').join('') };
   }
 
   // ---- minions: tiny companions that tag along beside the hero ----
@@ -589,10 +594,6 @@
       if (react && heroTop) {
         const k = t - react.t, [hcx, hty] = heroTop;
         if (k < 1.4) bubble(hcx, hty - (k < .5 ? jumpY(t) : 0), react.emo, t);
-        if (k < .35 && react.kind === 'slash' && !resting) {
-          const ax = hcx + 10, ay = hty + 22; for (let i = 0; i <= 10; i++) { const a = -2.2 + i * .26 * Math.min(1, k / .2), r = 15; x.fillStyle = i > 7 ? '#ffffff' : 'rgba(255,255,255,.7)'; x.fillRect(Math.round(ax + Math.cos(a) * r), Math.round(ay + Math.sin(a) * r), 2, 2); }
-        }
-        if (k < .05 && !react.done) { react.done = 1; if (react.kind === 'leaf') burst(hcx + 12, hty - 4, ['#7fd18b', '#bfe8c4', '#ffffff'], 14, 22); else if (react.kind !== 'slash') burst(hcx + 12, hty - 4, ['#ffd166', '#ff7a2a', '#fff3c4'], 16, 26); if (react.big) burst(hcx, hty + 10, ['#ffd166', '#ffffff', '#8fd0ff'], 18, 30); }
       }
       if (shoot) { shoot.life -= dt; shoot.x += shoot.vx * dt; shoot.y += shoot.vy * dt; if (shoot.life <= 0) shoot = null; else { x.fillStyle = '#ffffff'; x.fillRect(Math.round(shoot.x), Math.round(shoot.y), 2, 2); for (let i = 1; i < 8; i++) { x.fillStyle = 'rgba(255,255,255,' + (.6 - i * .07).toFixed(2) + ')'; x.fillRect(Math.round(shoot.x - shoot.vx * i * .012), Math.round(shoot.y - shoot.vy * i * .012), 1, 1); } } }
       fxp = fxp.filter(p => (p.life -= dt) > 0);

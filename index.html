@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-title" content="Quest Log">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Lato:wght@400;700;900&family=Pixelify+Sans:wght@500;700&family=Nunito:wght@400;600;800&family=Marcellus+SC&family=Alegreya+Sans:wght@400;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Lato:wght@400;700;900&family=Pixelify+Sans:wght@500;700&family=Nunito:wght@400;600;800&family=Marcellus+SC&family=Alegreya+Sans:wght@400;700;800&family=Fredoka:wght@500;600;700&family=Cormorant+Garamond:wght@500;600;700&family=EB+Garamond:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: an MMO menu: calm, gilded, readable
    IDEA: a JRPG status screen + quest board + achievements wall for real life
@@ -646,6 +646,146 @@ html,body,button,a,label,select,input,canvas,[data-act]{touch-action:manipulatio
 .hsay{margin:4px 0 8px;color:#fff;font:500 14px/1.4 var(--fb)}
 .funt{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media(max-width:760px){.funt{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Adventure and Housing don't scroll: the page stays put and only the panels inside scroll */
+html:has(body.onadv),html:has(body.onhouse),body.onadv,body.onhouse{overflow:hidden;overscroll-behavior:none;height:100%}
+.adv .stage,.hbox{touch-action:none;overscroll-behavior:none}
+.trbody,.hpanel{touch-action:pan-y;overscroll-behavior:contain}
+.adv .srow select,.hpanel button,.tracker button,.adv .hud button{touch-action:manipulation}
+/* Duty List sits on the left, under the character panel */
+.tracker{left:12px;right:auto;top:calc(12px + var(--hudh,96px) + 8px)}
+@media(max-width:760px){.tracker{left:8px;right:auto;top:calc(8px + var(--hudh,96px) + 8px)}}
+
+/* ---- Theme: Harvest (cosy farm) ---- */
+:root[data-skin=harvest]{--fh:"Fredoka","Nunito",system-ui,sans-serif;--fb:"Nunito",system-ui,sans-serif;
+--bg:light-dark(#a9cf7c,#18211a);--panel:light-dark(#fff7e3,#2b241b);--panel2:light-dark(#fbedcc,#352c20);--edge:#8a5a2e;--line:light-dark(#8a5a2e,#9a6a38);--rule:light-dark(#ecd9ae,#43382a);
+--ink:light-dark(#4a2e14,#f3e6cc);--mute:light-dark(#7a5a38,#bba98a);--track:light-dark(#ecdcb8,#1d1812);--title:light-dark(#6b3f18,#ffd98a);
+--btn:#f0b44c;--btnh:#ffc964;--sel:#7cc45a;--xp:#5fb544;--coral:#e0644a;--gold:#f2c14e;
+--win:0 4px 0 light-dark(#6b4423,#0c0906),0 10px 22px rgba(40,25,5,.25);--btnsh:0 3px 0 #8a5a2e}
+[data-skin=harvest] body{background:radial-gradient(circle at 12px 12px,light-dark(rgba(255,255,255,.22),rgba(255,255,255,.04)) 2px,transparent 3px) 0 0/26px 26px,var(--bg)}
+[data-skin=harvest] .panel{border:3px solid var(--line);border-radius:14px}
+[data-skin=harvest] .panel>.sh,[data-skin=harvest] .sheet>.sh{background:repeating-linear-gradient(180deg,#c98b4c 0 9px,#bd7f42 9px 10px);border-bottom:3px solid var(--line)}
+[data-skin=harvest] h2{font-weight:600;letter-spacing:.02em;color:#fff6dc;text-shadow:0 2px 0 #6b4423}
+[data-skin=harvest] .panel>.sh .note,[data-skin=harvest] .panel>.sh .gil{color:#fff6dc}
+[data-skin=harvest] button{background:linear-gradient(#ffd98a,#f0b44c);color:#5a3412;border:2px solid #8a5a2e;border-radius:12px;font:700 14px/1 var(--fh);box-shadow:0 3px 0 #8a5a2e}
+[data-skin=harvest] button:hover{background:linear-gradient(#ffe5a8,#f7c25e);border-color:#6b4423}
+[data-skin=harvest] button:active{transform:translateY(2px);box-shadow:0 1px 0 #8a5a2e}
+[data-skin=harvest] .fold{background:#fff6dc;border-radius:50%;box-shadow:0 2px 0 #6b4423}
+[data-skin=harvest] .tab[aria-selected=true],[data-skin=harvest] .nav button[aria-current=page]{background:linear-gradient(#9ad874,#6cb64a);color:#fff;border-color:#3f7f2a;box-shadow:0 3px 0 #3f7f2a;text-shadow:0 1px 0 #3f7f2a}
+[data-skin=harvest] input,[data-skin=harvest] select,[data-skin=harvest] textarea{border-radius:10px;border:2px solid light-dark(#d9bf8a,#5a4630);background:light-dark(#fffdf4,#1d1812)}
+[data-skin=harvest] .chk{border-radius:8px;border:2px solid #8a5a2e;background:light-dark(#fffdf4,#1d1812);box-shadow:none}
+[data-skin=harvest] .done .chk{background:#7cc45a;color:#fff;border-color:#3f7f2a}
+[data-skin=harvest] .bar{border:2px solid #8a5a2e;background:light-dark(#f3e3bf,#1d1812);border-radius:999px}
+[data-skin=harvest] .bar i{background:linear-gradient(#9ad874,#5fb544);border-radius:999px}
+[data-skin=harvest] .arc .bar i,[data-skin=harvest] .a .bar i{background:linear-gradient(#ffd98a,#f0a93a)}
+[data-skin=harvest] .meta div,[data-skin=harvest] .sumtiles div,[data-skin=harvest] .arc,[data-skin=harvest] .a,[data-skin=harvest] .syncbox,[data-skin=harvest] .qrn,[data-skin=harvest] .qrstar,[data-skin=harvest] .qrtiles div{border-radius:12px;border:2px solid light-dark(#ecd9ae,#43382a);background:var(--panel2)}
+[data-skin=harvest] .a.got{background:light-dark(#e6f5d6,#24301d);border-color:#7cc45a}
+[data-skin=harvest] .a svg,[data-skin=harvest] .hl svg{color:#e0644a}
+[data-skin=harvest] .clear{background:none;border-top:2px dashed var(--line);border-bottom:2px dashed var(--line);color:var(--title);font-family:var(--fh)}
+[data-skin=harvest] .toast{background:#fff7e3;color:#4a2e14;border:3px solid #8a5a2e;border-radius:14px;font:700 15px var(--fh);box-shadow:0 4px 0 #6b4423}
+[data-skin=harvest] .toast.gold{background:linear-gradient(#ffe7a8,#f6c75a);color:#4a2e14;border-color:#8a5a2e}
+[data-skin=harvest] .timer{background:#6b4423;color:#fff6dc;border-top:3px solid #4a2e14}
+[data-skin=harvest] .timer button{background:linear-gradient(#9ad874,#6cb64a);color:#fff;border-color:#3f7f2a}
+[data-skin=harvest] .timer button.x{background:none;color:#fff6dc;border-color:#fff6dc;box-shadow:none}
+[data-skin=harvest] .lvlup .px{font:600 16px var(--fh);letter-spacing:.1em;color:var(--mute)}
+[data-skin=harvest] .lvlup h3{font:700 50px var(--fh);color:#5fb544;text-shadow:0 3px 0 #3f7f2a;letter-spacing:.02em}
+[data-skin=harvest] .glass{background:rgba(255,247,227,.92);color:#4a2e14;border:3px solid #8a5a2e;border-radius:14px;backdrop-filter:none}
+[data-skin=harvest] .glass *{color:inherit}
+[data-skin=harvest] .adv .hud .xpline,[data-skin=harvest] .adv .chips,[data-skin=harvest] .tq small,[data-skin=harvest] .hlist small,[data-skin=harvest] .hnote{color:#7a5a38}
+[data-skin=harvest] .adv .hud .rank,[data-skin=harvest] .tq .tn,[data-skin=harvest] .hlist b,[data-skin=harvest] .hsay{color:#4a2e14}
+[data-skin=harvest] .adv .chips span{background:#fbedcc;border-color:#ecd9ae;border-radius:8px}
+[data-skin=harvest] .adv .chips b,[data-skin=harvest] .trtog b,[data-skin=harvest] .tq .tx,[data-skin=harvest] .trmore,[data-skin=harvest] .hph h3,[data-skin=harvest] .hlist .tag,[data-skin=harvest] .hpanel .lnk,[data-skin=harvest] .hhud .gil{color:#8a5a2e!important}
+[data-skin=harvest] .trtog,[data-skin=harvest] .hpx{color:#4a2e14!important}
+[data-skin=harvest] .trchev{border-top-color:#8a5a2e}
+[data-skin=harvest] .trhead,[data-skin=harvest] .tq{border-color:#ecd9ae}
+[data-skin=harvest] .srow .zname,[data-skin=harvest] .srow>button,[data-skin=harvest] .srow .restctl select{background:#fbedcc;border:2px solid #d9bf8a;color:#4a2e14;border-radius:10px;box-shadow:none}
+[data-skin=harvest] .srow>button[aria-pressed=true],[data-skin=harvest] .hstyles button[aria-pressed=true],[data-skin=harvest] .hbtns button[aria-pressed=true]{background:#7cc45a;color:#fff;border-color:#3f7f2a}
+[data-skin=harvest] .hbtns button,[data-skin=harvest] .hbtns button:hover,[data-skin=harvest] .hbtns button:focus{background:#fff7e3;color:#4a2e14;border:3px solid #8a5a2e}
+[data-skin=harvest] .huse{background:linear-gradient(#9ad874,#6cb64a)!important;color:#fff!important;border-color:#3f7f2a!important}
+[data-skin=harvest] .adv .hud .badge,[data-skin=harvest] .badge{background:#e0644a;color:#fff;border:3px solid #8a5a2e;border-radius:12px;font-family:var(--fh)}
+[data-skin=harvest] .adv .hud .badge b{color:#fff}
+[data-skin=harvest] .adv .hud .bar.big{background:#f3e3bf;border:2px solid #8a5a2e}
+[data-skin=harvest] .adv .stage,[data-skin=harvest] .hbox{border:3px solid #8a5a2e;border-radius:14px;overflow:hidden}
+[data-skin=harvest] .zbanner{background:#fff7e3;color:#4a2e14;border:3px solid #8a5a2e;border-radius:14px;font:700 17px var(--fh)}
+[data-skin=harvest] .nameplate{font-family:var(--fh);font-weight:600;color:#fff;text-shadow:0 2px 0 #4a2e14,0 0 2px #4a2e14}
+[data-skin=harvest] .nameplate small{color:#ffd98a}
+[data-skin=harvest] .nav{background:light-dark(#8fbf62,#141b14)}
+[data-skin=harvest] .cheer .bubble{background:#fff7e3;color:#4a2e14;border:3px solid #8a5a2e;border-radius:12px;font:700 15px var(--fh)}
+[data-skin=harvest] .stat .sn{border-radius:8px;border:2px solid rgba(0,0,0,.25)}
+[data-skin=harvest] .lv{border-radius:10px}
+[data-skin=harvest] .dfbtn{background:linear-gradient(#9ad874,#6cb64a);color:#fff;border-color:#3f7f2a;box-shadow:0 3px 0 #3f7f2a}
+[data-skin=harvest] .subh,[data-skin=harvest] .arc h3,[data-skin=harvest] .big,[data-skin=harvest] .ed h3,[data-skin=harvest] .syncbox h3{font-family:var(--fh);font-weight:600;color:var(--title)}
+[data-skin=harvest] .modal{background:rgba(40,25,5,.45)}
+[data-skin=harvest] .qrcal i.on{background:#7cc45a}
+
+/* ---- Theme: Ashen (grim dark fantasy) ---- */
+:root[data-skin=ashen]{color-scheme:dark;--fh:"Cormorant Garamond","EB Garamond",Georgia,serif;--fb:"EB Garamond",Georgia,serif;
+--bg:#070605;--panel:#12100d;--panel2:#1a1712;--edge:#6e5a3a;--line:#4e4029;--rule:#262017;
+--ink:#d8d1c2;--mute:#8f8775;--track:#0b0a08;--title:#dcc89a;
+--btn:transparent;--btnh:rgba(220,200,154,.06);--sel:rgba(220,200,154,.12);--xp:#c9a24e;--coral:#8e2b22;--gold:#dcc89a;
+--win:0 0 0 1px #000,0 18px 40px rgba(0,0,0,.7),inset 0 0 60px rgba(0,0,0,.6);--btnsh:none}
+[data-skin=ashen] body{font-size:17.5px;background:radial-gradient(ellipse at 50% -10%,#1a1510 0%,#070605 60%)}
+[data-skin=ashen] .panel{border:1px solid var(--line);border-radius:0;background:linear-gradient(#14110d,#0e0c0a)}
+[data-skin=ashen] .panel>.sh,[data-skin=ashen] .sheet>.sh{background:none;border-bottom:0;position:relative}
+[data-skin=ashen] .panel>.sh:after,[data-skin=ashen] .sheet>.sh:after{content:'';position:absolute;left:8%;right:8%;bottom:0;height:1px;background:linear-gradient(90deg,transparent,#8a7448,transparent)}
+[data-skin=ashen] h2{font-weight:600;text-transform:uppercase;letter-spacing:.16em;font-size:clamp(17px,2.2vw,20px);color:var(--title);text-shadow:0 0 12px rgba(220,200,154,.15)}
+[data-skin=ashen] button{background:rgba(255,255,255,.015);color:#dcc89a;border:1px solid #5e4d31;border-radius:0;font:600 15px/1 var(--fh);letter-spacing:.1em;text-transform:uppercase;box-shadow:none;transition:box-shadow .2s,border-color .2s,background .2s}
+[data-skin=ashen] button:hover{background:rgba(220,200,154,.06);border-color:#b39a68;box-shadow:0 0 12px rgba(230,180,100,.18)}
+[data-skin=ashen] .fold{border-radius:0;background:none}
+[data-skin=ashen] .tab[aria-selected=true],[data-skin=ashen] .nav button[aria-current=page]{background:linear-gradient(rgba(220,200,154,.16),rgba(220,200,154,.04));color:#f0e2bd;border-color:#b39a68;box-shadow:0 0 14px rgba(230,180,100,.15)}
+[data-skin=ashen] input,[data-skin=ashen] select,[data-skin=ashen] textarea{border-radius:0;border:1px solid #3a3020;background:#0a0908;color:#d8d1c2}
+[data-skin=ashen] .chk{border-radius:0;border:1px solid #6e5a3a;background:#0a0908}
+[data-skin=ashen] .done .chk{background:#b39a68;color:#0a0908;border-color:#dcc89a;box-shadow:0 0 10px rgba(230,180,100,.35)}
+[data-skin=ashen] .bar{height:10px;border:1px solid #2e261a;background:#0a0908;border-radius:0}
+[data-skin=ashen] .bar.big{height:12px}
+[data-skin=ashen] .bar i{border-radius:0;background:linear-gradient(90deg,#6b4e1c,#e0b25a);box-shadow:0 0 8px rgba(224,178,90,.35)}
+[data-skin=ashen] .arc .bar i,[data-skin=ashen] .a .bar i{background:linear-gradient(90deg,#5a1610,#b3362a)}
+[data-skin=ashen] .meta div,[data-skin=ashen] .sumtiles div,[data-skin=ashen] .arc,[data-skin=ashen] .a,[data-skin=ashen] .syncbox,[data-skin=ashen] .qrn,[data-skin=ashen] .qrstar,[data-skin=ashen] .qrtiles div{border-radius:0;border:1px solid #2e261a;background:#0f0d0a}
+[data-skin=ashen] .meta b,[data-skin=ashen] .sumtiles b{font-family:var(--fh);font-weight:600}
+[data-skin=ashen] .a.got{background:#16130d;border-color:#8a7448}
+[data-skin=ashen] .a svg,[data-skin=ashen] .hl svg{color:#e0b25a}
+[data-skin=ashen] .clear{background:none;border:0;color:#dcc89a;font:600 17px var(--fh);letter-spacing:.14em;text-transform:uppercase}
+[data-skin=ashen] .toast{background:linear-gradient(90deg,transparent,rgba(0,0,0,.88) 15%,rgba(0,0,0,.88) 85%,transparent);color:#e8dcc0;border:0;border-top:1px solid #6e5a3a;border-bottom:1px solid #6e5a3a;border-radius:0;font:600 17px var(--fh);letter-spacing:.08em;box-shadow:none}
+[data-skin=ashen] .toast.gold{color:#f0c86a;text-shadow:0 0 10px rgba(240,200,106,.5)}
+[data-skin=ashen] .timer{background:#050404;color:#d8d1c2;border-top:1px solid #4e4029}
+[data-skin=ashen] .timer button{background:rgba(220,200,154,.1);color:#f0e2bd;border-color:#b39a68}
+[data-skin=ashen] .modal{background:rgba(0,0,0,.78)}
+[data-skin=ashen] .lvlup .px{font:600 15px var(--fh);letter-spacing:.3em;color:#8f8775}
+[data-skin=ashen] .lvlup h3{font:600 clamp(30px,6vw,48px) var(--fh);color:#e8c46a;letter-spacing:.12em;text-shadow:0 0 24px rgba(232,196,106,.55),0 0 2px #000}
+[data-skin=ashen] .glass{background:rgba(6,5,4,.8);border:1px solid #4e4029;border-radius:0;color:#d8d1c2}
+[data-skin=ashen] .adv .hud .rank,[data-skin=ashen] .trtog,[data-skin=ashen] .hph h3{font-family:var(--fh);letter-spacing:.08em;text-transform:uppercase}
+[data-skin=ashen] .srow .zname,[data-skin=ashen] .srow>button,[data-skin=ashen] .srow .restctl select{border-radius:0;background:rgba(255,255,255,.03);border-color:#4e4029}
+[data-skin=ashen] .srow>button[aria-pressed=true],[data-skin=ashen] .hstyles button[aria-pressed=true],[data-skin=ashen] .hbtns button[aria-pressed=true]{background:rgba(220,200,154,.85);color:#0a0908;border-color:#dcc89a}
+[data-skin=ashen] .hbtns button,[data-skin=ashen] .hbtns button:hover,[data-skin=ashen] .hbtns button:focus{background:rgba(6,5,4,.8);color:#dcc89a;border:1px solid #6e5a3a;font-family:var(--fh);letter-spacing:.08em;text-transform:uppercase}
+[data-skin=ashen] .huse{background:rgba(220,200,154,.85)!important;color:#0a0908!important}
+[data-skin=ashen] .adv .hud .badge,[data-skin=ashen] .badge{background:#0a0908;color:#dcc89a;border:1px solid #8a7448;border-radius:0;font-family:var(--fh)}
+[data-skin=ashen] .adv .hud .badge b{color:#f0e2bd;font-family:var(--fh)}
+[data-skin=ashen] .adv .chips span{border-radius:0;background:rgba(255,255,255,.03);border-color:#2e261a}
+[data-skin=ashen] .adv .stage,[data-skin=ashen] .hbox{border:1px solid #4e4029}
+[data-skin=ashen] .adv .stage:after{content:'';position:absolute;inset:0;pointer-events:none;z-index:2;background:radial-gradient(ellipse at 50% 55%,transparent 55%,rgba(0,0,0,.55) 100%)}
+[data-skin=ashen] .zbanner{background:none;border:0;border-top:1px solid #8a7448;border-bottom:1px solid #8a7448;border-radius:0;color:#e8dcc0;font:600 clamp(18px,3vw,26px) var(--fh);letter-spacing:.16em;text-transform:uppercase;text-shadow:0 0 12px rgba(0,0,0,.9),0 0 2px #000}
+[data-skin=ashen] .nameplate{font-family:var(--fh);font-weight:600;letter-spacing:.06em;color:#e8dcc0}
+[data-skin=ashen] .nameplate small{color:#c9a24e}
+[data-skin=ashen] .nav{background:#070605}
+[data-skin=ashen] .nav button{text-transform:none;letter-spacing:.04em}
+[data-skin=ashen] .cheer .bubble{background:#0a0908;color:#e8dcc0;border:1px solid #8a7448;border-radius:0;font:600 16px var(--fh);letter-spacing:.06em}
+[data-skin=ashen] .stat .sn{border-radius:0;border:1px solid #000;text-shadow:none}
+[data-skin=ashen] .lv{border-radius:0}
+[data-skin=ashen] .dfbtn{border-color:#8a7448}
+[data-skin=ashen] .subh,[data-skin=ashen] .arc h3,[data-skin=ashen] .big,[data-skin=ashen] .ed h3,[data-skin=ashen] .syncbox h3{font-family:var(--fh);font-weight:600;letter-spacing:.06em;color:var(--title)}
+[data-skin=ashen] .qrcal i.on{background:#c9a24e;box-shadow:0 0 4px rgba(224,178,90,.5)}
+[data-skin=ashen] .ftext{font-family:var(--fh);letter-spacing:.06em}
+[data-skin=ashen] .ftext.num.l0{color:#f0c86a}
+
+/* theme fit-and-finish: tab labels and the Duty List header stay on one line */
+[data-skin=ashen] .nav button,[data-skin=harvest] .nav button{letter-spacing:0;text-transform:none;font-family:var(--fb);font-weight:700}
+@media(max-width:760px){[data-skin=ashen] .nav button,[data-skin=harvest] .nav button{font-size:10px}.tracker{width:min(300px,80%)}}
+.trhead{flex-wrap:nowrap}
+.trtog{min-width:0}
+.trtog span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.trtog b{white-space:nowrap;flex:none}
+.trdf{white-space:nowrap;flex:none}
+[data-skin=ashen] .trdf{font-size:11px!important;letter-spacing:.04em}
 </style>
 </head>
 <body>
@@ -782,7 +922,7 @@ html,body,button,a,label,select,input,canvas,[data-act]{touch-action:manipulatio
       </div>
     </div>
     <div class="row" style="margin:0 0 14px"><label class="l" for="name" style="margin:0">Character name</label><input id="name" maxlength="24" autocomplete="off" style="width:auto;flex:1 1 220px"></div>
-    <div class="row" style="margin:0 0 14px"><label class="l" for="skin" style="margin:0">Theme</label><select id="skin" style="width:auto;flex:1 1 220px"><option value="ff">Eorzea (FF14-style)</option><option value="wow">Azeroth (WoW-style)</option><option value="pixel">Classic pixel</option></select></div>
+    <div class="row" style="margin:0 0 14px"><label class="l" for="skin" style="margin:0">Theme</label><select id="skin" style="width:auto;flex:1 1 220px"><option value="ff">Eorzea (FF14-style)</option><option value="wow">Azeroth (WoW-style)</option><option value="pixel">Classic pixel</option><option value="harvest">Harvest (cosy farm)</option><option value="ashen">Ashen (dark fantasy)</option></select></div>
     <label class="row" style="margin:0 0 14px;font-weight:700"><input type="checkbox" id="cheeron" style="width:22px;min-height:22px;margin:0"> Cheer when I complete a quest</label>
     <div class="ren" id="ren"></div>
     <div class="row">
@@ -831,8 +971,8 @@ html,body,button,a,label,select,input,canvas,[data-act]{touch-action:manipulatio
   <div class="row" id="e_delc" hidden><span>Delete this quest?</span><button type="button" id="e_dely" class="danger">Yes, delete</button></div>
 </form></div>
 
-<script src="scene.js?v=12"></script>
-<script src="house.js?v=3"></script>
+<script src="scene.js?v=13"></script>
+<script src="house.js?v=4"></script>
 <script>
 {
 const K='questlog2-save';
@@ -868,7 +1008,17 @@ const TERMS={
   scenario:'Story arcs',playtime:'Time played',coffers:'Loot table',summary:'Summary',config:'Settings',achievements:'Achievements',
   xp:'XP',cur:'GOLD',done:'Quest done',bossDone:'Boss down',lvlup:'LEVEL UP!',lvl:a=>`You reached level ${a}! `,ach:n=>`Achievement: ${n}`,
   loot:t=>`Loot claimed: ${t}`,lootUp:'Loot unlocked: ',statUp:(n,l)=>`${n} reached Lv ${l}`,undo:'Undone',housing:'My house',money:'Coins',shop:'Shop',focus:'Focus',focusQ:'What was this for?',focusEnd:'Done',rest:'Rest at camp',restStop:'Back to questing',resting:'Resting',restDone:m=>`${m} min of rest logged.`,dc:'Sync: ',fly:'Fly',land:'Land',summon:'Mount: ',df:'Pick for me',dfReady:'Quest ready!',dfGo:'Go',dfNo:'Not now',dfRe:'Another',dfBonus:'Pick bonus',rested:'Rest bonus',minions:'Pets',newMinion:'New pet: ',noMinion:'No pet',
-  ph:{today:'New daily quest…',daily:'New daily quest…',weekly:'New weekly quest…',main:'New story arc…',side:'New side quest…',boss:'New boss…'}}};
+  ph:{today:'New daily quest…',daily:'New daily quest…',weekly:'New weekly quest…',main:'New story arc…',side:'New side quest…',boss:'New boss…'}},
+ harvest:{character:'Farmer',journal:'Chore Board',today:"Today's Chores",daily:'Daily Chores',weekly:'Weekly Jobs',main:'Big Projects',side:'Odd Jobs',boss:'Festivals',bossOne:'Festival',
+  scenario:'Big Projects',playtime:'Time on the Farm',coffers:'Harvest Basket',summary:'Almanac',config:'Settings',achievements:'Ribbons',
+  xp:'Growth',cur:'COIN',done:'Chore done',bossDone:'Festival won!',lvlup:'LEVEL UP!',lvl:a=>`You're now level ${a}. `,ach:n=>`You earned a ribbon: “${n}”.`,
+  loot:t=>`From the basket: ${t}.`,lootUp:'Basket unlocked: ',statUp:(n,l)=>`${n} grew to level ${l}.`,undo:'Chore undone',housing:'Farmhouse',money:'Coins',shop:'General store',focus:'Focus session',focusQ:'Which project was this for?',focusEnd:'Done',rest:'Take a break',restStop:'Back to work',resting:'On a break',restDone:m=>`Lovely break. ${m} min of rest logged.`,dc:'Synced: ',fly:'Take flight',land:'Land',summon:'Ride: ',df:'Help Wanted',dfReady:'Someone needs a hand!',dfGo:'Help out',dfNo:'Not now',dfRe:'Ask again',dfBonus:'Helping hand bonus',rested:'Well rested',minions:'Critters',newMinion:'New critter: ',noMinion:'No critter',
+  ph:{today:'New daily chore…',daily:'New daily chore…',weekly:'New weekly job…',main:'New big project…',side:'New odd job…',boss:'New festival…'}},
+ ashen:{character:'Status',journal:'Journal',today:'Vows',daily:'Daily Vows',weekly:'Weekly Pilgrimage',main:'The Path',side:'Side Quests',boss:'Bosses',bossOne:'Boss',
+  scenario:'The Path',playtime:'Time Played',coffers:'Spoils',summary:'Chronicle',config:'System',achievements:'Achievements',
+  xp:'Souls',cur:'RUNE',done:'Vow fulfilled',bossDone:'Great foe felled',lvlup:'STRENGTH RETURNS',lvl:a=>`You are now level ${a}. `,ach:n=>`Achievement: ${n}`,
+  loot:t=>`Item found: ${t}.`,lootUp:'Spoils unlocked: ',statUp:(n,l)=>`${n} rises to ${l}.`,undo:'Vow broken',housing:'Hearth',money:'Runes',shop:'Merchant',focus:'Focus session',focusQ:'Which path was this for?',focusEnd:'End',rest:'Rest at the bonfire',restStop:'Leave the bonfire',resting:'Resting at the bonfire',restDone:m=>`Your flame is rekindled. ${m} min of rest logged.`,dc:'Realm: ',fly:'Take flight',land:'Land',summon:'Summon: ',df:'Summoning Pool',dfReady:'You have been summoned',dfGo:'Answer',dfNo:'Decline',dfRe:'Wait again',dfBonus:'Summoning bonus',rested:'Kindled',minions:'Spirits',newMinion:'New spirit: ',noMinion:'No spirit',
+  ph:{today:'New daily vow…',daily:'New daily vow…',weekly:'New weekly pilgrimage…',main:'New path…',side:'New side quest…',boss:'New boss…'}},};
 const skin=()=>TERMS[(S&&S.prefs&&TERMS[S.prefs.theme])?S.prefs.theme:'ff'];
 const T=k=>skin()[k];
 const playWords=m=>{m=Math.max(0,Math.round(m));const d=Math.floor(m/1440),h=Math.floor(m%1440/60),n=m%60,pl=(v,w)=>v+' '+w+(v===1?'':'s');return (d?pl(d,'day')+', ':'')+(d||h?pl(h,'hour')+', ':'')+pl(n,'minute')};
@@ -1587,7 +1737,10 @@ function renderDuty(){
 $('#trtog').onclick=()=>{trMin=!trMin;try{localStorage.setItem(TRK,trMin?'min':'')}catch(e){}renderDuty()};
 $('#trmore').onclick=()=>{trAll=!trAll;renderDuty()};
 $('#dfbtn2').onclick=dutyFinder;
-const PAGES=[['adventure',()=>'Adventure','sword'],['journal',()=>T('journal'),'book'],['character',()=>T('character'),'shield'],['housing',()=>T('housing'),'house'],['records',()=>'Records','chart']];
+// short tab names where a theme's full name is too long for the tab bar
+const NAVSHORT={harvest:{journal:'Chores',housing:'Farm'},pixel:{journal:'Quests'},wow:{character:'Character'}};
+const navT=k=>(NAVSHORT[S.prefs.theme]||{})[k]||T(k);
+const PAGES=[['adventure',()=>'Adventure','sword'],['journal',()=>navT('journal'),'book'],['character',()=>navT('character'),'shield'],['housing',()=>navT('housing'),'house'],['records',()=>'Records','chart']];
 (function buildPages(){
  const nav=$('#nav');let after=nav;
  const mk=id=>{const d=document.createElement('div');d.className='page';d.dataset.page=id;after.parentNode.insertBefore(d,after.nextSibling);after=d;return d};
