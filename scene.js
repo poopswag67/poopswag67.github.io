@@ -343,6 +343,7 @@
         if (fly && !MN.float) { x.fillStyle = '#ffffff'; x.fillRect(bx - mp, by + (fl ? 0 : mp), mp, mp); x.fillRect(bx + mrw * mp, by + (fl ? 0 : mp), mp, mp); }
       }
       const turned = !!(react && react.turn && t - react.t < 1.8);
+      const sleeve = pal[J.main], armL = leg === 'A' ? 1 : 2;
       if (fly && onFoot) wings(P, -2, 15, 8);
       if (!turned) {
       const tailY = up ? 1 : 0, sway = fly ? (Math.floor(t * 3) % 2 ? -1 : 0) : (leg === 'A' ? -1 : leg === 'B' ? 1 : 0);
@@ -373,7 +374,6 @@
       if (J.hat) HAT.forEach((r, i) => { for (let c = 0; c < 14; c++) { const ch = r[c]; if (ch !== '.') P(c, i - 5, HAT_PAL[ch]); } });
       if (R.ears === 'long') LONG_EARS.forEach(([a, b], i) => { P(a, b, i > 3 ? R.skinTip : pal.s); P(13 - a, b, i > 3 ? R.skinTip : pal.s); });
       if (R.style === 'cat') [[3, 0], [4, 0], [3, -1], [4, -1], [3, -2], [9, 0], [10, 0], [9, -1], [10, -1], [10, -2]].forEach(([a, b], i) => P(a, b, i === 2 || i === 4 || i === 6 || i === 9 ? pal.H : pal.h));
-      const sleeve = pal[J.main], armL = leg === 'A' ? 1 : 2;
       for (let i = 0; i < armL; i++) P(3, 11 + i, i === armL - 1 ? pal.s : sleeve);
       }
       if (!onFoot) {
