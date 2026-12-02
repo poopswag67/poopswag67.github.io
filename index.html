@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Quest Log v2</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#16112a">
@@ -571,6 +571,81 @@ body.onadv .wrap{padding-bottom:0}
  body:has(#fbar.on) .adv .ctl,body:has(#fbar.on) .adv .zname{bottom:calc(8px + var(--fbh,64px))}
 }
 @media(min-width:761px){body:has(#fbar.on) .adv .ctl,body:has(#fbar.on) .adv .zname{bottom:calc(12px + var(--fbh,64px))}}
+
+/* Adventure: everything sits at the top; the character panel and Duty List can each shrink to a tab */
+.adv .hud{grid-template-columns:auto minmax(0,1fr)}
+.adv .hud .chips{grid-column:1/-1;grid-row:auto}
+.hudtog{display:flex;align-items:center;gap:8px;width:100%;background:none!important;border:0!important;box-shadow:none!important;padding:0;min-height:0;color:inherit!important;text-align:left}
+.hudtog .rank{flex:0 1 auto}
+.hudtog .trchev{flex:none}
+.adv .hud.min .trchev{transform:rotate(180deg);margin-top:-4px}
+.adv .hud.min{width:auto;max-width:min(260px,calc(100% - 24px));grid-template-columns:auto minmax(110px,1fr)}
+.adv .hud.min .xpline,.adv .hud.min .chips,.adv .hud.min .srow{display:none}
+.adv .hud.min .badge{grid-row:1/3}
+.srow{grid-column:1/-1;display:flex;gap:6px;align-items:center;min-width:0}
+.srow .zname{position:relative;inset:auto;left:auto;bottom:auto;flex:1 1 auto;min-width:0;max-width:none;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);padding:0 10px;height:36px;display:flex;align-items:center;gap:6px;font:600 13px var(--fb);color:#f4efe2;cursor:pointer}
+.srow .zname span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.srow .zname:after{content:'';border:4px solid transparent;border-top-color:#e8d29c;margin-top:4px;flex:none;margin-left:auto}
+.srow .zname select{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;font-size:16px}
+.srow .restctl{position:static;display:flex;gap:6px;flex:1 1 auto;min-width:0;max-width:none;padding:0;background:none;border:0}
+.srow .restctl[hidden]{display:none}
+.srow .restctl select{flex:1 1 0;min-width:0;width:auto;height:36px;min-height:0;font-size:13px;padding:2px 6px;background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.2)}
+.srow .restctl option,.srow .zname option{color:#111;background:#fff}
+.srow>button{flex:none;width:38px;height:36px;min-height:0;padding:0;display:grid;place-items:center;box-shadow:none;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:#f4efe2}
+.srow>button svg{width:18px;height:18px}
+.srow>button[aria-pressed=true]{background:rgba(232,210,156,.9);color:#1d1530;border-color:#e8d29c}
+[data-skin=ff] .srow .zname,[data-skin=ff] .srow>button{border-radius:5px}
+body.onadv.resting .srow .zname{display:none}
+@media(max-width:760px){
+ .adv .hud{grid-template-columns:auto minmax(0,1fr) auto}
+ .adv .hud .chips{grid-column:3;grid-row:1/3}
+ .adv .hud .srow{grid-row:auto}
+ .adv .hud.min{grid-template-columns:auto minmax(110px,1fr)}
+}
+
+/* quest counts */
+.qn{font:700 12px var(--fb);color:var(--mute);margin-left:6px;white-space:nowrap}
+.qn.m1{color:#c2774a}.qn.m2{color:#9aa6bd}.qn.m3{color:#d4a72c}.qn.m4{color:#6fc3d9}.qn.m5{color:#c86fe0}
+.qrec{margin:2px 0 14px}
+.qrnone{margin:0;color:var(--mute);font-size:14px}
+.qrtop{display:flex;gap:10px;align-items:stretch;margin-bottom:8px}
+.qrn{display:grid;place-items:center;padding:6px 14px;border:1px solid var(--rule);background:var(--panel2)}
+.qrn b{font:700 28px/1 var(--fb);color:var(--title)}.qrn small{font-size:11px;color:var(--mute)}
+.qrstar{flex:1 1 auto;display:grid;align-content:center;padding:6px 12px;border:1px solid var(--rule);background:var(--panel2);font:700 15px var(--fb)}
+.qrstar small{font-weight:500;font-size:12px;color:var(--mute)}
+.qrstar.m1{color:#c2774a}.qrstar.m2{color:#8a96ad}.qrstar.m3{color:#c99a1f}.qrstar.m4{color:#3fa3bf}.qrstar.m5{color:#a94fc4}
+.qrtiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:10px}
+.qrtiles div{padding:5px 9px;border:1px solid var(--rule);background:var(--panel2)}
+.qrtiles small{display:block;font-size:11px;color:var(--mute);font-weight:700}.qrtiles b{font:700 15px var(--fb)}
+.qrcal{display:grid;grid-template-columns:repeat(12,13px);grid-template-rows:repeat(7,13px);gap:3px}
+.qrcal i{width:13px;height:13px;background:var(--track);display:block}
+.qrcal i.on{background:var(--gold,#d4a72c)}.qrcal i.f{opacity:.25}
+.qrcap{display:block;margin-top:4px;color:var(--mute);font-size:11px}
+[data-skin=ff] .qrn,[data-skin=ff] .qrstar,[data-skin=ff] .qrtiles div{border-radius:6px}
+[data-skin=ff] .qrcal i{border-radius:2px}
+.most{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.most li{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px}
+.most .mt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.most .mb{height:8px;background:var(--track);display:block;position:relative}
+.most .mb i{position:absolute;inset:0 auto 0 0}
+.most b{font:700 13px var(--fb)}
+.most li.empty{display:block;color:var(--mute)}
+
+/* no zooming: stop double-tap zoom on quick taps, and keep form fields at 16px so phones don't zoom into them */
+html,body,button,a,label,select,input,canvas,[data-act]{touch-action:manipulation}
+@media(max-width:760px){input,select,textarea{font-size:16px!important}}
+
+/* interactions */
+.ftext{position:absolute;z-index:4;transform:translate(-50%,-100%);pointer-events:none;white-space:nowrap;font:800 16px var(--fb);color:#fff;text-shadow:0 0 2px #000,0 1px 2px #000,1px 0 1px #000,-1px 0 1px #000;animation:ftup 1.8s ease-out forwards;opacity:0}
+.ftext.num.l0{color:#9fe0ff}.ftext.num.l1{color:#ffe27a}
+.ftext.find{font-size:14px;color:#fff3b0}
+@keyframes ftup{0%{opacity:0;transform:translate(-50%,-80%)}12%{opacity:1}70%{opacity:1}100%{opacity:0;transform:translate(-50%,-260%)}}
+@media(prefers-reduced-motion:reduce){.ftext{animation-duration:.01s}}
+#scene{cursor:pointer}
+.huse{display:block;width:100%;margin:2px 0 8px;min-height:32px;font-size:13px;background:rgba(232,210,156,.92)!important;color:#1d1530!important;border-color:#e8d29c!important;box-shadow:none}
+.hsay{margin:4px 0 8px;color:#fff;font:500 14px/1.4 var(--fb)}
+.funt{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:760px){.funt{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -593,9 +668,16 @@ body.onadv .wrap{padding-bottom:0}
     <div class="hud glass">
       <div class="badge px">LV<b id="lv">1</b></div>
       <div class="hudtx">
-        <div class="rank" id="rank">Novice</div>
+        <button class="hudtog" id="hudtog" aria-expanded="true" aria-label="Show or hide character panel"><span class="rank" id="rank">Novice</span><i class="trchev"></i></button>
         <div class="bar big"><i id="xpbar" style="width:0"></i><b class="restbar" id="restbar"></b></div>
         <div class="xpline"><span id="xptext">0 / 100 XP</span><span class="restt" id="restt" hidden></span><span id="tonext"></span></div>
+      </div>
+      <div class="srow">
+        <label class="zname" id="znamewrap"><span id="zname"></span><select id="szone" aria-label="Choose zone"></select></label>
+        <div class="restctl" id="restctl" hidden><select id="ract" aria-label="Rest activity"></select><select id="rspot" aria-label="Rest location"></select></div>
+        <button id="sfly" aria-pressed="false" aria-label="Take flight"></button>
+        <button id="srest" aria-pressed="false" aria-label="Retire to Sanctuary"></button>
+        <button id="shide" aria-pressed="false" aria-label="Pause scene"></button>
       </div>
       <div class="chips"><span>Day <b id="day">1</b></span><span>Streak <b id="streak">0 days</b></span><span><b id="played">0h 0m</b> played</span><span class="restchip"><span data-t="resting">Resting</span> <b id="zclock">0:00</b></span></div>
     </div>
@@ -604,13 +686,6 @@ body.onadv .wrap{padding-bottom:0}
       <div class="trbody"><ul id="duty"></ul><button class="trmore" id="trmore" hidden></button></div>
     </aside>
     <div class="zbanner" id="zbanner" role="status"></div>
-    <div class="restctl glass" id="restctl" hidden><select id="ract" aria-label="Rest activity"></select><select id="rspot" aria-label="Rest location"></select></div>
-    <label class="zname glass" id="znamewrap"><span id="zname"></span><select id="szone" aria-label="Choose zone"></select></label>
-    <div class="ctl">
-      <button id="sfly" class="glass" aria-pressed="false" aria-label="Take flight"></button>
-      <button id="srest" class="glass" aria-pressed="false" aria-label="Retire to Sanctuary"></button>
-      <button id="shide" class="glass" aria-pressed="false" aria-label="Pause scene"></button>
-    </div>
   </div>
   <div hidden><span id="shields"></span><span id="achc"></span><select id="srace" aria-label="Race"></select><select id="sjob" aria-label="Job"></select><select id="smount" aria-label="Mount"></select><select id="sminion" aria-label="Minion"></select><div class="stats" id="stats"></div><div id="dutydone"></div></div>
 </div>
@@ -678,6 +753,10 @@ body.onadv .wrap{padding-bottom:0}
     <div><h3 class="subh">Highlights</h3><ul class="hl" id="sumhl"></ul></div>
     <div><h3 class="subh">Play time by stat</h3><div class="split" id="sumsplit"></div></div>
   </div>
+  <h3 class="subh" style="margin-top:18px">Just for fun</h3>
+  <div class="sumtiles funt" id="sumfun"></div>
+  <h3 class="subh" style="margin-top:18px">Most done</h3>
+  <ol class="most" id="summost"></ol>
   <h3 class="subh" style="margin-top:18px">Quests done</h3>
   <div id="sumdone"></div>
 </section>
@@ -742,6 +821,7 @@ body.onadv .wrap{padding-bottom:0}
 </div></div>
 <div class="modal" id="edm" role="dialog" aria-modal="true" aria-labelledby="eh"><form class="panel ed" id="edf">
   <h3 id="eh">Edit quest</h3>
+  <div class="qrec" id="e_rec"></div>
   <div><label class="l" for="e_t">Quest</label><input id="e_t" maxlength="80" required></div>
   <div class="two"><div><label class="l" for="e_type">Type</label><select id="e_type"></select></div><div><label class="l" for="e_stat">Stat</label><select id="e_stat"></select></div></div>
   <div class="two"><div><label class="l" for="e_xp">XP</label><input id="e_xp" type="number" min="1" max="999"></div><div><label class="l" for="e_min">Minutes</label><input id="e_min" type="number" min="0" max="600"></div></div>
@@ -751,8 +831,8 @@ body.onadv .wrap{padding-bottom:0}
   <div class="row" id="e_delc" hidden><span>Delete this quest?</span><button type="button" id="e_dely" class="danger">Yes, delete</button></div>
 </form></div>
 
-<script src="scene.js?v=10"></script>
-<script src="house.js?v=2"></script>
+<script src="scene.js?v=11"></script>
+<script src="house.js?v=3"></script>
 <script>
 {
 const K='questlog2-save';
@@ -821,6 +901,8 @@ function norm(d){
  d.stats=(d.stats&&d.stats.length?d.stats:f.stats).map(s=>Object.assign({min:0,xp:0},s,s.short==='GOLD'?{short:'GIL'}:{}));
  d.quests=(d.quests||[]).map(x=>Object.assign({min:PRESET[x.type]?PRESET[x.type][1]:0,link:null,why:'',cx:0,ch:0,lm:0},x));
  if(d.cnt.q==null)d.cnt.q=d.log.length;
+ d.fun=Object.assign({hero:0,pet:0,find:0,sky:0,wish:0,home:0,play:0,use:0,visit:0,letter:0,vday:null,lday:null,ln:0,wday:null},d.fun||{});d.home.fx=Object.assign({curtains:false,lightOff:false},d.home.fx||{});
+ d.quests.forEach(x=>{if(x.n==null){const L=d.log.filter(e=>e.q===x.id);x.n=L.length;x.tm=L.reduce((a,e)=>a+(e.m|0),0);x.tx=L.reduce((a,e)=>a+(e.xp|0),0);x.f=L.length?Math.min(...L.map(e=>e.at)):null}});
  return d;
 }
 let S=null;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
@@ -841,6 +923,8 @@ const CLOCK='<svg width="18" height="18" viewBox="0 0 7 7" shape-rendering="cris
 
 // achievements
 const stLv=()=>S.stats.map(s=>slvl(s.xp).l);
+const MILES=[10,25,50,100,365],MILE_NAMES=['Bronze','Silver','Gold','Platinum','Mythic'];
+const mileOf=n=>{let t=0;MILES.forEach((m,i)=>{if(n>=m)t=i+1});return t};
 const ACH=[
  ['q1','First steps','Complete your first quest','check',1,()=>C('q')],
  ['q50','Regular','Complete 50 quests','check',50,()=>C('q')],
@@ -882,7 +966,8 @@ const ACH=[
  ['deep1','Deep work','Finish a 50+ minute focus session','clock',1,()=>C('deep')],
  ['fs25','Scholar','Finish 25 focus sessions','book',25,()=>C('focus')],
  ['fs100h','Ten thousand hours…','Spend 100 hours in focus sessions','clock',6000,()=>C('focusMin'),'The Scholar',1],
- ['rest10','Professional napper','Rest for 10 hours in total','clock',600,()=>C('restMin'),'The Well-Rested',1]
+ ['rest10','Professional napper','Rest for 10 hours in total','clock',600,()=>C('restMin'),'The Well-Rested',1],
+ ['qd100','Devoted','Complete one quest 100 times','star',100,()=>Math.max(0,...S.quests.map(x=>x.n|0)),'the Devoted'],
 ].map(([id,n,d,ic,t,f,title,hrs])=>({id,n,d,ic,t,f,title,hrs}));
 function checkAch(quiet){const got=[];for(const a of ACH){if(!S.ach[a.id]&&a.f()>=a.t){S.ach[a.id]=today();got.push(a)}}
  if(!quiet)got.forEach((a,i)=>setTimeout(()=>{toast(T('ach')(a.n),'gold');const mn=Object.keys(MINION_ACH).find(k=>MINION_ACH[k]===a.id);if(mn&&window.QuestScene){toast(T('newMinion')+QuestScene.MINIONS[mn].name,'gold');if(!S.scene.minion){S.scene.minion=mn;save();render()}}},400+i*500));return got}
@@ -899,7 +984,7 @@ function when(t){const d=new Date(t);return gday(t)===today()?d.toLocaleTimeStri
 
 function qRow(x,showType){const d=isDone(x),st=statOf(x.stat),m=x.link&&qOf(x.link);
  return `<li class="q ${d?'done':''} ${x.type==='boss'?'boss':''}"><button class="chk" data-act="tog" data-id="${esc(x.id)}" aria-pressed="${d}" aria-label="${d?'Undo':'Complete'}: ${esc(x.t)}">${d?CHECK:''}</button>
- <div class="qt" data-act="edit" data-id="${esc(x.id)}" tabindex="0" role="button"><b>${esc(x.t)}</b><span class="chip c" style="--c:${col(st.color)}">${esc(st.short)}</span>${m?`<span class="chip">→ ${esc(m.t)}</span>`:''}${(showType||tab==='today')?`<span class="chip">${x.type==='daily'?'Daily':x.type==='weekly'?'Weekly':T('bossOne')}</span>`:''}</div>
+ <div class="qt" data-act="edit" data-id="${esc(x.id)}" tabindex="0" role="button"><b>${esc(x.t)}</b>${x.n?`<span class="qn m${mileOf(x.n)}" title="Done ${x.n} times">${mileOf(x.n)?'★':''}×${x.n}</span>`:''}<span class="chip c" style="--c:${col(st.color)}">${esc(st.short)}</span>${m?`<span class="chip">→ ${esc(m.t)}</span>`:''}${(showType||tab==='today')?`<span class="chip">${x.type==='daily'?'Daily':x.type==='weekly'?'Weekly':T('bossOne')}</span>`:''}</div>
  <span class="qx">+${x.xp|0}${x.min?`<small>${x.min|0}m</small>`:''}</span>${d?'<span></span>':`<button class="tmr" data-act="time" data-id="${esc(x.id)}" aria-label="Start timer: ${esc(x.t)}">${CLOCK}</button>`}</li>`}
 
 // themes
@@ -931,7 +1016,7 @@ const SCK=K+'-scene-paused';
 let scene=null,shown={z:'',m:'',f:null};
 try{if(window.QuestScene)scene=QuestScene($('#scene'))}catch(e){scene=null}
 if(!scene)$('#hero').classList.add('noscene');
-else if(scene.setAnchor)scene.setAnchor((fx,fy)=>{const n=$('#nameplate');n.style.left=(fx*100).toFixed(2)+'%';n.style.top=(fy*100).toFixed(2)+'%';n.classList.add('on')});
+else if(scene.setAnchor)scene.setAnchor((fx,fy)=>{anchorPt=[fx,fy];const n=$('#nameplate');n.style.left=(fx*100).toFixed(2)+'%';n.style.top=(fy*100).toFixed(2)+'%';n.classList.add('on')});
 const sceneZone=()=>{const Z=QuestScene.ZONES;return S.scene.zone==='auto'?QuestScene.zoneForLevel(lvl(S.xp).l):(Z.find(z=>z.id===S.scene.zone)||Z[0])};
 function applyScene(){
  if(!scene)return false;const z=sceneZone();
@@ -974,7 +1059,7 @@ if(scene){
  $('#sfly').onclick=()=>{S.scene.fly=!S.scene.fly;sceneChange();toast(S.scene.fly?'Taking off':'Back on the ground')};
  $('#shide').onclick=()=>setHidden($('#shide').getAttribute('aria-pressed')!=='true');
  let h=false;try{h=localStorage.getItem(SCK)==='1'}catch(e){}setHidden(h);
-}else{$('.ctl').hidden=true;$('#znamewrap').hidden=true}
+}else{$('.srow').hidden=true}
 
 // cheer: a front-facing chibi of your hero (race + job) pops up with a thumbs up
 function setCheerSprite(){if(!window.QuestScene||!QuestScene.cheerSVG)return;const c=QuestScene.cheerSVG(S.look),sv=$('#cheersp');sv.setAttribute('viewBox',c.viewBox);sv.innerHTML=c.svg}
@@ -997,12 +1082,16 @@ const statMin=id=>{const st=S.stats.find(v=>v.id===id);return st?st.min|0:0};
 const hash=str=>{let h=2166136261;for(const ch of str){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
 function shopStock(){const wk=week(),c=HC_();return Object.keys(c).filter(id=>c[id].price>0).sort((a,b)=>hash(wk+a)-hash(wk+b)).slice(0,4)}
 let hpanel='',hback='';
+const VISIT_LINES=['Lovely day for questing, isn\'t it?','I heard you\'ve been busy. Keep it up!','Your place is looking cosier every time I drop by.','Don\'t forget to rest. Even heroes need naps.','I brought nothing but good wishes today.','Did you water that plant? It looks happy.','One quest at a time. That\'s the secret.','Someone in town was talking about you. Good things!'];
+const LETTERS=['Dear adventurer, the road is long but you are already on it.','A note from the guild: small steps still count as steps.','From a friend: proud of you. That\'s all.','Weather report: perfect conditions for one more quest.','The merchant says hello, and that your Gil is safe with you.','Reminder: you do not have to be perfect, just consistent.'];
+const visitorToday=()=>{const ks=Object.keys(QuestHouse.VISITORS||{bird:1});return ks[hash(today()+'v')%ks.length]};
+const USE={window:()=>S.home.fx.curtains?'Open the curtains':'Close the curtains',light:()=>S.home.fx.lightOff?'Light it':'Put it out',plant:()=>'Water the plant',shelf:()=>'Read a book',corner:()=>(S.home.slots.corner||'dummy')==='dummy'?'Train on the dummy':'Admire the armour',desk:()=>'Sit and write',bed:()=>'Take a nap',table:()=>'Have a cuppa',rug:()=>'Play on the rug',wall:()=>'Admire it',trophies:()=>'Polish the trophies'};
 const HGROW={shelf:['books','Books',24,'int',60],corner:['dummy','Training dummy',4,'str',120],plant:['plant','Houseplant',4,'wis',60],desk:['desk','Desk',4,'gold',120]};
 function hGrowth(){const g={};Object.values(HGROW).forEach(([k,,max,st,per])=>g[k]=Math.min(max,Math.floor(statMin(st)/per)));return g}
 function renderHousing(){
  if(!house){$('#housing').hidden=true;return}
  const slots=Object.assign({},QuestHouse.DEFAULT_SLOTS,S.home.slots),growth=hGrowth();
- house.update({style:S.home.style,slots,growth,trophies:Object.keys(S.ach).length,look:S.look,minion:minionOpen(S.scene.minion)?S.scene.minion:'',minions:Object.keys(MINION_ACH).filter(minionOpen)});
+ house.update({style:S.home.style,slots,growth,trophies:Object.keys(S.ach).length,look:S.look,minion:minionOpen(S.scene.minion)?S.scene.minion:'',minions:Object.keys(MINION_ACH).filter(minionOpen),fx:S.home.fx,letter:S.fun.lday!==today(),visitor:{k:visitorToday(),talked:S.fun.vday===today()}});
  $('#gil').textContent=`${(S.gil|0).toLocaleString()} ${T('money')}`;
  renderHPanel();
 }
@@ -1026,12 +1115,17 @@ function renderHPanel(){
  }else if(hpanel==='shop'){
   h=head(T('shop'))+`<ul class="hlist">${shopStock().map(id=>{const it=c[id],have=owns(id),can=(S.gil|0)>=it.price;
    return `<li><b>${esc(it.name)}<small>${esc(QuestHouse.SLOTS[it.slot])}</small></b>${have?'<span class="tag">Owned</span>':`<button data-act="buy" data-id="${id}" ${can?'':'aria-disabled="true"'}>${can?'Buy':'Need'} ${it.price.toLocaleString()}</button>`}</li>`}).join('')}</ul><p class="hnote">New stock every Monday</p>`;
+ }else if(hpanel==='visitor'){
+  const V=(QuestHouse.VISITORS||{})[visitorToday()]||{name:'A visitor'};h=head(V.name)+`<p class="hsay">“${esc(VISIT_LINES[hash(today()+'l')%VISIT_LINES.length])}”</p><p class="hnote">Visitors met: ${S.fun.visit}</p>`;
+ }else if(hpanel==='letter'){
+  h=head('Daily letter')+`<p class="hsay">${esc(LETTERS[hash(today()+'m')%LETTERS.length])}</p><p class="hnote">You've dropped by ${S.fun.ln} day${S.fun.ln===1?'':'s'} in a row.</p>`;
  }else if(hpanel==='trophies'){
-  const n=Object.keys(S.ach).length;h=head('Trophies')+`<p class="hnote">${Math.min(8,n)} / 8 on the wall. One for each achievement you earn.</p>`;
+  const n=Object.keys(S.ach).length;h=head('Trophies')+`<button class="huse" data-act="huse" data-id="trophies">${USE.trophies()}</button><p class="hnote">${Math.min(8,n)} / 8 on the wall. One for each achievement you earn.</p>`;
  }else{
   const slot=hpanel,g=HGROW[slot];
-  if(g){const v=hGrowth()[g[0]],st=statOf(g[3]);h=head(QuestHouse.SLOTS[slot],hback)+`<p class="hnote"><b>${esc(g[1])} ${v} / ${g[2]}</b> · grows as you log ${esc(st.name)} time</p>`}
-  else h=head(QuestHouse.SLOTS[slot],hback);
+  const useB=USE[slot]?`<button class="huse" data-act="huse" data-id="${slot}">${esc(USE[slot]())}</button>`:'';
+  if(g){const v=hGrowth()[g[0]],st=statOf(g[3]);h=head(QuestHouse.SLOTS[slot],hback)+useB+`<p class="hnote"><b>${esc(g[1])} ${v} / ${g[2]}</b> · grows as you log ${esc(st.name)} time</p>`}
+  else h=head(QuestHouse.SLOTS[slot],hback)+useB;
   const ids=Object.keys(c).filter(id=>c[id].slot===slot);
   h+=`<ul class="hlist">${(slot==='rug'||slot==='wall')?`<li class="${slots[slot]?'':'on'}"><b>None</b>${slots[slot]?`<button data-act="hplace" data-id="none:${slot}">Place</button>`:'<span class="tag">Placed</span>'}</li>`:''}${ids.map(id=>hItemRow(id,slot)).join('')}</ul>`;
  }
@@ -1043,6 +1137,10 @@ $('#hshop').onclick=()=>openHP(hpanel==='shop'?'':'shop');
 $('#room').addEventListener('click',e=>{const r=$('#room').getBoundingClientRect(),rot=hRotated();
  // undo the sideways turn to find where on the room the tap landed
  let fx,fy;if(rot){const k=hFlip?-1:1;const u=(e.clientY-r.top)/r.height,v=(e.clientX-r.left)/r.width;fx=k>0?u:1-u;fy=k>0?1-v:v}else{fx=(e.clientX-r.left)/r.width;fy=(e.clientY-r.top)/r.height}
+ const who=house.tap?house.tap(fx,fy):'';
+ if(who==='hero'||who==='minion'){S.fun.home++;if(who==='minion')S.fun.play++;save();if(hpanel&&hpanel!=='decor'&&hpanel!=='shop')openHP('');return}
+ if(who==='visitor'){if(S.fun.vday!==today()){S.fun.vday=today();S.fun.visit++;save()}openHP('visitor');house.visitorLeave();return}
+ if(who==='letter'){if(S.fun.lday!==today()){const y=gday(Date.now()-864e5);S.fun.ln=S.fun.lday===y?S.fun.ln+1:1;S.fun.lday=today();S.fun.letter++;save();renderHousing()}openHP('letter');return}
  const id=house.hit(fx,fy);openHP(id&&id!==hpanel?id:'')});
 function buyItem(id){const it=HC_()[id];if(!it||owns(id))return;if((S.gil|0)<it.price){toast(`Not enough ${T('money')} yet`);return}if(!shopStock().includes(id))return;
  S.gil-=it.price;S.home.owned.push(id);S.home.slots[it.slot]=id;toast(`You purchased: ${it.name}.`);cheer(false);save();render()}
@@ -1080,6 +1178,9 @@ function renderSummary(){
  const scol=sh=>{const st=S.stats.find(v=>v.short===sh||((sh==='GOLD'||sh==='GIL')&&v.id==='gold'));return col(st?st.color:'#888888')};
  const fsg={};FS.forEach(e=>{const g=fsg[e.t]=fsg[e.t]||{n:0,m:0,s:e.s};g.n++;g.m+=e.m|0});
  const fsHtml=FS.length?`<div class="dg"><b>${esc(T('focus'))}s</b><div class="dchips">${Object.entries(fsg).sort((a,b)=>b[1].m-a[1].m).map(([t,v])=>`<span class="dchip" style="--c:${scol(v.s)}">${esc(t)}<em>${v.n} session${v.n>1?'s':''} · ${hm(v.m)}</em></span>`).join('')}</div></div>`:'';
+ {const c={};L.forEach(e=>{const id=e.q;if(!c[id])c[id]={n:0,t:e.t,s:e.s};c[id].n++});const top=Object.entries(c).sort((a,b)=>b[1].n-a[1].n).slice(0,5),mx=top.length?top[0][1].n:1;
+  $('#summost').innerHTML=top.length?top.map(([id,v])=>{const q=qOf(id);return `<li><span class="mt">${esc(q?q.t:v.t)}</span><span class="mb"><i style="width:${Math.round(v.n/mx*100)}%;background:${scol(v.s)}"></i></span><b>×${v.n}</b></li>`}).join(''):'<li class="empty">Nothing yet.</li>'}
+ {const F=S.fun,tot=F.hero+F.pet+F.find+F.sky+F.home+F.use+F.visit+F.letter;$('#sumfun').innerHTML=tile('Interactions',tot.toLocaleString())+tile('Hero pokes',F.hero+F.home-F.play)+tile('Minion pets',F.pet+F.play)+tile('Finds spotted',F.find)+tile('Wishes made',F.wish)+tile('Things used at home',F.use)+tile('Visitors met',F.visit)+tile('Letters read',F.letter)}
  $('#sumdone').innerHTML=(fsHtml+order.filter(k=>grp[k]).map(k=>`<div class="dg"><b>${esc(T(k))}</b><div class="dchips">${Object.entries(grp[k]).sort((a,b)=>b[1].n-a[1].n).map(([t,v])=>`<span class="dchip" style="--c:${scol(v.s)}">${esc(t)}${v.n>1?`<em>×${v.n}</em>`:''}</span>`).join('')}</div></div>`).join(''))||'<p class="empty" style="margin:0">Nothing done yet.</p>';
  const bys={};X.forEach(e=>{const k=(e.s==='GOLD'||e.s==='GIL')?T('cur'):e.s;bys[k]=(bys[k]||0)+(e.m|0)});
  const mx=Math.max(1,...Object.values(bys));
@@ -1162,11 +1263,14 @@ function complete(x,mins,timed,viaDF){
  addTime(st,m,x,mins,1,at);
  const gil=Math.round((x.xp|0)*.5);S.gil=(S.gil|0)+gil;
  S.log.unshift({q:x.id,k,t:x.t,s:st.short,xp:gain,m:mins,at,ty:x.type,rb,gil});S.log=S.log.slice(0,3000);
+ x.n=(x.n|0)+1;x.tm=(x.tm|0)+(mins|0);x.tx=(x.tx|0)+gain;if(!x.f)x.f=at;
+ {const ms=MILES.indexOf(x.n);if(ms>=0)setTimeout(()=>toast(`${x.t}: ${x.n} clears · ${MILE_NAMES[ms]} star`,'gold'),500)}
  inc('q');if(x.type==='boss')inc('boss');if(x.type==='side')inc('side');if(x.type==='main')inc('main');
  if(timed){inc('tm');if(mins>=60)inc('tmL')}
  if(x.type==='daily'){bumpStreak();const ds=S.quests.filter(v=>v.type==='daily');if(ds.every(isDone)&&S.pd!==today()){S.pd=today();inc('pd');S.pdl.push(today());S.pdl=S.pdl.slice(-800);setTimeout(()=>toast('Perfect day!','gold'),300)}}
  if(x.type==='weekly'){const ws=S.quests.filter(v=>v.type==='weekly');if(ws.every(isDone)&&S.pw!==week()){S.pw=week();inc('pw');setTimeout(()=>toast('Perfect week!','gold'),300)}}
  if(m&&m.type==='main'){m.cx=(m.cx||0)+x.xp;while(m.cx>=CH){m.cx-=CH;m.ch=(m.ch||0)+1;inc('ch');S.chl.push({at:Date.now(),t:m.t,ch:m.ch});S.chl=S.chl.slice(-500);const c=m.ch;setTimeout(()=>toast(`${m.t}: Chapter ${c} cleared`,'gold'),600)}}
+ if(scene&&scene.celebrate&&curPage==='adventure'){scene.celebrate();floatText([`+${gain} ${T('xp')}`,`+${gil} ${T('money')}`],anchorPt[0],anchorPt[1]-.02,'num')}
  toast(`${x.type==='boss'?T('bossDone'):T('done')} · +${gain} ${T('xp')} · +${gil} ${T('money')}${mins?` · ${mins}m`:''}`);if(rb)toast(`${T('rested')} +${rb}`);if(dfb)toast(`${T('dfBonus')} +${dfb}`);cheer(x.type==='boss');
  const sa=slvl(st.xp).l;if(sa>sb)setTimeout(()=>toast(T('statUp')(st.name,sa)),350);
  const got=checkAch(false);
@@ -1181,6 +1285,7 @@ function undo(x){
  S.xp=Math.max(0,S.xp-e.xp);st.xp=Math.max(0,st.xp-e.xp);addTime(st,m,x,e.m||0,-1,e.at);
  inc('q',-1);if(x.type==='boss')inc('boss',-1);if(x.type==='side')inc('side',-1);if(x.type==='main')inc('main',-1);
  if(m&&m.type==='main'){m.cx=(m.cx||0)-(x.xp|0);while(m.cx<0&&m.ch>0){m.ch--;m.cx+=CH;inc('ch',-1)}m.cx=Math.max(0,m.cx)}
+ x.n=Math.max(0,(x.n|0)-1);x.tm=Math.max(0,(x.tm|0)-(e.m|0));x.tx=Math.max(0,(x.tx|0)-(e.xp|0));if(!x.n)x.f=null;
  x.last=null;toast(`${T('undo')} · −${e.xp} ${T('xp')}`);
 }
 function toggle(id){const x=qOf(id);if(!x)return;if(isDone(x))undo(x);else complete(x,x.min|0,false);save();render()}
@@ -1292,7 +1397,25 @@ function openEdit(id){const x=qOf(id);if(!x)return;editing=id;
  $('#e_stat').innerHTML=S.stats.map(s=>`<option value="${esc(s.id)}" ${x.stat===s.id?'selected':''}>${esc(s.short)} · ${esc(s.name)}</option>`).join('');
  $('#e_xp').value=x.xp;$('#e_min').value=x.min|0;$('#e_why').value=x.why||'';
  $('#e_link').innerHTML='<option value="">None</option>'+mains().filter(m=>m.id!==x.id).map(m=>`<option value="${esc(m.id)}" ${x.link===m.id?'selected':''}>${esc(m.t)}</option>`).join('');
- edType();$('#e_delc').hidden=true;$('#edm').classList.add('on');setTimeout(()=>$('#e_t').focus(),50)}
+ $('#e_rec').innerHTML=questRecord(x);edType();$('#e_delc').hidden=true;$('#edm').classList.add('on')}
+// a quest's record: totals, runs, next star and a 12-week strip of the days it was done
+function questRecord(x){
+ const n=x.n|0;if(!n)return '<p class="qrnone">Not done yet. Your record starts with the first clear.</p>';
+ const L=S.log.filter(e=>e.q===x.id),days=new Set(L.map(e=>gday(e.at))),last=L.length?Math.max(...L.map(e=>e.at)):null;
+ const fmt=t=>t?new Date(t).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}):'–';
+ const tile=(l,v)=>`<div><small>${l}</small><b>${v}</b></div>`;
+ let runs='';
+ if(x.type==='daily'){const sorted=[...days].sort();let best=0,cur=0,prev=null;sorted.forEach(d=>{cur=prev&&gapDays(prev,d)===1?cur+1:1;best=Math.max(best,cur);prev=d});
+  const t=today(),y=gday(Date.now()-864e5);let now=0;if(days.has(t)||days.has(y)){let d=days.has(t)?t:y;while(days.has(d)){now++;d=gday(new Date(d+'T12:00').getTime()-864e5)}}
+  runs=tile('Current run',now+(now===1?' day':' days'))+tile('Best run',best+(best===1?' day':' days'))}
+ const mi=mileOf(n),next=MILES[mi];
+ const star=`<div class="qrstar m${mi}">${mi?'★ '+MILE_NAMES[mi-1]:'No star yet'}<small>${next?`${next-n} more for ${MILE_NAMES[mi]}`:'Every star earned'}</small></div>`;
+ // 12 weeks, Monday first, oldest on the left
+ const end=new Date(today()+'T12:00'),dow=(end.getDay()+6)%7,start=new Date(end.getTime()-(dow+77)*864e5);let cells='';
+ for(let w=0;w<12;w++)for(let d=0;d<7;d++){const t=new Date(start.getTime()+(w*7+d)*864e5),k=gday(t.getTime());const fut=t>end;cells+=`<i class="${fut?'f':days.has(k)?'on':''}" style="grid-column:${w+1};grid-row:${d+1}"></i>`}
+ return `<div class="qrtop"><div class="qrn"><b>×${n}</b><small>times done</small></div>${star}</div>
+  <div class="qrtiles">${tile('Time spent',hm(x.tm|0))+tile(T('xp')+' earned',(x.tx|0).toLocaleString())+tile('First done',fmt(x.f))+tile('Last done',fmt(last))+runs}</div>
+  <div class="qrcal" aria-label="Days done in the last 12 weeks">${cells}</div><small class="qrcap">Last 12 weeks</small>`}
 function edType(){const mn=$('#e_type').value==='main';$('#e_linkw').hidden=mn;$('#e_whyw').hidden=!mn}
 $('#e_type').onchange=edType;
 const closeEd=()=>{$('#edm').classList.remove('on');editing=null};
@@ -1408,6 +1531,7 @@ document.addEventListener('click',e=>{
  else if(a==='fspick')logFocus(id);
  else if(a==='buy')buyItem(id);
  else if(a==='hp')openHP(id,hpanel==='decor'?'decor':'');
+ else if(a==='huse'){S.fun.use++;if(id==='window')S.home.fx.curtains=!S.home.fx.curtains;else if(id==='light')S.home.fx.lightOff=!S.home.fx.lightOff;else if(house&&house.use)house.use(id);save();if(id==='window'||id==='light'){render()}else openHP('')}
  else if(a==='hplace'){if(id.startsWith('none:'))S.home.slots[id.slice(5)]='';else if(owns(id))S.home.slots[HC_()[id].slot]=id;save();render()}
  else if(a==='hstyle'){S.home.style=id;save();render()}
  else if(a==='hflip'){hFlip=!hFlip;try{localStorage.setItem(K+'-hflip',hFlip?'1':'')}catch(e){}fitHouse()}
@@ -1439,12 +1563,15 @@ $('#impgo').onclick=()=>{let d=null;try{d=JSON.parse($('#imptxt').value)}catch(e
  S=norm(d);init();save();render();$('#impbox').hidden=true;$('#imptxt').value='';toast('Save loaded. Welcome back.')};
 $('#reset').onclick=()=>{$('#resetc').hidden=false};
 $('#resetn').onclick=()=>{$('#resetc').hidden=true};
-$('#resety').onclick=()=>{S.xp=0;S.min=0;S.wk={};S.ach={};S.cnt={};S.title='';S.pd=null;S.pw=null;S.timer=null;S.start=today();S.stats.forEach(s=>{s.xp=0;s.min=0});S.log=[];S.quests.forEach(x=>{x.last=null;x.cx=0;x.ch=0;x.lm=0});S.rewards.forEach(r=>r.claimed=false);S.seen={zones:[],mounts:[],fly:0};S.pdl=[];S.chl=[];shown.z='';S.streak={n:0,best:0,last:null,sh:2,shm:month()};$('#resetc').hidden=true;save();render();toast('Fresh start')};
+$('#resety').onclick=()=>{S.xp=0;S.min=0;S.wk={};S.ach={};S.cnt={};S.title='';S.pd=null;S.pw=null;S.timer=null;S.start=today();S.stats.forEach(s=>{s.xp=0;s.min=0});S.log=[];S.quests.forEach(x=>{x.last=null;x.cx=0;x.ch=0;x.lm=0;x.n=0;x.tm=0;x.tx=0;x.f=null});S.rewards.forEach(r=>r.claimed=false);S.seen={zones:[],mounts:[],fly:0};S.pdl=[];S.chl=[];shown.z='';S.streak={n:0,best:0,last:null,sh:2,shm:month()};$('#resetc').hidden=true;save();render();toast('Fresh start')};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){accrueRest();render()}});
 
 // ---- pages ----
 // quest tracker floating over the scene: next few duties, tap to tick, expand for all, collapse to a pill
-const TRK=K+'-tracker';let trMin=false,trAll=false;try{trMin=localStorage.getItem(TRK)==='min'}catch(e){}
+const TRK=K+'-tracker2';let trMin=true,trAll=false;try{const v=localStorage.getItem(TRK);trMin=v===null?true:v==='min'}catch(e){}
+let hudMin=true;try{const v=localStorage.getItem(K+'-hud2');hudMin=v===null?true:v==='min'}catch(e){}
+function setHud(){$('.adv .hud').classList.toggle('min',hudMin);$('#hudtog').setAttribute('aria-expanded',!hudMin)}
+$('#hudtog').onclick=()=>{hudMin=!hudMin;try{localStorage.setItem(K+'-hud2',hudMin?'min':'')}catch(e){}setHud()};setHud();
 function trRow(x){const d=isDone(x),st=statOf(x.stat);
  return `<li class="tq ${d?'done':''} ${x.type==='boss'?'boss':''}"><button class="chk" data-act="tog" data-id="${esc(x.id)}" aria-pressed="${d}" aria-label="${d?'Undo':'Complete'}: ${esc(x.t)}">${d?CHECK:''}</button><span class="tt"><span class="tn">${esc(x.t)}</span><small><i style="background:${st?st.color:'#888'}"></i>${x.type==='daily'?'Daily':x.type==='weekly'?'Weekly':'Trial'}</small></span><b class="tx">+${x.xp}</b></li>`}
 function renderDuty(){
@@ -1485,6 +1612,16 @@ function fitStage(){const st=$('#stage');if(!st||curPage!=='adventure')return;
  const top=st.getBoundingClientRect().top+scrollY,nav=$('#nav'),phone=matchMedia('(max-width:760px)').matches;
  const below=phone?nav.getBoundingClientRect().height:12;st.style.height=Math.max(320,innerHeight-top-below)+'px'}
 addEventListener('resize',fitStage);
+// floating text over the scene (EXP and Gil numbers, little finds)
+function floatText(lines,fx,fy,cls){const st=$('#stage');if(!st||curPage!=='adventure')return;lines.forEach((t,i)=>{const d=document.createElement('div');d.className='ftext '+(cls||'')+' l'+i;d.textContent=t;d.style.left=(fx*100)+'%';d.style.top=`calc(${fy*100}% - ${(lines.length-1-i)*20}px)`;d.style.animationDelay=(i*.12)+'s';st.appendChild(d);setTimeout(()=>d.remove(),1900+i*120)})}
+let anchorPt=[.5,.6];
+$('#scene').addEventListener('click',e=>{if(!scene||!scene.tap)return;const r=$('#scene').getBoundingClientRect(),fx=(e.clientX-r.left)/r.width,fy=(e.clientY-r.top)/r.height,res=scene.tap(fx,fy);if(!res||!res.kind)return;
+ const F=S.fun;
+ if(res.kind==='hero')F.hero++;else if(res.kind==='pet')F.pet++;
+ else if(res.kind==='find'){F.find++;floatText(['You spotted '+res.what+'!'],fx,fy-.04,'find')}
+ else if(res.kind==='sky')F.sky++;
+ else if(res.kind==='star'){F.sky++;if(F.wday!==today()){F.wday=today();F.wish++;setTimeout(()=>toast('You made a wish on a shooting star','gold'),300)}}
+ save()});
 let hFlip=false;try{hFlip=localStorage.getItem(K+'-hflip')==='1'}catch(e){}
 const hRotated=()=>matchMedia('(max-width:760px) and (orientation:portrait)').matches;
 function fitHouse(){const box=$('#hbox'),rot=$('#hrot');if(!box||!house||curPage!=='housing')return;
@@ -1503,7 +1640,7 @@ function go(p,push){
  document.querySelectorAll('.page').forEach(el=>el.classList.toggle('on',el.dataset.page===p));
  document.body.classList.toggle('onadv',p==='adventure');document.body.classList.toggle('onhouse',p==='housing');
  if(p==='config'){const c=document.querySelector('[data-fold=config]');if(c&&c.classList.contains('folded'))c.querySelector('.fold').click()}
- renderNav();syncScenePlay();fitStage();fitHouse();
+ renderNav();syncScenePlay();fitStage();fitHouse();if(p==='records')renderSummary();
  if(p!=='config')try{localStorage.setItem(K+'-page',p)}catch(e){}
  if(push!==false&&location.hash!=='#'+p){try{history.pushState(null,'','#'+p)}catch(e){location.hash=p}}
  window.scrollTo(0,0);

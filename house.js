@@ -38,10 +38,17 @@
   };
   const DEFAULT_SLOTS = { bed: 'straw_bed', table: 'rough_table', rug: '', light: 'candle', window: 'plain_window', wall: '', corner: 'dummy', shelf: 'bookshelf', desk: 'writing_desk', plant: 'houseplant' };
 
+  const VISITORS = {
+    bird: { name: 'Pip the postbird', rows: ['...bbbb...', '..bbbbbb..', '.bbwbbwbb.', '.bbkbbkbb.', 'bbbbyybbbb', 'bbbbbbbbbb', 'sbbbbbbbbs', 'ssbbbbbbss', '.ssbbbbss.', '..bbbbbb..', '...o..o...'], pal: { b: '#7fb2ff', w: '#ffffff', k: '#1d1530', y: '#ffb347', s: '#8a5a2b', o: '#ff9a3c' } },
+    knight: { name: 'Sir Biscuit, a very small knight', rows: ['...gggg...', '..gggggg..', '..gkggkg..', '..gggggg..', '...ssss...', '.bbbbbbbb.', 'gbbyybbbbg', 'gbbyybbbbg', '.bbbbbbbb.', '..ll..ll..', '..kk..kk..'], pal: { g: '#a9b2c4', k: '#1d1530', s: '#f2c7a5', b: '#2f3f6b', y: '#e8b931', l: '#3b3f4f' } },
+    cat: { name: 'Mochi, a wandering cat merchant', rows: ['.o......o.', '.oo....oo.', '.oooooooo.', '.okooookoo', '.oooppooo.', 'ggoooooo..', 'ggocccco..', 'ggocccco..', 'gg.oooo...', '...o..o...'], pal: { o: '#e0913f', k: '#1d1530', p: '#ff9aa8', c: '#f6e3c3', g: '#4f8f45' } },
+    gardener: { name: 'Old Fennel the gardener', rows: ['.hhhhhhhh.', 'hhhhhhhhhh', '...ssss...', '...kssk...', '...ssss...', '..gggggg..', '.sggggggs.', '..gggggg..', '..gggggg..', '..bb..bb..', '..kk..kk..'], pal: { h: '#e8c35a', s: '#f2c7a5', k: '#1d1530', g: '#5f8f4a', b: '#6b4a2b' } }
+  };
   window.QuestHouse = function (canvas) {
     const x = canvas.getContext('2d'); let CW = W, OX = 0; canvas.width = W; canvas.height = H; x.imageSmoothingEnabled = false;
     let M = { style: 'cottage', slots: DEFAULT_SLOTS, growth: {}, trophies: 0, look: {}, minion: '', minions: [] };
     let running = true, raf = 0, last = 0, t0 = performance.now(), heroX = 90, heroDir = 1, heroWait = 0, mnX = 140, mnDir = -1;
+    let act = null, mnAct = null, ball = null, vis = null, fxp = [], nowT = 0, heroBox = null, minBox = null;
     const R = (a, b, w, h, c) => { x.fillStyle = c; x.fillRect(Math.round(a), Math.round(b), w, h); };
     const item = s => M.slots && M.slots[s];
 
@@ -65,6 +72,7 @@
       else { R(wx - 2, wy - 2, ww + 4, wh + 4, '#5a3a20'); R(wx, wy, ww, wh, sky[0]); R(wx, wy + wh / 2, ww, wh / 2, sky[1]); }
       R(wx + ww / 2, wy - (id === 'arched_window' ? 4 : 0), 1, wh + (id === 'arched_window' ? 4 : 0), '#5a3a20'); R(wx, wy + wh / 2, ww, 1, '#5a3a20');
       R(wx + 3, wy + 3, 6, 2, '#ffffff'); R(wx - 4, wy + wh + 2, ww + 8, 2, '#7a4a24');
+      if (M.fx && M.fx.curtains) { const c = M.style === 'grove' ? '#2a6b6b' : M.style === 'manor' ? '#2f3f6b' : '#8e2a2a'; R(wx - 6, wy - 8, ww + 12, 2, '#5a3a20'); R(wx - 4, wy - 6, ww / 2 + 3, wh + 8, c); R(wx + ww / 2 + 1, wy - 6, ww / 2 + 3, wh + 8, c); for (let i = 0; i < 6; i++) R(wx - 2 + i * 6, wy - 6, 1, wh + 8, 'rgba(0,0,0,.18)'); return; }
       x.fillStyle = 'rgba(255,250,220,.07)'; x.fillRect(wx - 6, FLOOR, ww + 12, 24);
     }
     function wallArt(t) {
@@ -74,11 +82,11 @@
       else if (id === 'raid_banner') { R(ax + 12, 8, 2, 40, '#5a3a20'); R(ax + 2, 10, 22, 28, '#2f3f6b'); R(ax + 2, 38, 11, 6, '#2f3f6b'); R(ax + 13, 38, 11, 4, '#2f3f6b'); R(ax + 8, 16, 10, 12, '#d9b86a'); R(ax + 12, 14, 2, 18, '#d9b86a'); }
     }
     function light(t) {
-      const id = item('light'), fl = Math.floor(t * 6) % 2;
+      const id = item('light'), fl = Math.floor(t * 6) % 2; if (M.fx && M.fx.lightOff && id !== 'candle') { if (id === 'chandelier') { R(99, 6, 1, 6, '#3b3f4f'); R(88, 12, 24, 2, '#d9b86a'); } else if (id === 'lantern') { R(99, 6, 1, 8, '#3b3f4f'); R(95, 14, 9, 10, '#3b3f4f'); R(96, 15, 7, 8, '#4a4a5a'); } return; }
       if (id === 'chandelier') { R(99, 6, 1, 6, '#3b3f4f'); R(88, 12, 24, 2, '#d9b86a'); for (let i = 0; i < 5; i++) { R(89 + i * 5, 9, 1, 3, '#f3ede2'); R(89 + i * 5, 7 + fl, 1, 2, '#ffd27a'); R(89 + i * 5, 14, 1, 3, '#bfe8ff'); } x.fillStyle = 'rgba(255,220,150,.10)'; x.fillRect(60, 6, 80, 70); }
       else if (id === 'lantern') { R(99, 6, 1, 8, '#3b3f4f'); R(95, 14, 9, 10, '#3b3f4f'); R(96, 15, 7, 8, fl ? '#ffd27a' : '#ffbf4d'); x.fillStyle = 'rgba(255,200,120,.09)'; x.fillRect(70, 10, 60, 60); }
     }
-    function candle(t, cx, cy) { const fl = Math.floor(t * 7) % 2; R(cx, cy - 4, 2, 4, '#f3ede2'); R(cx, cy - 6 - fl, 2, 2, '#ffd27a'); R(cx, cy - 7 - fl, 1, 1, '#fff3c4'); x.fillStyle = 'rgba(255,200,120,.12)'; x.fillRect(cx - 10, cy - 16, 22, 18); }
+    function candle(t, cx, cy) { if (M.fx && M.fx.lightOff) { R(cx, cy - 4, 2, 4, '#f3ede2'); R(cx, cy - 5, 1, 1, '#3b2a1a'); return; } const fl = Math.floor(t * 7) % 2; R(cx, cy - 4, 2, 4, '#f3ede2'); R(cx, cy - 6 - fl, 2, 2, '#ffd27a'); R(cx, cy - 7 - fl, 1, 1, '#fff3c4'); x.fillStyle = 'rgba(255,200,120,.12)'; x.fillRect(cx - 10, cy - 16, 22, 18); }
     function shelf() {
       const sx = 4, top = 26, books = Math.min(24, M.growth.books | 0);
       R(sx, top, 30, FLOOR - top + 4, '#6b4a2b'); R(sx + 2, top + 2, 26, FLOOR - top - 2, '#4a3220');
@@ -150,29 +158,104 @@
       const list = (M.minions || []).slice(0, 6);
       list.forEach((id, i) => { const a = 6 + i * 11, b = H - 7; R(a, b, 10, 4, ['#8e2a2a', '#2f3f6b', '#5fae6a', '#b8862f', '#6a3f8e', '#2a6b6b'][i % 6]); R(a + 1, b - 1, 8, 1, '#f3ede2'); });
     }
+    // ---- interactions ----
+    const EMO = { '!': ['..x..', '..x..', '..x..', '.....', '..x..'], note: ['..xx.', '..x.x', '..x..', 'xxx..', 'xx...'], dots: ['.....', '.....', '.....', '.....', 'x.x.x'], heart: ['.x.x.', 'xxxxx', 'xxxxx', '.xxx.', '..x..'], z: ['xxxx.', '...x.', '..x..', '.x...', 'xxxx.'] };
+    function bubble(cx, ty, g) {
+      const m = EMO[g] || EMO['!'], bx = Math.round(cx - 5), by = Math.round(ty - 12);
+      R(bx - 1, by - 1, 11, 11, '#1d1530'); R(bx, by, 9, 9, '#ffffff'); R(bx + 3, by + 9, 2, 2, '#ffffff');
+      for (let r = 0; r < 5; r++) for (let c = 0; c < 5; c++) if (m[r][c] === 'x') R(bx + 2 + c, by + 2 + r, 1, 1, g === 'heart' ? '#e0456a' : '#1d1530');
+    }
+    const rnd = (a, b) => a + Math.random() * (b - a);
+    const spark = (px, py, cols, n, sp, g) => { for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, v = rnd(sp * .4, sp); fxp.push({ x: px, y: py, vx: Math.cos(a) * v, vy: Math.sin(a) * v - (g ? sp * .3 : 0), life: rnd(.4, .9), c: cols[i % cols.length], g: g || 0 }); } };
+    const heartUp = (px, py) => { for (let i = 0; i < 3; i++) fxp.push({ x: px + rnd(-4, 4), y: py, vx: rnd(-3, 3), vy: rnd(-16, -9), life: rnd(.8, 1.2), heart: 1 }); };
+    // where the hero walks to, how long they stay, and what they say
+    const ACTS = { wave: [null, 1.8, 'note'], desk: [62, 4, 'dots'], bed: [150, 5, 'z'], dummy: [58, 3.2, '!'], read: [36, 4.5, 'dots'], cuppa: [104, 4, 'heart'], admire: [146, 2.6, '!'], water: [112, 3.2, 'note'], trophy: [46, 3, 'heart'] };
+    function startAct(kind) { const A = ACTS[kind] || ACTS.wave; act = { kind, x: A[0] == null ? heroX : A[0], dur: A[1], emo: A[2], at: null }; heroWait = 0; }
     function hero(t, dt) {
       if (!window.QuestScene || !QuestScene.frontPx) return;
-      if (heroWait > 0) heroWait -= dt; else { heroX += heroDir * dt * 10; if (heroX > 118 || heroX < 72) { heroDir *= -1; heroWait = 2 + Math.random() * 3; } }
-      const f = QuestScene.frontPx(M.look || {}, false), ps = 2, hy = FLOOR + 20 - f.rows * ps + (heroWait > 0 ? 0 : (Math.floor(t * 6) % 2));
+      const f = QuestScene.frontPx(M.look || {}, false), ps = 2;
+      let jump = 0, moving = false;
+      if (act) {
+        const dx = act.x - heroX;
+        if (act.at == null) { if (Math.abs(dx) > 1) { heroX += Math.sign(dx) * Math.min(Math.abs(dx), dt * 32); moving = true; } else act.at = t; }
+        if (act.at != null) { const k = t - act.at; if (k > act.dur) { act = null; heroWait = 1.5; } else if (act.kind === 'wave' && k < .5) jump = -Math.round(Math.sin(k / .5 * Math.PI) * 7); }
+      } else if (heroWait > 0) heroWait -= dt; else { heroX += heroDir * dt * 10; moving = true; if (heroX > 118) heroDir = -1; if (heroX < 72) heroDir = 1; if (heroX > 118 || heroX < 72) heroWait = 2 + Math.random() * 3; }
+      const doing = act && act.at != null ? act.kind : '', k = doing ? t - act.at : 0;
+      const jit = doing === 'dummy' ? (Math.floor(t * 8) % 2 ? 1 : -1) : 0;
+      const hy = FLOOR + 20 - f.rows * ps + (moving ? (Math.floor(t * 6) % 2) : 0) + jump;
+      heroBox = [heroX - 2, hy - 4, heroX + 30, FLOOR + 22];
+      if (doing === 'bed') {
+        // tucked in: just the head on the pillow, with the quilt pulled up
+        for (const [a, b, c] of f.px) if (b < 12) R(150 + a, FLOOR - 28 + b, 1, 1, c);
+        R(149, FLOOR - 17, 22, 5, item('bed') === 'straw_bed' ? '#a8836a' : '#4a8fd0');
+        if (Math.floor(t * 2) % 2) bubble(166, FLOOR - 26, 'z');
+        heroBox = [146, FLOOR - 32, 196, FLOOR];
+        return;
+      }
       R(heroX - 2, FLOOR + 19, 30, 3, 'rgba(0,0,0,.18)');
-      for (const [a, b, c] of f.px) R(heroX + a * ps, hy + b * ps, ps, ps, c);
+      for (const [a, b, c] of f.px) R(heroX + a * ps + jit, hy + b * ps, ps, ps, c);
+      if (doing === 'read') { R(heroX + 8, hy + 20, 12, 7, '#8e2a2a'); R(heroX + 9, hy + 21, 5, 5, '#f3ede2'); R(heroX + 14, hy + 21, 5, 5, '#f3ede2'); }
+      if (doing === 'cuppa') { R(heroX + 18, hy + 22, 5, 5, '#f3ede2'); R(heroX + 23, hy + 23, 2, 2, '#f3ede2'); if (Math.random() < .3) fxp.push({ x: heroX + 20 + rnd(-1, 2), y: hy + 20, vx: rnd(-2, 2), vy: rnd(-10, -6), life: .8, c: 'rgba(255,255,255,.6)' }); }
+      if (doing === 'desk' && Math.random() < .4) fxp.push({ x: 72 + rnd(0, 8), y: FLOOR - 20, vx: rnd(-6, 6), vy: rnd(-8, -2), life: .5, c: '#2f3f6b' });
+      if (doing === 'dummy' && Math.floor(t * 4) % 2 && Math.random() < .5) spark(50, 48, ['#ffd166', '#ffffff'], 4, 18);
+      if (doing === 'water' && Math.random() < .6) fxp.push({ x: 132 + rnd(-2, 4), y: FLOOR - 34, vx: rnd(-2, 2), vy: rnd(10, 18), life: .6, c: '#8fd0ff', g: 30 });
+      if (doing === 'trophy' && Math.random() < .3) spark(rnd(42, 72), rnd(14, 28), ['#ffffff', '#ffd166'], 2, 6);
+      if (doing && k < (doing === 'wave' ? 1.6 : act.dur - .3) && (doing !== 'dummy' || k < 1.2)) bubble(heroX + 14, hy - 2, act.emo);
+    }
+    function visitor(t, dt) {
+      if (!vis) return;
+      const V = VISITORS[vis.k] || VISITORS.bird, ps = 2, edge = CW - OX + 4;
+      if (vis.state === 'in') { vis.x -= dt * 16; if (vis.x <= 176) { vis.x = 176; vis.state = 'wait'; } }
+      if (vis.state === 'out') { vis.x += dt * 20; if (vis.x > edge + 4) { vis = null; return; } }
+      const by = FLOOR + 21 - V.rows.length * ps + (vis.state !== 'wait' ? Math.floor(t * 6) % 2 : 0);
+      R(vis.x, FLOOR + 19, 20, 3, 'rgba(0,0,0,.18)');
+      for (let r = 0; r < V.rows.length; r++) for (let c = 0; c < V.rows[r].length; c++) { const col = V.pal[V.rows[r][c]]; if (col) R(vis.x + c * ps, by + r * ps, ps, ps, col); }
+      if (vis.state === 'wait' && !vis.talked && Math.floor(t * 2) % 2) bubble(vis.x + 10, by - 1, '!');
+      vis.box = [vis.x - 4, by - 14, vis.x + 24, FLOOR + 22];
+    }
+    function letter(t) {
+      if (!M.letter) return;
+      const ly = FLOOR + 12 + (Math.floor(t * 2) % 2);
+      R(18, ly, 12, 8, '#f3ede2'); R(18, ly, 12, 1, '#d8c49c'); for (let i = 0; i < 6; i++) { R(18 + i, ly + 1 + i * .6, 1, 1, '#d8c49c'); R(29 - i, ly + 1 + i * .6, 1, 1, '#d8c49c'); } R(23, ly + 4, 2, 2, '#d94a4a');
+      if (Math.floor(t * 2) % 2) bubble(24, ly - 1, '!');
+    }
+    function fx(t, dt) {
+      fxp = fxp.filter(p => (p.life -= dt) > 0);
+      for (const p of fxp) { p.vy += (p.g || 0) * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+        if (p.heart) { const a = Math.round(p.x), b = Math.round(p.y), c = 'rgba(255,110,150,' + Math.min(1, p.life * 1.5).toFixed(2) + ')'; R(a, b, 1, 1, c); R(a + 2, b, 1, 1, c); R(a, b + 1, 3, 1, c); R(a + 1, b + 2, 1, 1, c); }
+        else R(p.x, p.y, 1, 1, p.c); }
     }
     function minion(t, dt) {
       const MN = window.QuestScene && QuestScene.MINIONS && QuestScene.MINIONS[M.minion]; if (!MN) return;
-      mnX += mnDir * dt * 6; if (mnX > 170 || mnX < 130) mnDir *= -1;
-      const hop = MN.float ? Math.round(Math.sin(t * 2) * 2) - 6 : -Math.round(Math.abs(Math.sin(t * 5)) * 2), ps = 2, h = MN.rows.length;
-      for (let r = 0; r < h; r++) for (let c = 0; c < MN.rows[r].length; c++) { const col = MN.pal[MN.rows[r][c]]; if (col) R(mnX + c * ps, FLOOR + 22 - h * ps + hop + r * ps, ps, ps, col); }
+      const ps = 2, h = MN.rows.length, w = MN.rows[0].length;
+      let hop = MN.float ? Math.round(Math.sin(t * 2) * 2) - 6 : -Math.round(Math.abs(Math.sin(t * 5)) * 2), sleep = false;
+      if (mnAct && t - mnAct.t > mnAct.dur) mnAct = null;
+      if (mnAct && mnAct.kind === 'ball' && ball) {
+        ball.vy += 140 * dt; ball.x += ball.vx * dt; ball.y += ball.vy * dt; if (ball.y > FLOOR + 18) { ball.y = FLOOR + 18; ball.vy *= -.6; ball.vx *= .85; }
+        if (ball.x < 4 || ball.x > 194) ball.vx *= -1;
+        R(ball.x - 1, ball.y - 3, 4, 4, '#e05a4f'); R(ball.x, ball.y - 3, 1, 1, '#ffffff');
+        const dx = ball.x - (mnX + w); mnX += Math.sign(dx) * Math.min(Math.abs(dx), dt * 34);
+        if (Math.abs(dx) < 3 && Math.abs(ball.vx) < 6 && Math.random() < .03) { ball.vx = rnd(-60, 60); ball.vy = -60; heartUp(mnX + w, FLOOR + 6); }
+      } else if (mnAct && (mnAct.kind === 'curl' || mnAct.kind === 'roll')) {
+        const dx = mnAct.x - mnX; if (Math.abs(dx) > 1) mnX += Math.sign(dx) * Math.min(Math.abs(dx), dt * 26);
+        else if (mnAct.kind === 'curl') { sleep = true; hop = 0; if (Math.floor(t * 2) % 2) bubble(mnX + w, FLOOR + 6, 'z'); }
+        else { hop = -Math.round(Math.abs(Math.sin(t * 8)) * 4); if (Math.random() < .08) heartUp(mnX + w, FLOOR + 8); }
+      } else { ball = null; if (mnX < 130) mnDir = 1; else if (mnX > 170) mnDir = -1; mnX += mnDir * dt * 6; }
+      const top = FLOOR + 22 - h * ps + hop + (sleep ? 4 : 0); minBox = [mnX - 4, top - 6, mnX + w * ps + 4, FLOOR + 24];
+      for (let r = sleep ? 1 : 0; r < h; r++) for (let c = 0; c < MN.rows[r].length; c++) { const col = MN.pal[MN.rows[r][c]]; if (col) R(mnX + c * ps, top + r * ps, ps, ps, col); }
     }
     function draw(now) {
       const dt = Math.min(.2, Math.max(0, (now - last) / 1000)); last = now; const t = (now - t0) / 1000;
       const st = STYLES[M.style] || STYLES.cottage;
       x.setTransform(1, 0, 0, 1, OX, 0);
       room(st); windowAt(t); wallArt(t); trophies(); light(t); shelf(); corner(t); desk(t); plant(t); bed(); table(); rug(); minionBeds();
-      hero(t, dt); minion(t, dt);
+      letter(t); minBox = null; minion(t, dt); hero(t, dt); visitor(t, dt);
+      if (M.fx && M.fx.lightOff) { x.fillStyle = 'rgba(12,10,34,.45)'; x.fillRect(-OX, 0, CW, H); }
+      fx(t, dt); nowT = t;
     }
     function loop(now) {
       if (!running) return;
-      if (now - last >= 110) { try { draw(now); } catch (e) { if (window.console) console.error('QuestHouse', e); } }
+      if (now - last >= 70) { try { draw(now); } catch (e) { if (window.console) console.error('QuestHouse', e); } }
       raf = requestAnimationFrame(loop);
     }
     last = performance.now() - 200; raf = requestAnimationFrame(loop);
@@ -197,7 +280,31 @@
         if (px >= 58 && px <= 90 && py >= 40 && py <= 77) return 'desk';
         return '';
       },
-      update(m) { M = Object.assign({}, M, m || {}); M.slots = Object.assign({}, DEFAULT_SLOTS, (m && m.slots) || {}); },
+      // tap: returns 'hero', 'minion', 'visitor', 'letter' or '' (then the page checks furniture)
+      tap(fx, fy) {
+        const px = fx * CW - OX, py = fy * H, inb = b => b && px >= b[0] && px <= b[2] && py >= b[1] && py <= b[3];
+        if (vis && vis.state === 'wait' && inb(vis.box)) return 'visitor';
+        if (M.letter && px >= 12 && px <= 36 && py >= FLOOR + 2 && py <= FLOOR + 24) return 'letter';
+        if (M.minion && inb(minBox)) { const opts = ['ball', 'ball', 'roll']; if ((M.minions || []).includes(M.minion)) opts.push('curl'); this.minionPlay(opts[Math.floor(Math.random() * opts.length)]); return 'minion'; }
+        if (inb(heroBox)) { const opts = ['wave', 'desk', 'bed', 'wave']; opts.push(item('corner') === 'dummy' ? 'dummy' : 'admire'); startAct(opts[Math.floor(Math.random() * opts.length)]); return 'hero'; }
+        return '';
+      },
+      minionPlay(kind) {
+        if (!M.minion) return; const i = (M.minions || []).indexOf(M.minion);
+        if (kind === 'ball') { ball = { x: mnX + 4, y: FLOOR + 10, vx: rnd(-70, 70) || 40, vy: -70 }; mnAct = { kind, t: nowT, dur: 5 }; }
+        else if (kind === 'curl' && i >= 0) mnAct = { kind, t: nowT, dur: 6, x: 6 + i * 11 - 2 };
+        else mnAct = { kind: 'roll', t: nowT, dur: 4, x: 96 };
+        heartUp(mnX + 8, FLOOR + 8);
+      },
+      // furniture "Use" actions
+      use(slot) {
+        const map = { plant: 'water', shelf: 'read', corner: item('corner') === 'dummy' ? 'dummy' : 'admire', desk: 'desk', bed: 'bed', table: 'cuppa', wall: 'admire', trophies: 'trophy' };
+        if (slot === 'rug') { if (M.minion) this.minionPlay('roll'); else startAct('wave'); return; }
+        if (map[slot]) startAct(map[slot]);
+      },
+      visitorLeave() { if (vis) { vis.talked = true; vis.state = 'out'; } },
+      update(m) { M = Object.assign({}, M, m || {});
+        if (m && m.visitor && !m.visitor.talked && !vis) vis = { k: m.visitor.k, x: CW - OX + 4, state: 'in' }; M.slots = Object.assign({}, DEFAULT_SLOTS, (m && m.slots) || {}); },
       pause() { running = false; cancelAnimationFrame(raf); },
       resume() { if (running) return; running = true; last = performance.now() - 200; raf = requestAnimationFrame(loop); }
     };
@@ -206,4 +313,5 @@
   window.QuestHouse.SLOTS = SLOTS;
   window.QuestHouse.CATALOG = CATALOG;
   window.QuestHouse.DEFAULT_SLOTS = DEFAULT_SLOTS;
+  window.QuestHouse.VISITORS = VISITORS;
 })();

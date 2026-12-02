@@ -106,6 +106,19 @@
     return { viewBox: '-0.5 -0.5 ' + (m.rows[0].length + 1) + ' ' + (m.rows.length + 1), svg: o };
   }
 
+  // little speech-bubble glyphs and things to find on the road (all original pixel art)
+  const EMO = {
+    '!': ['..x..', '..x..', '..x..', '.....', '..x..'], '?': ['.xxx.', 'x...x', '...x.', '.....', '..x..'],
+    'note': ['..xx.', '..x.x', '..x..', 'xxx..', 'xx...'], 'dots': ['.....', '.....', '.....', '.....', 'x.x.x'],
+    'heart': ['.x.x.', 'xxxxx', 'xxxxx', '.xxx.', '..x..'], 'z': ['xxxx.', '...x.', '..x..', '.x...', 'xxxx.']
+  };
+  const RACE_EMO = { lala: ['!', 'note'], miqo: ['note', 'heart'], high: ['dots', '?'], nelf: ['heart', 'dots'] };
+  const FINDS = {
+    chest: { name: 'a treasure chest', rows: ['.bbbbb.', 'bgggggb', 'bbbybbb', 'bgggggb', 'bbbbbbb'], pal: { b: '#6b4a2b', g: '#a8743a', y: '#ffd166' } },
+    coin: { name: 'a shiny coin', rows: ['.yy.', 'yYyy', 'yyyy', '.yy.'], pal: { y: '#e8b931', Y: '#fff3b0' } },
+    gem: { name: 'a sparkling gem', rows: ['.cc.', 'cCcc', 'cccc', '.cc.', '..c.'], pal: { c: '#6fc3d9', C: '#e6fbff' } },
+    flower: { name: 'a rare flower', rows: ['.p.p.', 'ppypp', '.p.p.', '..s..', '..s..'], pal: { p: '#ff7aa8', y: '#ffe066', s: '#3f8f3a' } }
+  };
   const zoneForLevel = lv => { let z = ZONES[0]; for (const k of ZONES) if (lv >= k.from) z = k; return z; };
 
   // The sword never changes shape, so work out its pixels once.
@@ -279,8 +292,10 @@
         const d = 1 / p.z, y = HZ + (H - HZ) * d, sx = CX + p.X * d; if (y <= HZ + 1) return;
         sprite(SP[p.k], sx, y, d * SH[p.k], p.k === 'torch' && flick ? PC_FLICK : PC);
       });
+      drawFinds(t, dt, sp);
       if (Zn.flakes) { x.fillStyle = '#ffffff'; for (const f of flakes) { f.y += f.v * dt * (still ? 0 : 1); f.x += Math.sin(t + f.v) * dt * 3; if (f.y > CH) { f.y = 0; f.x = rnd(0, W); } x.fillRect(Math.round(f.x), Math.round(f.y), 1, 1); } }
-      if (resting) { drawRest(t, dt, still, now); return; }
+      if (!minion) minBox = null;
+      if (resting) { drawRest(t, dt, still, now); drawFx(t, dt); return; }
       // hero (on foot or mounted, grounded or flying), built from race + job
       const M = mount, ps = 2, fly = flying, fi = still ? 1 : Math.abs(Math.floor(t * M.fps)) % 4;
       const leg = fly ? 'N' : ['A', 'N', 'B', 'N'][fi];
@@ -301,7 +316,8 @@
       x.fillStyle = fly ? 'rgba(20,10,40,.16)' : 'rgba(20,10,40,.25)'; x.fillRect(CX - (shw >> 1), H - 3, shw, 2); x.fillRect(CX - (shw >> 1) + 2, H - 4, Math.max(2, shw - 4), 1);
       if (M.trail && !fly) { x.fillStyle = 'rgba(255,255,255,.35)'; x.fillRect(CX - 6, H - 3, 12, 3); }
       const wob = onFoot && !fly ? (leg === 'A' ? -1 : leg === 'B' ? 1 : 0) : 0;
-      const hx = CX - 14 + wob, hy = (onFoot ? H - 3 - body.rows.length * ps - lift : my - (body.upper - 2) * ps) + bob;
+      const hx = CX - 14 + wob, hy = (onFoot ? H - 3 - body.rows.length * ps - lift : my - (body.upper - 2) * ps) + bob + jumpY(t);
+      heroBox = [hx - 4, hy - (J.hat ? 12 : 4), hx + 32, H]; heroTop = [hx + 14, hy + (J.hat ? -5 : R.style === 'cat' ? -2 : 0) * ps];
       const P = (a, b, c) => { x.fillStyle = c; x.fillRect(hx + Math.round(a) * ps, hy + Math.round(b) * ps, ps, ps); };
       const Q = (a, b, c) => { x.fillStyle = c; x.fillRect(mx + Math.round(a) * ps, my + Math.round(b) * ps + (onFoot ? 0 : Math.round(bob / 2)), ps, ps); };
       const map = (rows, mp, oy) => { for (let r = 0; r < rows.length; r++) for (let c = 0; c < rows[r].length; c++) { const ch = rows[r][c]; if (mp[ch]) Q(c, r + (oy || 0), mp[ch]); } };
@@ -312,10 +328,11 @@
       if (M.id === 'snail') { const wig = fi % 2 ? .5 : -.5; for (let i = 1; i <= 4; i++) { Q(3 + (i === 4 ? wig : 0), -i, '#a9b98a'); Q(10 - (i === 4 ? wig : 0), -i, '#a9b98a'); } Q(3 + wig, -5, '#1d1530'); Q(10 - wig, -5, '#1d1530'); }
       if (minion) {
         const MN = MINIONS[minion], mrw = MN.rows[0].length, mrh = MN.rows.length, mp = 2;
-        const hop = still ? 0 : (MN.float || fly) ? Math.round(Math.sin(t * 3 + 1) * 2) : -Math.round(Math.abs(Math.sin(t * Math.PI * M.fps / 4)) * 3);
+        const pk = pet ? (t - pet.t) / .6 : 1; if (pet && pk >= 1.5) pet = null;
+        const hop = (pk < 1 ? -Math.round(Math.sin(pk * Math.PI) * 9) : 0) + (still ? 0 : (MN.float || fly) ? Math.round(Math.sin(t * 3 + 1) * 2) : -Math.round(Math.abs(Math.sin(t * Math.PI * M.fps / 4)) * 3));
         const air = fly ? lift + 6 : MN.float ? 6 : 0;
         const bx = (onFoot ? hx : mx) - mrw * mp - 6, by = H - 3 - mrh * mp - air + hop;
-        x.fillStyle = 'rgba(20,10,40,.2)'; x.fillRect(bx + 1, H - 3, mrw * mp - 2, 2);
+        x.fillStyle = 'rgba(20,10,40,.2)'; x.fillRect(bx + 1, H - 3, mrw * mp - 2, 2); minBox = [bx - 5, by - 6, bx + mrw * mp + 5, H];
         const fl = Math.floor(t * 6) % 2;
         for (let r = 0; r < mrh; r++) for (let c = 0; c < mrw; c++) {
           let ch = MN.rows[r][c]; if (MN.flap && ch === 'w' && fl) continue;
@@ -325,7 +342,9 @@
         if (MN.tail) { x.fillStyle = MN.tail; const tw = fl ? 1 : 0; x.fillRect(bx + (mrw - 1) * mp + tw * mp, by + (mrh - 2) * mp, mp, mp); x.fillRect(bx + mrw * mp + tw * mp, by + (mrh - 3) * mp, mp, mp); }
         if (fly && !MN.float) { x.fillStyle = '#ffffff'; x.fillRect(bx - mp, by + (fl ? 0 : mp), mp, mp); x.fillRect(bx + mrw * mp, by + (fl ? 0 : mp), mp, mp); }
       }
+      const turned = !!(react && react.turn && t - react.t < 1.8);
       if (fly && onFoot) wings(P, -2, 15, 8);
+      if (!turned) {
       const tailY = up ? 1 : 0, sway = fly ? (Math.floor(t * 3) % 2 ? -1 : 0) : (leg === 'A' ? -1 : leg === 'B' ? 1 : 0);
       if (R.style === 'twintails') {
         [[-1, -1], [14, 1]].forEach(([col, dir]) => {
@@ -356,6 +375,7 @@
       if (R.style === 'cat') [[3, 0], [4, 0], [3, -1], [4, -1], [3, -2], [9, 0], [10, 0], [9, -1], [10, -1], [10, -2]].forEach(([a, b], i) => P(a, b, i === 2 || i === 4 || i === 6 || i === 9 ? pal.H : pal.h));
       const sleeve = pal[J.main], armL = leg === 'A' ? 1 : 2;
       for (let i = 0; i < armL; i++) P(3, 11 + i, i === armL - 1 ? pal.s : sleeve);
+      }
       if (!onFoot) {
         drawMount(M, leg, fi, map, Q);
         const lc = pal.l || pal.c;
@@ -383,6 +403,12 @@
       } else {
         for (const [a, b, c] of SWORD) P(a, b + lag, c === HC.s ? pal.s : c);
       }
+      if (turned) {
+        // the hero turns round to face you for a moment, weapon still in hand behind them
+        const f = frontPx(look, false), keep = onFoot ? f.rows : f.rows - f.legs;
+        const fy = onFoot ? H - 3 - f.rows * ps - lift + bob + jumpY(t) : hy + (body.upper - keep) * ps;
+        for (const [a, b, c] of f.px) if (b < keep) P(a, b + Math.round((fy - hy) / ps), c);
+      }
       if (onAnchor) {
         // steady position: ignores the jog bob, the side wobble and the flying float
         const top = J.hat ? -5 : R.style === 'cat' ? -2 : 0, liftB = fly ? 10 : 0;
@@ -391,6 +417,7 @@
         if (Math.abs(ax - lastA[0]) > .001 || Math.abs(ay - lastA[1]) > .001) { lastA = [ax, ay]; onAnchor(ax, ay); } }
       embers = embers.filter(p => (p.life -= dt) > 0);
       for (const p of embers) { p.y += p.vy * dt; x.fillStyle = p.life > .5 ? '#ffd166' : '#ff7a2a'; x.fillRect(Math.round(p.x), Math.round(p.y), 1, 1); }
+      drawFx(t, dt);
     }
 
     // ---------------- rest mode: the hero takes a break somewhere nice ----------------
@@ -460,7 +487,7 @@
       }
       if (minion) {
         const MN = MINIONS[minion], mrh = MN.rows.length, bx = hx - 30, by = gy - mrh * ps - (MN.float ? 6 + Math.round(Math.sin(t * 2) * 2) : (act === 'nap' ? 0 : breathe));
-        R_(bx + 1, gy, MN.rows[0].length * ps - 2, 2, 'rgba(20,10,40,.2)');
+        R_(bx + 1, gy, MN.rows[0].length * ps - 2, 2, 'rgba(20,10,40,.2)'); minBox = [bx - 5, by - 6, bx + MN.rows[0].length * ps + 5, gy + 2];
         for (let r = 0; r < mrh; r++) for (let c = 0; c < MN.rows[r].length; c++) { const col = MN.pal[MN.rows[r][c]]; if (col) R_(bx + c * ps, by + r * ps, ps, ps, col); }
         if (act === 'nap' && !MN.float) glyph('z', bx + 10, by - 8 - (t * 3 % 6), 'rgba(255,255,255,.8)', 1);
       }
@@ -530,6 +557,7 @@
       }
       rParts = rParts.filter(p => (p.life -= dt) > 0);
       for (const p of rParts) { if (p.g) p.vy += 30 * dt; p.x += p.vx * dt; p.y += p.vy * dt; x.fillStyle = p.c; x.fillRect(Math.round(p.x), Math.round(p.y), p.s, p.s); }
+      if (pose) { heroBox = [hx - 4, pose.hy + (pose.top || 0) * ps - 6, hx + 32, gy + 2]; heroTop = [hx + 14, pose.hy + (pose.top || 0) * ps]; }
       if (onAnchor && pose) { const ax = (hx + 7 * ps) / W, ay = (pose.hy + (pose.top || 0) * ps + breathe - 5) / CH; if (Math.abs(ax - lastA[0]) > .001 || Math.abs(ay - lastA[1]) > .001) { lastA = [ax, ay]; onAnchor(ax, ay); } }
     }
     function loop(now) {
@@ -540,6 +568,68 @@
       try { draw(now); } catch (e) { if (window.console) console.error('QuestScene', e); }
       raf = requestAnimationFrame(loop);
     }
+    // ---------------- interactions: tap the hero, the minion, finds on the road, or the sky ----------------
+    const nowT = () => Math.max(0, (performance.now() - t0) / 1000);
+    let fxp = [], react = null, pet = null, shoot = null, finds = [], nextFind = 18, heroBox = null, minBox = null, heroTop = null;
+    function bubble(cx, ty, g, t) {
+      const m = EMO[g] || EMO['!'], bx = Math.round(cx - 5), by = Math.round(ty - 12);
+      x.fillStyle = '#1d1530'; x.fillRect(bx - 1, by - 1, 11, 11); x.fillStyle = '#ffffff'; x.fillRect(bx, by, 9, 9); x.fillRect(bx + 3, by + 9, 2, 2); x.fillStyle = '#1d1530'; x.fillRect(bx + 3, by + 11, 1, 1);
+      x.fillStyle = g === 'heart' ? '#e0456a' : '#1d1530';
+      for (let r = 0; r < 5; r++) for (let c = 0; c < 5; c++) if (m[r][c] === 'x') x.fillRect(bx + 2 + c, by + 2 + r, 1, 1);
+    }
+    const burst = (px, py, cols, n, sp, grav) => { for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, v = rnd(sp * .4, sp); fxp.push({ x: px, y: py, vx: Math.cos(a) * v, vy: Math.sin(a) * v - (grav ? sp * .4 : 0), life: rnd(.4, .9), c: cols[i % cols.length], s: Math.random() < .3 ? 2 : 1, g: grav ? 40 : 0 }); } };
+    const hearts = (px, py) => { for (let i = 0; i < 3; i++) fxp.push({ x: px + rnd(-4, 4), y: py, vx: rnd(-3, 3), vy: rnd(-18, -10), life: rnd(.8, 1.2), heart: 1 }); };
+    function heroReact(big) {
+      const J = JOBS[look.job] || JOBS.drk, list = RACE_EMO[look.race] || ['!'];
+      react = { t: nowT(), emo: big ? '!' : list[Math.floor(Math.random() * list.length)], kind: J.staff ? J.staff.kind : 'slash', big: !!big, turn: !big && Math.random() < .4 };
+    }
+    function drawFx(t, dt) {
+      // hero reaction effects
+      if (react && t - react.t > 1.6) react = null;
+      if (react && heroTop) {
+        const k = t - react.t, [hcx, hty] = heroTop;
+        if (k < 1.4) bubble(hcx, hty - (k < .5 ? jumpY(t) : 0), react.emo, t);
+        if (k < .35 && react.kind === 'slash' && !resting) {
+          const ax = hcx + 10, ay = hty + 22; for (let i = 0; i <= 10; i++) { const a = -2.2 + i * .26 * Math.min(1, k / .2), r = 15; x.fillStyle = i > 7 ? '#ffffff' : 'rgba(255,255,255,.7)'; x.fillRect(Math.round(ax + Math.cos(a) * r), Math.round(ay + Math.sin(a) * r), 2, 2); }
+        }
+        if (k < .05 && !react.done) { react.done = 1; if (react.kind === 'leaf') burst(hcx + 12, hty - 4, ['#7fd18b', '#bfe8c4', '#ffffff'], 14, 22); else if (react.kind !== 'slash') burst(hcx + 12, hty - 4, ['#ffd166', '#ff7a2a', '#fff3c4'], 16, 26); if (react.big) burst(hcx, hty + 10, ['#ffd166', '#ffffff', '#8fd0ff'], 18, 30); }
+      }
+      if (shoot) { shoot.life -= dt; shoot.x += shoot.vx * dt; shoot.y += shoot.vy * dt; if (shoot.life <= 0) shoot = null; else { x.fillStyle = '#ffffff'; x.fillRect(Math.round(shoot.x), Math.round(shoot.y), 2, 2); for (let i = 1; i < 8; i++) { x.fillStyle = 'rgba(255,255,255,' + (.6 - i * .07).toFixed(2) + ')'; x.fillRect(Math.round(shoot.x - shoot.vx * i * .012), Math.round(shoot.y - shoot.vy * i * .012), 1, 1); } } }
+      fxp = fxp.filter(p => (p.life -= dt) > 0);
+      for (const p of fxp) {
+        p.vy += (p.g || 0) * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+        if (p.heart) { x.fillStyle = 'rgba(255,110,150,' + Math.min(1, p.life * 1.5).toFixed(2) + ')'; const a = Math.round(p.x), b = Math.round(p.y); x.fillRect(a, b, 1, 1); x.fillRect(a + 2, b, 1, 1); x.fillRect(a, b + 1, 3, 1); x.fillRect(a + 1, b + 2, 1, 1); }
+        else { x.fillStyle = p.c; x.fillRect(Math.round(p.x), Math.round(p.y), p.s, p.s); }
+      }
+    }
+    function jumpY(t) { if (!react || resting) return 0; const k = (t - react.t) / .5; return k >= 0 && k < 1 ? -Math.round(Math.sin(k * Math.PI) * (react.big ? 10 : 7)) : 0; }
+    function drawFinds(t, dt, sp) {
+      if (!resting && !reduce() && t > nextFind && !finds.length) { const ks = Object.keys(FINDS); finds.push({ X: (Math.random() < .5 ? -1 : 1) * rnd(20, 34), z: 13, k: ks[Math.floor(Math.random() * ks.length)] }); nextFind = t + rnd(25, 55); }
+      for (const f of finds) f.z -= sp * dt;
+      finds = finds.filter(f => f.z > .55);
+      for (const f of finds) {
+        const d = 1 / f.z, y = HZ + (H - HZ) * d, sx = CX + f.X * d, F = FINDS[f.k], ps = Math.max(1, d * 3.4), w = F.rows[0].length * ps, h = F.rows.length * ps;
+        if (y <= HZ + 2) continue;
+        const pulse = .22 + .18 * Math.sin(t * 6); x.fillStyle = 'rgba(255,240,150,' + pulse.toFixed(2) + ')'; x.fillRect(Math.round(sx - w / 2 - 2), Math.round(y - h - 2), Math.round(w + 4), Math.round(h + 3));
+        sprite(F.rows, sx, y, ps, F.pal);
+        const tw = Math.floor(t * 5) % 4, sp4 = (a, b) => { x.fillStyle = '#ffffff'; x.fillRect(a, b - 1, 1, 3); x.fillRect(a - 1, b, 3, 1); };
+        if (tw === 0) sp4(Math.round(sx + w / 2 + 1), Math.round(y - h - 2)); else if (tw === 2) sp4(Math.round(sx - w / 2 - 2), Math.round(y - h / 2));
+        f.box = [sx - w / 2 - 6, y - h - 6, sx + w / 2 + 6, y + 4];
+      }
+    }
+    // fx, fy: where the tap landed across the canvas (0..1). Returns what was tapped.
+    function tap(fx, fy) {
+      const px = fx * W, py = fy * CH, t = nowT(), inBox = b => b && px >= b[0] && px <= b[2] && py >= b[1] && py <= b[3];
+      for (const f of finds) if (inBox(f.box)) { finds = finds.filter(v => v !== f); burst(px, py, ['#ffd166', '#ffffff', '#fff3b0'], 18, 30); return { kind: 'find', what: FINDS[f.k].name }; }
+      if (inBox(minBox)) { pet = { t }; hearts((minBox[0] + minBox[2]) / 2, minBox[1]); return { kind: 'pet' }; }
+      if (inBox(heroBox)) { heroReact(false); return { kind: 'hero' }; }
+      if (py < HZ) {
+        if (Zn.stars) { shoot = { x: px, y: py, vx: -70, vy: 30, life: .9 }; return { kind: 'star' }; }
+        burst(px, py, ['#ffffff', 'rgba(255,255,255,.7)'], 12, 14); return { kind: 'sky' };
+      }
+      return { kind: '' };
+    }
+    const celebrate = () => heroReact(true);
     const setMount = id => { mount = MOUNTS.find(m => m.id === id) || MOUNTS[0]; dust = []; };
     const setFly = on => { flying = !!on; dust = []; };
     let onAnchor = null, lastA = [-1, -1];
@@ -551,7 +641,7 @@
     const resume = () => { if (running) return; running = true; last = performance.now(); raf = requestAnimationFrame(loop); };
     setZone('meadow');
     raf = requestAnimationFrame(loop);
-    return { setZone, setMount, setFly, setLook, setMinion, setAnchor, setRest, setRestInfo, isResting: () => resting, pause, resume, ZONES, MOUNTS, zoneForLevel };
+    return { tap, celebrate, setZone, setMount, setFly, setLook, setMinion, setAnchor, setRest, setRestInfo, isResting: () => resting, pause, resume, ZONES, MOUNTS, zoneForLevel };
   };
   window.QuestScene.ZONES = ZONES;
   window.QuestScene.MOUNTS = MOUNTS;
