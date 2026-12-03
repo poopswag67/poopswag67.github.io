@@ -31,7 +31,7 @@
     lala: { name: 'Lalafell', hair: ['#f4a9c8', '#d987ab'], style: 'twintails', tall: 0 },
     miqo: { name: "Miqo'te", hair: ['#f3f3f8', '#c3c6d6'], style: 'cat', tall: 1 },
     high: { name: 'Highlander', hair: ['#d0482f', '#8c2717'], style: 'ponytail', tall: 2 },
-    nelf: { name: 'Night Elf', hair: ['#d9d5cf', '#9a948d'], skin: '#a58fd6', skinTip: '#8670bd', eye: '#bff3ff', style: 'long', ears: 'long', tall: 3 }
+    nelf: { name: 'Night Elf', hair: ['#e2ded8', '#a8a29b'], skin: '#cbbbea', skinTip: '#b3a0de', eye: '#2f5f86', style: 'long', ears: 'long', tall: 3 }
   };
   const ROBE_LEGS = { A: '....kk........', B: '........kk....', N: '....kk..kk....' };
   const JOBS = {
@@ -52,7 +52,7 @@
   const HAT = ['.........zz...', '.......zzz....', '......zZzz....', '.....zZzzz....', '....zZzzzz....', '....zzzzzzz...', '...yyyyyyyy...', '.zzzzzzzzzzzz.', 'zzzzzzzzzzzzzz'];
   const HAT_PAL = { z: '#2d2550', Z: '#40366f', y: '#d9b86a' };
   const SHIELD = (() => { const o = []; for (let y = -4; y <= 4; y++) for (let x = -4; x <= 4; x++) { const d = Math.sqrt(x * x + y * y); if (d > 4.4) continue; o.push([x, y, d > 3.4 ? '#c8cfdb' : d < 1.2 ? '#e8b931' : (x + y) % 3 === 0 ? '#8a5a2e' : '#7a4a24']); } return o; })();
-  const LONG_EARS = [[1, 4], [0, 4], [-1, 3], [-2, 3], [-3, 2]];
+  const LONG_EARS = [[0, 5], [-1, 4], [-2, 3]];
   function backRows(R, J, leg) {
     const rows = (R.style === 'twintails' ? HEAD.slice(0, 8) : HEAD_PLAIN.slice());
     rows.push(R.style === 'cat' || R.style === 'long' ? '.....HhhH.....' : J.hood ? '.....cCCc.....' : '......ss......');
@@ -81,7 +81,7 @@
     head.concat(body).forEach((r, y) => { for (let x = 0; x < 14; x++) { const c = r[x]; if (c && c !== '.') px(x, y, pal[c]); } });
     if (R.style === 'twintails') { px(0, 2, pal.r); px(1, 2, pal.r); px(12, 2, pal.r); px(13, 2, pal.r); }
     if (J.hat) HAT.forEach((r, i) => { for (let x = 0; x < 14; x++) { const c = r[x]; if (c !== '.') px(x, i - 5, HAT_PAL[c]); } });
-    if (R.ears === 'long') LONG_EARS.forEach(([a, b], i) => { px(a, b, i > 3 ? R.skinTip : pal.s); px(13 - a, b, i > 3 ? R.skinTip : pal.s); });
+    if (R.ears === 'long') LONG_EARS.forEach(([a, b], i) => { px(a, b, i > 1 ? R.skinTip : pal.s); px(13 - a, b, i > 1 ? R.skinTip : pal.s); });
     if (R.style === 'cat') { [[3, -2, 'H'], [3, -1, 'H'], [4, -1, 'p'], [3, 0, 'H'], [4, 0, 'h'], [10, -2, 'H'], [10, -1, 'H'], [9, -1, 'p'], [10, 0, 'H'], [9, 0, 'h']].forEach(([x, y, c]) => px(x, y, pal[c])); }
     const sl = pal[J.main], sk = pal.s;
     px(1, 9, sl); px(1, 10, sl); px(1, 11, sk);
@@ -377,7 +377,7 @@
       }
       if (J.shield) for (const [a, b, c] of SHIELD) P(7 + a, 12 + b + (up ? 1 : 0), c);
       if (J.hat) HAT.forEach((r, i) => { for (let c = 0; c < 14; c++) { const ch = r[c]; if (ch !== '.') P(c, i - 5, HAT_PAL[ch]); } });
-      if (R.ears === 'long') LONG_EARS.forEach(([a, b], i) => { P(a, b, i > 3 ? R.skinTip : pal.s); P(13 - a, b, i > 3 ? R.skinTip : pal.s); });
+      if (R.ears === 'long') LONG_EARS.forEach(([a, b], i) => { P(a, b, i > 1 ? R.skinTip : pal.s); P(13 - a, b, i > 1 ? R.skinTip : pal.s); });
       if (R.style === 'cat') [[3, 0], [4, 0], [3, -1], [4, -1], [3, -2], [9, 0], [10, 0], [9, -1], [10, -1], [10, -2]].forEach(([a, b], i) => P(a, b, i === 2 || i === 4 || i === 6 || i === 9 ? pal.H : pal.h));
       for (let i = 0; i < armL; i++) P(3, 11 + i, i === armL - 1 ? pal.s : sleeve);
       }
@@ -509,7 +509,7 @@
         for (let ry = 0; ry < rows.length; ry++) for (let rx = 0; rx < 14; rx++) { const ch = rows[ry][rx]; if (pal[ch]) P(rx, ry, pal[ch]); }
         if (R.style === 'ponytail') for (let i = 0; i < 6 + R.tall; i++) { const w = i < 3 ? 3 : 2, x0 = w === 3 ? 5 : 6; for (let k = 0; k < w; k++) P(x0 + k, 6 + i, k === w - 1 ? pal.H : pal.h); }
         if (R.style === 'long') for (let i = 0; i < 7; i++) { const w = i < 4 ? 6 : i < 6 ? 4 : 2, x0 = 7 - w / 2; for (let k = 0; k < w; k++) P(x0 + k, 6 + i, k === 0 || k === w - 1 ? pal.H : pal.h); }
-        if (R.ears === 'long') LONG_EARS.forEach(([a, b], i) => { P(a, b, i > 3 ? R.skinTip : pal.s); P(13 - a, b, i > 3 ? R.skinTip : pal.s); });
+        if (R.ears === 'long') LONG_EARS.forEach(([a, b], i) => { P(a, b, i > 1 ? R.skinTip : pal.s); P(13 - a, b, i > 1 ? R.skinTip : pal.s); });
         if (R.style === 'cat') [[8, 0], [9, 1], [10, 1], [11, 0], [12, -1], [12, -2], [11, -3]].forEach(([a, b], i) => P(a + (i > 2 && breathe ? 1 : 0), up - 1 + b, i === 6 ? pal.H : pal.h));
         if (J.hat) HAT.forEach((r, i) => { for (let c = 0; c < 14; c++) if (r[c] !== '.') P(c, i - 5, HAT_PAL[r[c]]); });
         if (R.style === 'cat') [[3, 0], [4, 0], [3, -1], [4, -1], [3, -2], [9, 0], [10, 0], [9, -1], [10, -1], [10, -2]].forEach(([a, b]) => P(a, b, pal.h));

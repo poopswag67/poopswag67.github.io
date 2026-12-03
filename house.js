@@ -49,6 +49,7 @@
     let M = { style: 'cottage', slots: DEFAULT_SLOTS, growth: {}, trophies: 0, look: {}, minion: '', minions: [] };
     let running = true, raf = 0, last = 0, t0 = performance.now(), heroX = 90, heroDir = 1, heroWait = 0, mnX = 140, mnDir = -1;
     let act = null, mnAct = null, ball = null, vis = null, fxp = [], nowT = 0, heroBox = null, minBox = null;
+    let cow = { x: 140, dir: -1, state: 'graze', until: 3, moo: -9, box: null };
     const R = (a, b, w, h, c) => { x.fillStyle = c; x.fillRect(Math.round(a), Math.round(b), w, h); };
     const item = s => M.slots && M.slots[s];
 
@@ -169,8 +170,8 @@
     const spark = (px, py, cols, n, sp, g) => { for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, v = rnd(sp * .4, sp); fxp.push({ x: px, y: py, vx: Math.cos(a) * v, vy: Math.sin(a) * v - (g ? sp * .3 : 0), life: rnd(.4, .9), c: cols[i % cols.length], g: g || 0 }); } };
     const heartUp = (px, py) => { for (let i = 0; i < 3; i++) fxp.push({ x: px + rnd(-4, 4), y: py, vx: rnd(-3, 3), vy: rnd(-16, -9), life: rnd(.8, 1.2), heart: 1 }); };
     // where the hero walks to, how long they stay, and what they say
-    const ACTS = { wave: [null, 1.8, 'note'], desk: [62, 4, 'dots'], bed: [150, 5, 'z'], dummy: [58, 3.2, '!'], read: [36, 4.5, 'dots'], cuppa: [104, 4, 'heart'], admire: [146, 2.6, '!'], water: [112, 3.2, 'note'], trophy: [46, 3, 'heart'] };
-    function startAct(kind) { const A = ACTS[kind] || ACTS.wave; act = { kind, x: A[0] == null ? heroX : A[0], dur: A[1], emo: A[2], at: null }; heroWait = 0; }
+    const ACTS = { wave: [null, 1.8, 'note'], desk: [62, 4, 'dots'], bed: [150, 5, 'z'], dummy: [58, 3.2, '!'], read: [36, 4.5, 'dots'], cuppa: [104, 4, 'heart'], admire: [146, 2.6, '!'], water: [112, 3.2, 'note'], trophy: [46, 3, 'heart'], brush: [null, 3.2, 'heart'] };
+    function startAct(kind) { const A = ACTS[kind] || ACTS.wave; act = { kind, x: kind === 'brush' ? Math.max(40, cow.x - 30) : A[0] == null ? heroX : A[0], dur: A[1], emo: A[2], at: null }; heroWait = 0; }
     function hero(t, dt) {
       if (!window.QuestScene || !QuestScene.frontPx) return;
       const f = QuestScene.frontPx(M.look || {}, false), ps = 2;
@@ -179,7 +180,12 @@
         const dx = act.x - heroX;
         if (act.at == null) { if (Math.abs(dx) > 1) { heroX += Math.sign(dx) * Math.min(Math.abs(dx), dt * 32); moving = true; } else act.at = t; }
         if (act.at != null) { const k = t - act.at; if (k > act.dur) { act = null; heroWait = 1.5; } else if (act.kind === 'wave' && k < .5) jump = -Math.round(Math.sin(k / .5 * Math.PI) * 7); }
-      } else if (heroWait > 0) heroWait -= dt; else { heroX += heroDir * dt * 10; moving = true; if (heroX > 118) heroDir = -1; if (heroX < 72) heroDir = 1; if (heroX > 118 || heroX < 72) heroWait = 2 + Math.random() * 3; }
+      } else {
+        const lo = M.area === 'back' ? 30 : 72, hi = M.area === 'back' ? 66 : 118;
+        if (heroX > hi + 1 || heroX < lo - 1) { heroDir = heroX > hi ? -1 : 1; heroX += heroDir * dt * 18; moving = true; heroWait = 0; }
+        else if (heroWait > 0) heroWait -= dt;
+        else { heroX += heroDir * dt * 10; moving = true; if (heroX >= hi) { heroDir = -1; heroWait = 2 + Math.random() * 3; } else if (heroX <= lo) { heroDir = 1; heroWait = 2 + Math.random() * 3; } }
+      }
       const doing = act && act.at != null ? act.kind : '', k = doing ? t - act.at : 0;
       const jit = doing === 'dummy' ? (Math.floor(t * 8) % 2 ? 1 : -1) : 0;
       const hy = FLOOR + 20 - f.rows * ps + (moving ? (Math.floor(t * 6) % 2) : 0) + jump;
@@ -200,6 +206,7 @@
       if (doing === 'dummy' && Math.floor(t * 4) % 2 && Math.random() < .5) spark(50, 48, ['#ffd166', '#ffffff'], 4, 18);
       if (doing === 'water' && Math.random() < .6) fxp.push({ x: 132 + rnd(-2, 4), y: FLOOR - 34, vx: rnd(-2, 2), vy: rnd(10, 18), life: .6, c: '#8fd0ff', g: 30 });
       if (doing === 'trophy' && Math.random() < .3) spark(rnd(42, 72), rnd(14, 28), ['#ffffff', '#ffd166'], 2, 6);
+      if (doing === 'brush') { R(heroX + 24, hy + 18, 6, 3, '#8a5a2e'); R(heroX + 24, hy + 21, 6, 1, '#e8d8b0'); if (Math.random() < .35) spark(cow.x + 20, 76, ['#ffffff', '#fff3b0'], 2, 10); if (Math.random() < .06) heartUp(cow.x + 20, 66); }
       if (doing && k < (doing === 'wave' ? 1.6 : act.dur - .3) && (doing !== 'dummy' || k < 1.2)) bubble(heroX + 14, hy - 2, act.emo);
     }
     function visitor(t, dt) {
@@ -218,6 +225,83 @@
       const ly = FLOOR + 12 + (Math.floor(t * 2) % 2);
       R(18, ly, 12, 8, '#f3ede2'); R(18, ly, 12, 1, '#d8c49c'); for (let i = 0; i < 6; i++) { R(18 + i, ly + 1 + i * .6, 1, 1, '#d8c49c'); R(29 - i, ly + 1 + i * .6, 1, 1, '#d8c49c'); } R(23, ly + 4, 2, 2, '#d94a4a');
       if (Math.floor(t * 2) % 2) bubble(24, ly - 1, '!');
+    }
+    // ---- out back: the yard behind the cottage, with a cow ----
+    function skyCols() { const h = new Date().getHours(); return h >= 20 || h < 6 ? ['#1e2550', '#2a3466', '#3a4680', 1] : h >= 17 ? ['#d9784e', '#ec9a66', '#f5c08a', 0] : ['#7ec8f0', '#a3d9f5', '#c9ecff', 0]; }
+    function cowSprite(t, graze, walk) {
+      // a very round, friendly farm cow facing right: ball body, ball head, tiny nub legs
+      const out = new Map(), put = (a, b, c) => out.set(a + ',' + b, [a, b, c]);
+      const C = { k: '#2a2a30', w: '#fbfbf7', s: '#e3e5ec', p: '#f7b6c0', n: '#cf7083', e: '#1d1530', h: '#f1e6c6', b: '#ffb6c6', r: '#d64545', y: '#f2c230', g: '#55555e' };
+      const g = graze ? 2 : 0, blink = Math.floor(t * 1.3) % 9 === 0;
+      const ell = (cx, cy, rx, ry, fn) => { for (let y = Math.floor(cy - ry); y <= Math.ceil(cy + ry); y++) for (let x = Math.floor(cx - rx); x <= Math.ceil(cx + rx); x++) if (((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1) fn(x, y); };
+      // tiny nub legs peeking out under the body
+      const lift = walk ? Math.floor(t * 6) % 2 : 0;
+      [[3, lift], [5, 1 - lift], [9, 1 - lift], [11, lift]].forEach(([lx, up]) => { put(lx, 12, C.w); put(lx, 13 - up, C.g); });
+      put(7, 13, C.p);
+      // little tail
+      const sw = Math.floor(t * 2) % 3 === 0 ? 1 : 0;
+      put(0, 6, C.k); put(-1, 7, C.k); put(-1 - sw, 8, C.k); put(-1 - sw, 9, C.k); put(-2 - sw, 9, C.k);
+      // round body with round patches and a soft shadow underneath
+      ell(7, 8, 6.6, 4.6, (x, y) => { const spot = (x - 4) ** 2 + (y - 7) ** 2 <= 5.5 || (x - 10) ** 2 + (y - 10) ** 2 <= 3.2 || (x - 9) ** 2 + (y - 4.6) ** 2 <= 1.3; put(x, y, spot ? C.k : y >= 12 ? C.s : C.w); });
+      // big round head
+      ell(16, 5 + g, 4.7, 4.4, (x, y) => put(x, y, C.w));
+      ell(13.6, 2.2 + g, 1.9, 1.6, (x, y) => put(x, y, C.k));
+      put(11, 3 + g, C.k); put(11, 4 + g, C.p); put(21, 3 + g, C.w); put(21, 4 + g, C.p);
+      put(14, 0 + g, C.h); put(18, 0 + g, C.h);
+      if (blink) { put(14, 5 + g, C.e); put(18, 5 + g, C.e); } else { put(14, 4 + g, C.e); put(14, 5 + g, C.e); put(18, 4 + g, C.e); put(18, 5 + g, C.e); }
+      put(13, 6 + g, C.b); put(19, 6 + g, C.b);
+      ell(16, 7.6 + g, 2.9, 1.4, (x, y) => put(x, y, C.p)); put(15, 7 + g, C.n); put(17, 7 + g, C.n);
+      for (let x = 14; x <= 18; x++) put(x, 10 + Math.min(g, 1), C.r); put(16, 11 + Math.min(g, 1), C.y);
+      if (M.cow && M.cow.hearts >= 10) [[13, 0, '#ff7aa8'], [14, -1, '#ffe066'], [15, -1, '#ff7aa8'], [16, -1, '#8fd0ff'], [17, -1, '#ff7aa8'], [18, -1, '#ffe066'], [19, 0, '#ff7aa8']].forEach(([a, b, c]) => put(a, b + g, c));
+      return [...out.values()];
+    }
+    const MOO = { M: ['x...x', 'xx.xx', 'x.x.x', 'x...x', 'x...x'], O: ['.xxx.', 'x...x', 'x...x', 'x...x', '.xxx.'] };
+    function mooBubble(cx, ty) {
+      const bx = Math.round(cx - 10), by = Math.round(ty - 12);
+      R(bx - 1, by - 1, 21, 11, '#1d1530'); R(bx, by, 19, 9, '#ffffff'); R(bx + 4, by + 9, 2, 2, '#ffffff');
+      ['M', 'O', 'O'].forEach((ch, i) => { const m = MOO[ch]; for (let r = 0; r < 5; r++) for (let c = 0; c < 5; c++) if (m[r][c] === 'x') R(bx + 2 + i * 5 + (i ? 0 : 0) + c - (i ? 1 : 0) * 0, by + 2 + r, 1, 1, '#1d1530'); });
+    }
+    function drawCow(t, dt) {
+      const ps = 2, baseY = 92, busy = act && act.kind === 'brush';
+      if (!busy && t > cow.until) {
+        if (cow.state === 'walk' || Math.random() < .4) { cow.state = Math.random() < .5 ? 'graze' : 'look'; cow.until = t + rnd(3, 7); }
+        else { cow.state = 'walk'; cow.until = t + rnd(2, 4); if (Math.random() < .5) cow.dir *= -1; }
+      }
+      if (t - cow.moo < 1.6) cow.state = 'look';
+      if (cow.state === 'walk' && !busy) { cow.x += cow.dir * dt * 7; if (cow.x < 112) { cow.x = 112; cow.dir = 1; } if (cow.x > 150) { cow.x = 150; cow.dir = -1; } }
+      const px = cowSprite(t, cow.state === 'graze' && !busy, cow.state === 'walk' && !busy), top = baseY - 14 * ps, flip = cow.dir < 0;
+      R(cow.x + 2, baseY - 1, 36, 3, 'rgba(0,0,0,.16)');
+      for (const [a, b, c] of px) R(cow.x + (flip ? 20 - a : a) * ps, top + b * ps, ps, ps, c);
+      cow.box = [cow.x - 4, top - 8, cow.x + 46, baseY + 2];
+      if (t - cow.moo < 1.4) mooBubble(cow.x + (flip ? 6 : 34), top - 2);
+    }
+    function backyard(t, dt) {
+      const L = -OX, w = CW, sk = skyCols(), night = sk[3];
+      R(L, 0, w, 18, sk[0]); R(L, 18, w, 16, sk[1]); R(L, 34, w, 26, sk[2]);
+      if (night) { for (let i = 0; i < 26; i++) if ((i + Math.floor(t * 2)) % 7) R(L + (i * 53) % w, (i * 29) % 34, 1, 1, '#ffffff'); R(168, 8, 7, 7, '#f3e9ff'); R(170, 7, 6, 6, sk[0]); }
+      else { const sx = 170, sy = 12; R(sx - 3, sy - 3, 7, 7, '#fff3b0'); R(sx - 4, sy - 2, 9, 5, '#fff3b0'); R(sx - 2, sy - 4, 5, 9, '#fff3b0'); for (let i = 0; i < 3; i++) { const c = ((i * 61 + t * 2) % (w + 30)) + L - 15; R(c, 8 + i * 7, 14, 2, 'rgba(255,255,255,.85)'); R(c + 3, 7 + i * 7, 8, 1, 'rgba(255,255,255,.85)'); } }
+      for (let xp = L; xp < L + w; xp++) { const hy = Math.round(6 + 4 * Math.sin(xp * .045) + 2 * Math.sin(xp * .13)); R(xp, 58 - hy, 1, hy, night ? '#2f4a3a' : '#8cc46e'); }
+      R(L, 58, w, H - 58, night ? '#2f5a34' : '#62b04f');
+      for (let i = 0; i < 40 + OX; i++) { const gx = L + (i * 37 + (i % 3) * 11) % w, gy = 62 + (i * 13) % 46; R(gx, gy, 1, 2, night ? '#28502c' : '#4e9a3e'); R(gx + 2, gy + 1, 1, 1, night ? '#28502c' : '#4e9a3e'); }
+      for (let i = 0; i < 10; i++) { const fx2 = 40 + (i * 29) % 150, fy2 = 74 + (i * 17) % 30; R(fx2, fy2, 1, 1, ['#ffe066', '#ffffff', '#ff9ab8'][i % 3]); }
+      // fence
+      for (let x2 = 38; x2 < L + w; x2 += 18) { R(x2, 50, 3, 18, '#8a5a2e'); R(x2, 50, 3, 1, '#a8743a'); }
+      R(38, 54, L + w - 38, 2, '#a8743a'); R(38, 61, L + w - 38, 2, '#a8743a');
+      // barn on the right
+      R(166, 22, 48, 46, '#b8402f'); for (let i = 0; i < 6; i++) R(166, 26 + i * 7, 48, 1, '#9c3427');
+      for (let r = 0; r < 12; r++) R(162 + r, 22 - r, 56 - r * 2, 1, '#7a2a20');
+      R(174, 40, 20, 28, '#efe6cc'); R(176, 42, 16, 26, '#9c3427'); for (let i = 0; i < 16; i++) { R(176 + i, 42 + Math.round(i * 1.6), 1, 1, '#efe6cc'); R(191 - i, 42 + Math.round(i * 1.6), 1, 1, '#efe6cc'); }
+      // hay bales and a water trough
+      R(150, 60, 16, 10, '#e8c35a'); R(150, 60, 16, 1, '#f5d98a'); R(150, 64, 16, 1, '#c9a43e'); R(156, 60, 1, 10, '#c9a43e');
+      R(52, 70, 24, 7, '#7a4a24'); R(54, 70, 20, 2, night ? '#3a5a8a' : '#4a8fd0'); R(54, 77, 3, 3, '#6b4a2b'); R(71, 77, 3, 3, '#6b4a2b');
+      // back of the cottage, with the back door
+      const st = STYLES[M.style] || STYLES.cottage;
+      R(L, 14, 38 - L, 56, st.wall); for (let y = 18; y < 70; y += 6) R(L, y, 38 - L, 1, st.wall2);
+      R(L, 8, 44 - L, 6, st.beam); R(36, 14, 2, 56, st.beam);
+      R(12, 40, 16, 30, '#7a4a24'); R(13, 41, 14, 28, '#8a5a2e'); R(24, 55, 2, 2, '#e8b931');
+      R(4, 24, 10, 10, '#5a3a20'); R(5, 25, 8, 8, night ? '#ffd27a' : sk[2]); R(9, 25, 1, 8, '#5a3a20');
+      for (let i = 0; i < 4; i++) R(14 + i * 9, 72 + i * 6, 6, 3, '#b8b8bd');
+      drawCow(t, dt);
     }
     function fx(t, dt) {
       fxp = fxp.filter(p => (p.life -= dt) > 0);
@@ -248,6 +332,7 @@
       const dt = Math.min(.2, Math.max(0, (now - last) / 1000)); last = now; const t = (now - t0) / 1000;
       const st = STYLES[M.style] || STYLES.cottage;
       x.setTransform(1, 0, 0, 1, OX, 0);
+      if (M.area === 'back') { backyard(t, dt); minBox = null; minion(t, dt); hero(t, dt); if (skyCols()[3]) { x.fillStyle = 'rgba(12,10,34,.28)'; x.fillRect(-OX, 0, CW, H); } fx(t, dt); nowT = t; return; }
       room(st); windowAt(t); wallArt(t); trophies(); light(t); shelf(); corner(t); desk(t); plant(t); bed(); table(); rug(); minionBeds();
       letter(t); minBox = null; minion(t, dt); hero(t, dt); visitor(t, dt);
       if (M.fx && M.fx.lightOff) { x.fillStyle = 'rgba(12,10,34,.45)'; x.fillRect(-OX, 0, CW, H); }
@@ -274,6 +359,7 @@
       },
       // fx, fy: 0..1 across the canvas; returns the slot (or 'trophies') under that point
       hit(fx, fy) {
+        if (M.area === 'back') return '';
         const px = fx * CW - OX, py = fy * H;
         for (const [id, a, b, w, h] of HITS) if (px >= a && px <= a + w && py >= b && py <= b + h) { if (id === 'light' && !(item('light') === 'chandelier' || item('light') === 'lantern')) continue; if (id === 'candle') { if (item('light') === 'candle') return 'light'; continue; } return id; }
         if (item('light') === 'candle' && px >= 68 && px <= 78 && py >= 48 && py <= 62) return 'light';
@@ -283,6 +369,12 @@
       // tap: returns 'hero', 'minion', 'visitor', 'letter' or '' (then the page checks furniture)
       tap(fx, fy) {
         const px = fx * CW - OX, py = fy * H, inb = b => b && px >= b[0] && px <= b[2] && py >= b[1] && py <= b[3];
+        if (M.area === 'back') {
+          if (inb(cow.box)) { cow.moo = nowT; heartUp(cow.x + 20, 64); return 'cow'; }
+          if (M.minion && inb(minBox)) { this.minionPlay(Math.random() < .6 ? 'ball' : 'roll'); return 'minion'; }
+          if (inb(heroBox)) { startAct('wave'); return 'hero'; }
+          return '';
+        }
         if (vis && vis.state === 'wait' && inb(vis.box)) return 'visitor';
         if (M.letter && px >= 12 && px <= 36 && py >= FLOOR + 2 && py <= FLOOR + 24) return 'letter';
         if (M.minion && inb(minBox)) { const opts = ['ball', 'ball', 'roll']; if ((M.minions || []).includes(M.minion)) opts.push('curl'); this.minionPlay(opts[Math.floor(Math.random() * opts.length)]); return 'minion'; }
@@ -302,6 +394,7 @@
         if (slot === 'rug') { if (M.minion) this.minionPlay('roll'); else startAct('wave'); return; }
         if (map[slot]) startAct(map[slot]);
       },
+      brush() { startAct('brush'); cow.state = 'look'; cow.until = nowT + 4; },
       visitorLeave() { if (vis) { vis.talked = true; vis.state = 'out'; } },
       update(m) { M = Object.assign({}, M, m || {});
         if (m && m.visitor && !m.visitor.talked && !vis) vis = { k: m.visitor.k, x: CW - OX + 4, state: 'in' }; M.slots = Object.assign({}, DEFAULT_SLOTS, (m && m.slots) || {}); },

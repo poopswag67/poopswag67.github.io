@@ -786,12 +786,83 @@ html:has(body.onadv),html:has(body.onhouse),body.onadv,body.onhouse{overflow:hid
 .trtog b{white-space:nowrap;flex:none}
 .trdf{white-space:nowrap;flex:none}
 [data-skin=ashen] .trdf{font-size:11px!important;letter-spacing:.04em}
+
+/* housing areas and the cow */
+.harea{display:inline-flex;gap:4px;margin-left:10px;vertical-align:middle}
+.harea button{min-height:26px;padding:2px 9px;font-size:12px;box-shadow:none;background:rgba(255,255,255,.08);color:inherit;border:1px solid rgba(255,255,255,.2)}
+.harea button[aria-pressed=true]{background:rgba(232,210,156,.92);color:#1d1530;border-color:#e8d29c}
+[data-skin=harvest] .harea button{background:#fbedcc;border:2px solid #d9bf8a;color:#4a2e14;box-shadow:none}
+[data-skin=harvest] .harea button[aria-pressed=true]{background:#7cc45a;color:#fff;border-color:#3f7f2a}
+.hhud{display:flex;align-items:center}
+.hearts{display:flex;gap:3px;margin:2px 0 8px}
+.hearts i{width:14px;height:12px;display:block;background:rgba(255,255,255,.18);clip-path:polygon(50% 100%,0 40%,0 15%,15% 0,35% 0,50% 18%,65% 0,85% 0,100% 15%,100% 40%)}
+.hearts i.on{background:#ff6f9a}
+.huse[disabled]{opacity:.6}
+.cowname{display:flex;gap:6px;margin:6px 0}
+.cowname input{flex:1 1 auto;min-width:0;min-height:30px;padding:3px 8px}
+.cowname button{min-height:30px;padding:3px 10px;font-size:12px;box-shadow:none}
+
+/* character portrait */
+.portrait{display:grid;grid-template-columns:minmax(120px,190px) minmax(0,1fr);gap:16px;align-items:center}
+.pframe{position:relative;aspect-ratio:3/4;border:1px solid var(--line);overflow:hidden;background:#7ec8f0}
+.pframe:after{content:'';position:absolute;inset:0;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25),inset 0 -30px 40px rgba(0,0,0,.18);pointer-events:none}
+#pimg{position:absolute;left:50%;bottom:7%;height:78%;transform:translateX(-50%);image-rendering:pixelated;filter:drop-shadow(0 3px 0 rgba(0,0,0,.18))}
+#pmin{position:absolute;left:7%;bottom:7%;height:16%}
+.pinfo{display:grid;gap:4px;min-width:0}
+.ptitle{color:var(--mute);font-weight:700;font-size:13px}
+.ptitle:empty{display:none}
+.pname{font:700 clamp(26px,5vw,36px)/1.05 var(--fh);color:var(--title);overflow:hidden;text-overflow:ellipsis}
+.plook{color:var(--ink);font-weight:600}
+.plv{display:flex;align-items:baseline;gap:8px;margin-top:6px}
+.plv span{font:600 13px var(--fh);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+.plv b{font:700 34px/1 var(--fh);color:var(--title)}
+.prank{color:var(--mute);font-size:13px}
+[data-skin=ff] .pframe{border-radius:8px;border-color:#c9a861}
+[data-skin=harvest] .pframe{border:3px solid #8a5a2e;border-radius:12px}
+[data-skin=ashen] .pframe{border-color:#6e5a3a}
+[data-skin=ashen] .pframe:after{box-shadow:inset 0 0 40px rgba(0,0,0,.65)}
+[data-skin=pixel] .pframe{border:3px solid var(--line)}
+@media(max-width:520px){.portrait{grid-template-columns:130px minmax(0,1fr);gap:12px}}
+
+/* portrait, centred, with a game-style name tag */
+.portrait{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px}
+.pframe{width:min(230px,62%)}
+.pinfo{justify-items:center;gap:6px}
+.ptitle{font:600 14px var(--fh);letter-spacing:.06em;color:var(--title)}
+.ptag{display:inline-flex;align-items:stretch;border:1px solid var(--line);background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(0,0,0,.12)),var(--panel2);box-shadow:0 2px 8px rgba(0,0,0,.18);max-width:100%}
+.ptag .plv{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;margin:0;padding:4px 10px;background:var(--title);color:var(--panel);min-width:48px}
+.ptag .plv small{font:700 10px var(--fb);letter-spacing:.14em;color:inherit;opacity:.85;text-transform:none}
+.ptag .plv b{font:700 24px/1 var(--fh);color:inherit}
+.ptag .pname{padding:6px 16px;font:700 clamp(22px,5vw,30px)/1.1 var(--fh);color:var(--title);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center}
+.plook{font-weight:600}
+[data-skin=ff] .ptag{border-color:#c9a861;border-radius:8px;overflow:hidden}
+[data-skin=ff] .ptag .plv{background:linear-gradient(#e8cf8c,#b0802f);color:#1d1530}
+[data-skin=wow] .ptag{border:2px solid #c9a227;border-radius:4px;background:rgba(0,0,0,.72)}
+[data-skin=wow] .ptag .plv{background:radial-gradient(circle,#3a2a12,#120c06);color:#ffd100;border-right:2px solid #c9a227}
+[data-skin=wow] .ptag .pname{color:#ffd100;font-weight:400}
+[data-skin=pixel] .ptag{border:3px solid var(--line);box-shadow:none}
+[data-skin=pixel] .ptag .plv{background:var(--coral);color:#fff}
+[data-skin=harvest] .ptag{border:3px solid #8a5a2e;border-radius:14px;overflow:hidden;background:#fff7e3;box-shadow:0 3px 0 #6b4423}
+[data-skin=harvest] .ptag .plv{background:#e0644a;color:#fff;border-right:3px solid #8a5a2e}
+[data-skin=ashen] .ptag{border:0;border-top:1px solid #8a7448;border-bottom:1px solid #8a7448;background:linear-gradient(90deg,transparent,rgba(0,0,0,.6) 15%,rgba(0,0,0,.6) 85%,transparent);box-shadow:none;padding:0 18px}
+[data-skin=ashen] .ptag .plv{background:none;color:#c9a24e;border-right:1px solid #4e4029}
+[data-skin=ashen] .ptag .pname{letter-spacing:.1em;text-transform:uppercase;font-size:clamp(20px,4.6vw,26px)}
+@media(max-width:520px){.portrait{grid-template-columns:none}}
+#pimg{left:8%;width:84%;height:80%;transform:none}
 </style>
 </head>
 <body>
 <div class="wrap">
 <nav class="nav" id="nav" aria-label="Pages"></nav>
 
+<section class="panel portrait" id="portrait" aria-label="Character portrait">
+  <div class="pframe" id="pframe"><svg id="pimg" shape-rendering="crispEdges" preserveAspectRatio="xMidYMax meet" aria-hidden="true"></svg><svg id="pmin" shape-rendering="crispEdges" aria-hidden="true"></svg></div>
+  <div class="pinfo">
+    <small class="ptitle" id="ptitle"></small>
+    <div class="ptag"><span class="plv"><small>LV</small><b id="plv">1</b></span><b class="pname" id="pname"></b></div>
+    <span class="plook" id="plook"></span><span class="prank" id="prank"></span>
+  </div>
+</section>
 <section class="panel" id="statsec" data-fold="stats">
   <div class="sh"><h2>Stats</h2></div>
   <div class="meta"><div><small>Achievements</small><b id="achc2">0%</b></div><div><small>Streak shields</small><b id="shields2">2</b></div><div><small>Best streak</small><b id="best2">0 days</b></div><div><small>Play time</small><b id="played2">0h 0m</b></div></div>
@@ -870,7 +941,7 @@ html:has(body.onadv),html:has(body.onhouse),body.onadv,body.onhouse{overflow:hid
 <section class="hpage" id="housing">
   <div class="hbox" id="hbox"><div class="hrot" id="hrot">
     <canvas id="room" width="200" height="112" role="img" aria-label="Your house. Tap furniture to change it."></canvas>
-    <div class="hhud glass"><span class="gil" id="gil"></span></div>
+    <div class="hhud glass"><span class="gil" id="gil"></span><span class="harea" id="harea"><button data-act="harea" data-id="inside">Inside</button><button data-act="harea" data-id="back">Out back</button></span></div>
     <div class="hbtns"><button class="glass" id="hdecor">Decorate</button><button class="glass" id="hshop" data-t="shop">Housing merchant</button></div>
     <div class="htip glass" id="htip">Tap furniture to change it</div>
     <div class="hpanel glass" id="hpanel" hidden></div>
@@ -971,8 +1042,8 @@ html:has(body.onadv),html:has(body.onhouse),body.onadv,body.onhouse{overflow:hid
   <div class="row" id="e_delc" hidden><span>Delete this quest?</span><button type="button" id="e_dely" class="danger">Yes, delete</button></div>
 </form></div>
 
-<script src="scene.js?v=13"></script>
-<script src="house.js?v=4"></script>
+<script src="scene.js?v=14"></script>
+<script src="house.js?v=5"></script>
 <script>
 {
 const K='questlog2-save';
@@ -1051,7 +1122,7 @@ function norm(d){
  d.stats=(d.stats&&d.stats.length?d.stats:f.stats).map(s=>Object.assign({min:0,xp:0},s,s.short==='GOLD'?{short:'GIL'}:{}));
  d.quests=(d.quests||[]).map(x=>Object.assign({min:PRESET[x.type]?PRESET[x.type][1]:0,link:null,why:'',cx:0,ch:0,lm:0},x));
  if(d.cnt.q==null)d.cnt.q=d.log.length;
- d.fun=Object.assign({hero:0,pet:0,find:0,sky:0,wish:0,home:0,play:0,use:0,visit:0,letter:0,vday:null,lday:null,ln:0,wday:null},d.fun||{});d.home.fx=Object.assign({curtains:false,lightOff:false},d.home.fx||{});
+ d.fun=Object.assign({hero:0,pet:0,find:0,sky:0,wish:0,home:0,play:0,use:0,visit:0,letter:0,vday:null,lday:null,ln:0,wday:null},d.fun||{});d.home.fx=Object.assign({curtains:false,lightOff:false},d.home.fx||{});d.home.area=d.home.area||'inside';d.home.cow=Object.assign({name:'Daisy',hearts:0,last:null},d.home.cow||{});d.fun.cow=d.fun.cow||0;d.fun.brush=d.fun.brush||0;
  d.quests.forEach(x=>{if(x.n==null){const L=d.log.filter(e=>e.q===x.id);x.n=L.length;x.tm=L.reduce((a,e)=>a+(e.m|0),0);x.tx=L.reduce((a,e)=>a+(e.xp|0),0);x.f=L.length?Math.min(...L.map(e=>e.at)):null}});
  return d;
 }
@@ -1212,6 +1283,16 @@ if(scene){
 }else{$('.srow').hidden=true}
 
 // cheer: a front-facing chibi of your hero (race + job) pops up with a thumbs up
+// character portrait: a big front-facing hero on a backdrop of the current zone, with name, title, race, job and level
+function renderPortrait(){if(!window.QuestScene||!QuestScene.frontPx)return;
+ const f=QuestScene.frontPx(S.look,false);let x0=99,x1=-99,y0=99,y1=-99;f.px.forEach(([a,b])=>{x0=Math.min(x0,a);x1=Math.max(x1,a);y0=Math.min(y0,b);y1=Math.max(y1,b)});
+ const pad=2,sv=$('#pimg');sv.setAttribute('viewBox',`${x0-pad} ${y0-pad} ${x1-x0+1+pad*2} ${y1-y0+1+pad}`);
+ sv.innerHTML=f.px.map(([a,b,c])=>`<rect x="${a}" y="${b}" width="1.02" height="1.02" fill="${c}"/>`).join('');
+ const mn=minionOpen(S.scene.minion)?S.scene.minion:'',ms=$('#pmin');if(mn&&QuestScene.minionSVG){const c=QuestScene.minionSVG(mn,false);ms.setAttribute('viewBox',c.viewBox);ms.innerHTML=c.svg;ms.style.display=''}else ms.style.display='none';
+ const z=scene?sceneZone():null;if(z)$('#pframe').style.background=`linear-gradient(${z.sky[0]} 0%,${z.sky[2]} 58%,${z.hill} 58%,${z.g} 66%,${z.gd} 100%)`;
+ const ta=ACH.find(a=>a.id===S.title&&S.ach[a.id]),L=lvl(S.xp).l,R=QuestScene.RACES[S.look.race]||{},J=QuestScene.JOBS[S.look.job]||{};
+ $('#ptitle').textContent=ta?'«'+ta.title+'»':'';$('#pname').textContent=S.name;$('#plook').textContent=(R.name||'')+' · '+(J.name||'');$('#plv').textContent=L;$('#prank').textContent=ta?ta.title:rank(L);
+}
 function setCheerSprite(){if(!window.QuestScene||!QuestScene.cheerSVG)return;const c=QuestScene.cheerSVG(S.look),sv=$('#cheersp');sv.setAttribute('viewBox',c.viewBox);sv.innerHTML=c.svg}
 setCheerSprite();
 const CHEERS=['Nice!','Well done!','Onwards!','Too easy!','Another one down!','Look at you go!','Keep it up!','Splendid!'];
@@ -1241,8 +1322,9 @@ function hGrowth(){const g={};Object.values(HGROW).forEach(([k,,max,st,per])=>g[
 function renderHousing(){
  if(!house){$('#housing').hidden=true;return}
  const slots=Object.assign({},QuestHouse.DEFAULT_SLOTS,S.home.slots),growth=hGrowth();
- house.update({style:S.home.style,slots,growth,trophies:Object.keys(S.ach).length,look:S.look,minion:minionOpen(S.scene.minion)?S.scene.minion:'',minions:Object.keys(MINION_ACH).filter(minionOpen),fx:S.home.fx,letter:S.fun.lday!==today(),visitor:{k:visitorToday(),talked:S.fun.vday===today()}});
+ house.update({area:S.home.area,cow:S.home.cow,style:S.home.style,slots,growth,trophies:Object.keys(S.ach).length,look:S.look,minion:minionOpen(S.scene.minion)?S.scene.minion:'',minions:Object.keys(MINION_ACH).filter(minionOpen),fx:S.home.fx,letter:S.fun.lday!==today(),visitor:{k:visitorToday(),talked:S.fun.vday===today()}});
  $('#gil').textContent=`${(S.gil|0).toLocaleString()} ${T('money')}`;
+ document.querySelectorAll('#harea button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===S.home.area));$('#hdecor').hidden=S.home.area==='back';
  renderHPanel();
 }
 function hItemRow(id,slot){const c=HC_(),it=c[id],cur=(Object.assign({},QuestHouse.DEFAULT_SLOTS,S.home.slots))[slot]===id,stock=shopStock();
@@ -1254,7 +1336,7 @@ function hItemRow(id,slot){const c=HC_(),it=c[id],cur=(Object.assign({},QuestHou
  return `<li class="${cur?'on':''}"><b>${esc(it.name)}</b>${right}</li>`}
 function renderHPanel(){
  const p=$('#hpanel'),c=HC_(),slots=Object.assign({},QuestHouse.DEFAULT_SLOTS,S.home.slots);
- $('#htip').hidden=!!hpanel||!!S.home.tipDone;$('#hdecor').setAttribute('aria-pressed',hpanel==='decor');$('#hshop').setAttribute('aria-pressed',hpanel==='shop');
+ $('#htip').hidden=!!hpanel||!!S.home.tipDone||S.home.area==='back';$('#hdecor').setAttribute('aria-pressed',hpanel==='decor');$('#hshop').setAttribute('aria-pressed',hpanel==='shop');
  if(!hpanel){p.hidden=true;return}p.hidden=false;
  const head=(t,back)=>`<div class="hph">${back?`<button class="hpx" data-act="hp" data-id="${back}" aria-label="Back">‹</button>`:''}<h3>${esc(t)}</h3><button class="hpx" data-act="hp" data-id="" aria-label="Close">✕</button></div>`;
  let h='';
@@ -1265,6 +1347,13 @@ function renderHPanel(){
  }else if(hpanel==='shop'){
   h=head(T('shop'))+`<ul class="hlist">${shopStock().map(id=>{const it=c[id],have=owns(id),can=(S.gil|0)>=it.price;
    return `<li><b>${esc(it.name)}<small>${esc(QuestHouse.SLOTS[it.slot])}</small></b>${have?'<span class="tag">Owned</span>':`<button data-act="buy" data-id="${id}" ${can?'':'aria-disabled="true"'}>${can?'Buy':'Need'} ${it.price.toLocaleString()}</button>`}</li>`}).join('')}</ul><p class="hnote">New stock every Monday</p>`;
+ }else if(hpanel==='cow'){
+  const c=S.home.cow,n=Math.min(10,c.hearts|0),done=c.last===today();
+  h=head(c.name)+`<div class="hearts" aria-label="Friendship ${n} of 10">${Array.from({length:10},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</div>`
+   +`<button class="huse" data-act="cowbrush" ${done?'disabled':''}>${done?'Brushed today ✓':'Brush '+esc(c.name)}</button>`
+   +`<p class="hnote">${n>=10?esc(c.name)+' adores you, and she\'s wearing a flower crown.':'Brush her once a day and your friendship grows.'}</p>`
+   +`<div class="cowname"><input id="cowname" maxlength="16" value="${esc(c.name)}" aria-label="Cow's name"><button data-act="cowname">Rename</button></div>`
+   +`<p class="hnote">Pets: ${S.fun.cow} · Brushes: ${S.fun.brush}</p>`;
  }else if(hpanel==='visitor'){
   const V=(QuestHouse.VISITORS||{})[visitorToday()]||{name:'A visitor'};h=head(V.name)+`<p class="hsay">“${esc(VISIT_LINES[hash(today()+'l')%VISIT_LINES.length])}”</p><p class="hnote">Visitors met: ${S.fun.visit}</p>`;
  }else if(hpanel==='letter'){
@@ -1288,6 +1377,7 @@ $('#room').addEventListener('click',e=>{const r=$('#room').getBoundingClientRect
  // undo the sideways turn to find where on the room the tap landed
  let fx,fy;if(rot){const k=hFlip?-1:1;const u=(e.clientY-r.top)/r.height,v=(e.clientX-r.left)/r.width;fx=k>0?u:1-u;fy=k>0?1-v:v}else{fx=(e.clientX-r.left)/r.width;fy=(e.clientY-r.top)/r.height}
  const who=house.tap?house.tap(fx,fy):'';
+ if(who==='cow'){S.fun.cow++;save();openHP('cow');return}
  if(who==='hero'||who==='minion'){S.fun.home++;if(who==='minion')S.fun.play++;save();if(hpanel&&hpanel!=='decor'&&hpanel!=='shop')openHP('');return}
  if(who==='visitor'){if(S.fun.vday!==today()){S.fun.vday=today();S.fun.visit++;save()}openHP('visitor');house.visitorLeave();return}
  if(who==='letter'){if(S.fun.lday!==today()){const y=gday(Date.now()-864e5);S.fun.ln=S.fun.lday===y?S.fun.ln+1:1;S.fun.lday=today();S.fun.letter++;save();renderHousing()}openHP('letter');return}
@@ -1330,7 +1420,7 @@ function renderSummary(){
  const fsHtml=FS.length?`<div class="dg"><b>${esc(T('focus'))}s</b><div class="dchips">${Object.entries(fsg).sort((a,b)=>b[1].m-a[1].m).map(([t,v])=>`<span class="dchip" style="--c:${scol(v.s)}">${esc(t)}<em>${v.n} session${v.n>1?'s':''} · ${hm(v.m)}</em></span>`).join('')}</div></div>`:'';
  {const c={};L.forEach(e=>{const id=e.q;if(!c[id])c[id]={n:0,t:e.t,s:e.s};c[id].n++});const top=Object.entries(c).sort((a,b)=>b[1].n-a[1].n).slice(0,5),mx=top.length?top[0][1].n:1;
   $('#summost').innerHTML=top.length?top.map(([id,v])=>{const q=qOf(id);return `<li><span class="mt">${esc(q?q.t:v.t)}</span><span class="mb"><i style="width:${Math.round(v.n/mx*100)}%;background:${scol(v.s)}"></i></span><b>×${v.n}</b></li>`}).join(''):'<li class="empty">Nothing yet.</li>'}
- {const F=S.fun,tot=F.hero+F.pet+F.find+F.sky+F.home+F.use+F.visit+F.letter;$('#sumfun').innerHTML=tile('Interactions',tot.toLocaleString())+tile('Hero pokes',F.hero+F.home-F.play)+tile('Minion pets',F.pet+F.play)+tile('Finds spotted',F.find)+tile('Wishes made',F.wish)+tile('Things used at home',F.use)+tile('Visitors met',F.visit)+tile('Letters read',F.letter)}
+ {const F=S.fun,tot=F.hero+F.pet+F.find+F.sky+F.home+F.use+F.visit+F.letter+(F.cow|0)+(F.brush|0);$('#sumfun').innerHTML=tile('Interactions',tot.toLocaleString())+tile('Hero pokes',F.hero+F.home-F.play)+tile('Minion pets',F.pet+F.play)+tile('Finds spotted',F.find)+tile('Wishes made',F.wish)+tile('Things used at home',F.use)+tile('Visitors met',F.visit)+tile('Letters read',F.letter)+tile('Cows petted',F.cow|0)}
  $('#sumdone').innerHTML=(fsHtml+order.filter(k=>grp[k]).map(k=>`<div class="dg"><b>${esc(T(k))}</b><div class="dchips">${Object.entries(grp[k]).sort((a,b)=>b[1].n-a[1].n).map(([t,v])=>`<span class="dchip" style="--c:${scol(v.s)}">${esc(t)}${v.n>1?`<em>×${v.n}</em>`:''}</span>`).join('')}</div></div>`).join(''))||'<p class="empty" style="margin:0">Nothing done yet.</p>';
  const bys={};X.forEach(e=>{const k=(e.s==='GOLD'||e.s==='GIL')?T('cur'):e.s;bys[k]=(bys[k]||0)+(e.m|0)});
  const mx=Math.max(1,...Object.values(bys));
@@ -1343,7 +1433,7 @@ function render(){
  const ta=ACH.find(a=>a.id===S.title&&S.ach[a.id]);
  $('#rank').textContent=(ta?ta.title:rank(L.l))+' · Level '+L.l;
  if(document.activeElement!==$('#name'))$('#name').value=S.name;
- $('#npname').textContent=S.name;{const ta=ACH.find(a=>a.id===S.title&&S.ach[a.id]);$('#nptitle').textContent=ta?'«'+ta.title+'»':''}
+ renderPortrait();$('#npname').textContent=S.name;{const ta=ACH.find(a=>a.id===S.title&&S.ach[a.id]);$('#nptitle').textContent=ta?'«'+ta.title+'»':''}
  $('#xptext').textContent=`${T('xp')} ${L.into} / ${L.need}`;$('#tonext').textContent=`${L.need-L.into} ${T('xp')} to Lv ${L.l+1}`;
  $('#xpbar').style.width=(L.into/L.need*100)+'%';
  {const rp=S.rest.pool|0,a=L.into/L.need*100,w=Math.min(100-a,rp/L.need*100);$('#restbar').style.left=a+'%';$('#restbar').style.width=(rp?w:0)+'%';$('#restt').hidden=!rp;$('#restt').textContent=`${T('rested')} +${rp}`;$('#restt').title='Your next quests earn double until this runs out'}
@@ -1681,6 +1771,9 @@ document.addEventListener('click',e=>{
  else if(a==='fspick')logFocus(id);
  else if(a==='buy')buyItem(id);
  else if(a==='hp')openHP(id,hpanel==='decor'?'decor':'');
+ else if(a==='harea'){S.home.area=id;hpanel='';save();render()}
+ else if(a==='cowbrush'){const c=S.home.cow;if(c.last!==today()){c.last=today();c.hearts=Math.min(10,(c.hearts|0)+1);S.fun.brush++;if(house&&house.brush)house.brush();if(c.hearts===10)setTimeout(()=>toast(c.name+' adores you! She now wears a flower crown.','gold'),600);save();renderHPanel()}}
+ else if(a==='cowname'){const v=($('#cowname').value||'').trim().slice(0,16);if(v){S.home.cow.name=v;save();renderHPanel();toast('Her name is '+v)}}
  else if(a==='huse'){S.fun.use++;if(id==='window')S.home.fx.curtains=!S.home.fx.curtains;else if(id==='light')S.home.fx.lightOff=!S.home.fx.lightOff;else if(house&&house.use)house.use(id);save();if(id==='window'||id==='light'){render()}else openHP('')}
  else if(a==='hplace'){if(id.startsWith('none:'))S.home.slots[id.slice(5)]='';else if(owns(id))S.home.slots[HC_()[id].slot]=id;save();render()}
  else if(a==='hstyle'){S.home.style=id;save();render()}
@@ -1748,7 +1841,7 @@ const PAGES=[['adventure',()=>'Adventure','sword'],['journal',()=>navT('journal'
  const put=(id,els)=>els.forEach(el=>{if(el)pg[id].appendChild(el)});
  put('adventure',[$('#hero')]);
  put('journal',[$('#board'),document.querySelector('[data-fold=scenario]')]);
- put('character',[$('#statsec'),$('#looksec'),document.querySelector('[data-fold=achievements]')]);
+ put('character',[$('#portrait'),$('#statsec'),$('#looksec'),document.querySelector('[data-fold=achievements]')]);
  put('housing',[$('#housing')]);
  put('records',[document.querySelector('[data-fold=summary]'),document.querySelector('.cols')]);
  put('config',[document.querySelector('[data-fold=config]')]);
