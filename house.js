@@ -45,12 +45,13 @@
     gardener: { name: 'Old Fennel the gardener', rows: ['.hhhhhhhh.', 'hhhhhhhhhh', '...ssss...', '...kssk...', '...ssss...', '..gggggg..', '.sggggggs.', '..gggggg..', '..gggggg..', '..bb..bb..', '..kk..kk..'], pal: { h: '#e8c35a', s: '#f2c7a5', k: '#1d1530', g: '#5f8f4a', b: '#6b4a2b' } }
   };
   window.QuestHouse = function (canvas) {
-    const x = canvas.getContext('2d'); let CW = W, OX = 0; canvas.width = W; canvas.height = H; x.imageSmoothingEnabled = false;
+    const x = canvas.getContext('2d'); let CW = W, OX = 0; const K = 3, q = v => Math.round(v * K) / K; canvas.width = W * K; canvas.height = H * K; x.imageSmoothingEnabled = false;
+    let lastInput = performance.now(); ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(ev => addEventListener(ev, () => { lastInput = performance.now(); }, { passive: true }));
     let M = { style: 'cottage', slots: DEFAULT_SLOTS, growth: {}, trophies: 0, look: {}, minion: '', minions: [] };
     let running = true, raf = 0, last = 0, t0 = performance.now(), heroX = 90, heroDir = 1, heroWait = 0, mnX = 140, mnDir = -1;
     let act = null, mnAct = null, ball = null, vis = null, fxp = [], nowT = 0, heroBox = null, minBox = null;
     let cow = { x: 140, dir: -1, state: 'graze', until: 3, moo: -9, box: null };
-    const R = (a, b, w, h, c) => { x.fillStyle = c; x.fillRect(Math.round(a), Math.round(b), w, h); };
+    const R = (a, b, w, h, c) => { x.fillStyle = c; x.fillRect(q(a), q(b), w, h); };
     const item = s => M.slots && M.slots[s];
 
     function room(st) {
@@ -201,12 +202,12 @@
       R(heroX - 2, FLOOR + 19, 30, 3, 'rgba(0,0,0,.18)');
       for (const [a, b, c] of f.px) R(heroX + a * ps + jit, hy + b * ps, ps, ps, c);
       if (doing === 'read') { R(heroX + 8, hy + 20, 12, 7, '#8e2a2a'); R(heroX + 9, hy + 21, 5, 5, '#f3ede2'); R(heroX + 14, hy + 21, 5, 5, '#f3ede2'); }
-      if (doing === 'cuppa') { R(heroX + 18, hy + 22, 5, 5, '#f3ede2'); R(heroX + 23, hy + 23, 2, 2, '#f3ede2'); if (Math.random() < .3) fxp.push({ x: heroX + 20 + rnd(-1, 2), y: hy + 20, vx: rnd(-2, 2), vy: rnd(-10, -6), life: .8, c: 'rgba(255,255,255,.6)' }); }
-      if (doing === 'desk' && Math.random() < .4) fxp.push({ x: 72 + rnd(0, 8), y: FLOOR - 20, vx: rnd(-6, 6), vy: rnd(-8, -2), life: .5, c: '#2f3f6b' });
-      if (doing === 'dummy' && Math.floor(t * 4) % 2 && Math.random() < .5) spark(50, 48, ['#ffd166', '#ffffff'], 4, 18);
-      if (doing === 'water' && Math.random() < .6) fxp.push({ x: 132 + rnd(-2, 4), y: FLOOR - 34, vx: rnd(-2, 2), vy: rnd(10, 18), life: .6, c: '#8fd0ff', g: 30 });
-      if (doing === 'trophy' && Math.random() < .3) spark(rnd(42, 72), rnd(14, 28), ['#ffffff', '#ffd166'], 2, 6);
-      if (doing === 'brush') { R(heroX + 24, hy + 18, 6, 3, '#8a5a2e'); R(heroX + 24, hy + 21, 6, 1, '#e8d8b0'); if (Math.random() < .35) spark(cow.x + 20, 76, ['#ffffff', '#fff3b0'], 2, 10); if (Math.random() < .06) heartUp(cow.x + 20, 66); }
+      if (doing === 'cuppa') { R(heroX + 18, hy + 22, 5, 5, '#f3ede2'); R(heroX + 23, hy + 23, 2, 2, '#f3ede2'); if (Math.random() < .3 * dt * 14) fxp.push({ x: heroX + 20 + rnd(-1, 2), y: hy + 20, vx: rnd(-2, 2), vy: rnd(-10, -6), life: .8, c: 'rgba(255,255,255,.6)' }); }
+      if (doing === 'desk' && Math.random() < .4 * dt * 14) fxp.push({ x: 72 + rnd(0, 8), y: FLOOR - 20, vx: rnd(-6, 6), vy: rnd(-8, -2), life: .5, c: '#2f3f6b' });
+      if (doing === 'dummy' && Math.floor(t * 4) % 2 && Math.random() < .5 * dt * 14) spark(50, 48, ['#ffd166', '#ffffff'], 4, 18);
+      if (doing === 'water' && Math.random() < .6 * dt * 14) fxp.push({ x: 132 + rnd(-2, 4), y: FLOOR - 34, vx: rnd(-2, 2), vy: rnd(10, 18), life: .6, c: '#8fd0ff', g: 30 });
+      if (doing === 'trophy' && Math.random() < .3 * dt * 14) spark(rnd(42, 72), rnd(14, 28), ['#ffffff', '#ffd166'], 2, 6);
+      if (doing === 'brush') { R(heroX + 24, hy + 18, 6, 3, '#8a5a2e'); R(heroX + 24, hy + 21, 6, 1, '#e8d8b0'); if (Math.random() < .35 * dt * 14) spark(cow.x + 20, 76, ['#ffffff', '#fff3b0'], 2, 10); if (Math.random() < .06 * dt * 14) heartUp(cow.x + 20, 66); }
       if (doing && k < (doing === 'wave' ? 1.6 : act.dur - .3) && (doing !== 'dummy' || k < 1.2)) bubble(heroX + 14, hy - 2, act.emo);
     }
     function visitor(t, dt) {
@@ -312,18 +313,18 @@
     function minion(t, dt) {
       const MN = window.QuestScene && QuestScene.MINIONS && QuestScene.MINIONS[M.minion]; if (!MN) return;
       const ps = 2, h = MN.rows.length, w = MN.rows[0].length;
-      let hop = MN.float ? Math.round(Math.sin(t * 2) * 2) - 6 : -Math.round(Math.abs(Math.sin(t * 5)) * 2), sleep = false;
+      let hop = MN.float ? q(Math.sin(t * 2) * 2) - 6 : -q(Math.abs(Math.sin(t * 5)) * 2), sleep = false;
       if (mnAct && t - mnAct.t > mnAct.dur) mnAct = null;
       if (mnAct && mnAct.kind === 'ball' && ball) {
         ball.vy += 140 * dt; ball.x += ball.vx * dt; ball.y += ball.vy * dt; if (ball.y > FLOOR + 18) { ball.y = FLOOR + 18; ball.vy *= -.6; ball.vx *= .85; }
         if (ball.x < 4 || ball.x > 194) ball.vx *= -1;
         R(ball.x - 1, ball.y - 3, 4, 4, '#e05a4f'); R(ball.x, ball.y - 3, 1, 1, '#ffffff');
         const dx = ball.x - (mnX + w); mnX += Math.sign(dx) * Math.min(Math.abs(dx), dt * 34);
-        if (Math.abs(dx) < 3 && Math.abs(ball.vx) < 6 && Math.random() < .03) { ball.vx = rnd(-60, 60); ball.vy = -60; heartUp(mnX + w, FLOOR + 6); }
+        if (Math.abs(dx) < 3 && Math.abs(ball.vx) < 6 && Math.random() < .03 * dt * 14) { ball.vx = rnd(-60, 60); ball.vy = -60; heartUp(mnX + w, FLOOR + 6); }
       } else if (mnAct && (mnAct.kind === 'curl' || mnAct.kind === 'roll')) {
         const dx = mnAct.x - mnX; if (Math.abs(dx) > 1) mnX += Math.sign(dx) * Math.min(Math.abs(dx), dt * 26);
         else if (mnAct.kind === 'curl') { sleep = true; hop = 0; if (Math.floor(t * 2) % 2) bubble(mnX + w, FLOOR + 6, 'z'); }
-        else { hop = -Math.round(Math.abs(Math.sin(t * 8)) * 4); if (Math.random() < .08) heartUp(mnX + w, FLOOR + 8); }
+        else { hop = -q(Math.abs(Math.sin(t * 8)) * 4); if (Math.random() < .08 * dt * 14) heartUp(mnX + w, FLOOR + 8); }
       } else { ball = null; if (mnX < 130) mnDir = 1; else if (mnX > 170) mnDir = -1; mnX += mnDir * dt * 6; }
       const top = FLOOR + 22 - h * ps + hop + (sleep ? 4 : 0); minBox = [mnX - 4, top - 6, mnX + w * ps + 4, FLOOR + 24];
       for (let r = sleep ? 1 : 0; r < h; r++) for (let c = 0; c < MN.rows[r].length; c++) { const col = MN.pal[MN.rows[r][c]]; if (col) R(mnX + c * ps, top + r * ps, ps, ps, col); }
@@ -331,7 +332,7 @@
     function draw(now) {
       const dt = Math.min(.2, Math.max(0, (now - last) / 1000)); last = now; const t = (now - t0) / 1000;
       const st = STYLES[M.style] || STYLES.cottage;
-      x.setTransform(1, 0, 0, 1, OX, 0);
+      x.setTransform(K, 0, 0, K, OX * K, 0);
       if (M.area === 'back') { backyard(t, dt); minBox = null; minion(t, dt); hero(t, dt); if (skyCols()[3]) { x.fillStyle = 'rgba(12,10,34,.28)'; x.fillRect(-OX, 0, CW, H); } fx(t, dt); nowT = t; return; }
       room(st); windowAt(t); wallArt(t); trophies(); light(t); shelf(); corner(t); desk(t); plant(t); bed(); table(); rug(); minionBeds();
       letter(t); minBox = null; minion(t, dt); hero(t, dt); visitor(t, dt);
@@ -340,7 +341,8 @@
     }
     function loop(now) {
       if (!running) return;
-      if (now - last >= 70) { try { draw(now); } catch (e) { if (window.console) console.error('QuestHouse', e); } }
+      const gap = (window.questSaver || now - lastInput > 60000) ? 32 : 0;
+      if (!gap || now - last >= gap - 2) { try { draw(now); } catch (e) { if (window.console) console.error('QuestHouse', e); } }
       raf = requestAnimationFrame(loop);
     }
     last = performance.now() - 200; raf = requestAnimationFrame(loop);
@@ -354,7 +356,7 @@
       // fit the canvas to a box: at least the 200-wide room, wider boxes get extra wall either side
       fit(bw, bh) {
         const nw = Math.max(W, Math.min(320, Math.round(H * bw / Math.max(1, bh))));
-        if (nw !== CW || canvas.width !== nw) { CW = nw; OX = (CW - W) >> 1; canvas.width = CW; canvas.height = H; x.imageSmoothingEnabled = false; last = performance.now() - 200; }
+        if (nw !== CW || canvas.width !== nw * K) { CW = nw; OX = (CW - W) >> 1; canvas.width = CW * K; canvas.height = H * K; x.imageSmoothingEnabled = false; last = performance.now() - 200; }
         return CW / H;
       },
       // fx, fy: 0..1 across the canvas; returns the slot (or 'trophies') under that point

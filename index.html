@@ -881,7 +881,7 @@ html:has(body.onadv),html:has(body.onhouse),body.onadv,body.onhouse{overflow:hid
 <nav class="nav" id="nav" aria-label="Pages"></nav>
 
 <section class="panel portrait" id="portrait" aria-label="Character portrait">
-  <div class="pframe" id="pframe"><canvas id="pcan" width="60" height="80" role="img" aria-label="Your hero, live. Tap to say hello."></canvas><svg id="pmin" shape-rendering="crispEdges" aria-hidden="true"></svg></div>
+  <div class="pframe" id="pframe"><canvas id="pcan" width="180" height="240" role="img" aria-label="Your hero, live. Tap to say hello."></canvas><svg id="pmin" shape-rendering="crispEdges" aria-hidden="true"></svg></div>
   <div class="pinfo">
     <small class="ptitle" id="ptitle"></small>
     <div class="ptag"><span class="plv"><small>LV</small><b id="plv">1</b></span><b class="pname" id="pname"></b></div>
@@ -1020,6 +1020,7 @@ html:has(body.onadv),html:has(body.onhouse),body.onadv,body.onhouse{overflow:hid
     <div class="row" style="margin:0 0 14px"><label class="l" for="name" style="margin:0">Character name</label><input id="name" maxlength="24" autocomplete="off" style="width:auto;flex:1 1 220px"></div>
     <div class="row" style="margin:0 0 14px"><label class="l" for="skin" style="margin:0">Theme</label><select id="skin" style="width:auto;flex:1 1 220px"><option value="ff">Eorzea (FF14-style)</option><option value="wow">Azeroth (WoW-style)</option><option value="pixel">Classic pixel</option><option value="harvest">Harvest (cosy farm)</option><option value="ashen">Ashen (dark fantasy)</option></select></div>
     <label class="row" style="margin:0 0 14px;font-weight:700"><input type="checkbox" id="cheeron" style="width:22px;min-height:22px;margin:0"> Cheer when I complete a quest</label>
+    <label class="row" style="margin:0 0 14px;font-weight:700"><input type="checkbox" id="saveron" style="width:22px;min-height:22px;margin:0"> Battery saver <span class="note" style="font-weight:400;margin:0">(animations at 30 frames a second)</span></label>
     <div class="ren" id="ren"></div>
     <div class="row">
       <button id="copy">Copy save data</button>
@@ -1067,8 +1068,8 @@ html:has(body.onadv),html:has(body.onhouse),body.onadv,body.onhouse{overflow:hid
   <div class="row" id="e_delc" hidden><span>Delete this quest?</span><button type="button" id="e_dely" class="danger">Yes, delete</button></div>
 </form></div>
 
-<script src="scene.js?v=16"></script>
-<script src="house.js?v=6"></script>
+<script src="scene.js?v=17"></script>
+<script src="house.js?v=7"></script>
 <script>
 {
 const K='questlog2-save';
@@ -1320,8 +1321,8 @@ function renderPortrait(){if(!window.QuestScene||!QuestScene.frontPx)return;
 let portraitLook=null,portraitZone=null,pRaf=0,pLast=0,pHop=-9;const pT0=performance.now();
 const pReduce=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 function portraitDraw(){
- const c=$('#pcan'),f=portraitLook,z=portraitZone;if(!c||!f)return;const x=c.getContext('2d'),W=60,H=80,t=(performance.now()-pT0)/1000,still=pReduce();
- x.imageSmoothingEnabled=false;const R=(a,b,w,h,col)=>{x.fillStyle=col;x.fillRect(Math.round(a),Math.round(b),w,h)};
+ const c=$('#pcan'),f=portraitLook,z=portraitZone;if(!c||!f)return;const x=c.getContext('2d'),W=60,H=80,t=(performance.now()-pT0)/1000,still=pReduce(),KQ=3,q=v=>Math.round(v*KQ)/KQ;
+ x.setTransform(KQ,0,0,KQ,0,0);x.imageSmoothingEnabled=false;const R=(a,b,w,h,col)=>{x.fillStyle=col;x.fillRect(q(a),q(b),w,h)};
  const sky=z?z.sky:['#6ec0f0','#8fd0f5','#bfe6fa'],g=z?z.g:'#5ea84a',gd=z?z.gd:'#4e9a3e',hill=z?z.hill:'#7ab566',far=z?z.far:'#9bbbd6';
  R(0,0,W,18,sky[0]);R(0,18,W,14,sky[1]);R(0,32,W,16,sky[2]);
  if(z&&z.stars){for(let i=0;i<16;i++)if((i+Math.floor(t*2))%6)R((i*23)%W,(i*13)%34,1,1,'#ffffff')}
@@ -1334,8 +1335,8 @@ function portraitDraw(){
  if(z&&z.flakes&&!still)for(let i=0;i<14;i++)R((i*17+Math.sin(t+i)*3)%W,((i*29)+t*10)%H,1,1,'#ffffff');
  // the hero: 3 canvas pixels per sprite pixel, feet on the ground
  const ps=f.rows*3>64?2.6:3,w=14*ps,ox=Math.round((W-w)/2),base=74;
- const hk=t-pHop,hop=hk>=0&&hk<.5?-Math.round(Math.sin(hk/.5*Math.PI)*8):0;
- const breathe=still?0:(Math.sin(t*2.4)>0?1:0),sway=still?0:Math.round(Math.sin(t*1.6)*.8);
+ const hk=t-pHop,hop=hk>=0&&hk<.5?-q(Math.sin(hk/.5*Math.PI)*8):0;
+ const breathe=still?0:q((Math.sin(t*2.4)+1)/2),sway=still?0:q(Math.sin(t*1.6)*.8);
  const blink=(t%4.2)<.14,top=base-f.rows*ps+hop;
  x.fillStyle='rgba(0,0,0,.18)';x.fillRect(ox+4,base-1,w-8,3);
  for(const [a,b,col] of f.px){
@@ -1343,12 +1344,12 @@ function portraitDraw(){
   if(b<8)dy=breathe;
   if(b>=4&&b<=10&&(a<=1||a>=12))dx=sway;
   if(blink&&col===f.pal.e&&b<8){const below=f.px.some(([a2,b2,c3])=>a2===a&&b2===b+1&&c3===f.pal.e);if(below)c2=f.pal.s}
-  x.fillStyle=c2;x.fillRect(Math.round(ox+a*ps+dx),Math.round(top+b*ps+dy),Math.ceil(ps),Math.ceil(ps));
+  const x0=q(ox+a*ps+dx),y0=q(top+b*ps+dy);x.fillStyle=c2;x.fillRect(x0,y0,q(ox+(a+1)*ps+dx)-x0,q(top+(b+1)*ps+dy)-y0);
  }
  if(hk>=0&&hk<1.6){const bx=W/2-5,by=top-13;R(bx-1,by-1,11,11,'#1d1530');R(bx,by,9,9,'#ffffff');R(bx+3,by+9,2,2,'#ffffff');
   const hm=['.x.x.','xxxxx','xxxxx','.xxx.','..x..'];x.fillStyle='#e0456a';for(let r=0;r<5;r++)for(let q=0;q<5;q++)if(hm[r][q]==='x')x.fillRect(bx+2+q,by+2+r,1,1)}
 }
-function portraitLoop(){if(pRaf)return;const step=now=>{pRaf=0;if(curPage!=='character'||document.hidden)return;if(now-pLast>=66){pLast=now;portraitDraw()}pRaf=requestAnimationFrame(step)};pRaf=requestAnimationFrame(step)}
+function portraitLoop(){if(pRaf)return;const step=now=>{pRaf=0;if(curPage!=='character'||document.hidden)return;const gap=window.questSaver?32:0;if(!gap||now-pLast>=gap-2){pLast=now;portraitDraw()}pRaf=requestAnimationFrame(step)};pRaf=requestAnimationFrame(step)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&curPage==='character')portraitLoop()});
 $('#pcan').addEventListener('click',()=>{pHop=(performance.now()-pT0)/1000;S.fun.hero++;save()});
 function setCheerSprite(){if(!window.QuestScene||!QuestScene.cheerSVG)return;const c=QuestScene.cheerSVG(S.look),sv=$('#cheersp');sv.setAttribute('viewBox',c.viewBox);sv.innerHTML=c.svg}
@@ -1841,6 +1842,8 @@ document.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-act=edit]')){e.preventDefault();openEdit(e.target.dataset.id)}
  if(e.key==='Escape'){closeEd();$('#lvm').classList.remove('on')}});
 $('#skin').onchange=e=>{S.prefs.theme=e.target.value;applySkin();save();render()};
+try{window.questSaver=localStorage.getItem(K+'-saver')==='1'}catch(e){window.questSaver=false}
+$('#saveron').checked=!!window.questSaver;$('#saveron').onchange=e=>{window.questSaver=e.target.checked;try{localStorage.setItem(K+'-saver',window.questSaver?'1':'0')}catch(x){}};
 $('#cheeron').checked=cheerOn;$('#cheeron').onchange=e=>{cheerOn=e.target.checked;try{localStorage.setItem(K+'-cheer',cheerOn?'1':'0')}catch(x){}if(cheerOn)cheer(false)};
 $('#editr').onclick=()=>{editR=!editR;render()};
 $('#addq').onsubmit=e=>{e.preventDefault();const t=$('#qt').value.trim();if(!t)return;const type=tab==='today'?'daily':tab;
