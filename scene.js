@@ -24,7 +24,7 @@
   const PC = { g: '#3f8f3a', G: '#62b34f', t: '#6b4a2b', p: '#2c5e3a', w: '#ffffff', c: '#4f8f45', r: '#8b8a94', R: '#a6a5ae', f: '#ff7aa8', y: '#ffe066', s: '#3f8f3a', m: '#e05a4f', W: '#ffffff', F: '#ffb347', O: '#ff5d3a', b: '#c0405a' };
   const PC_FLICK = Object.assign({}, PC, { F: '#ff5d3a', O: '#ffb347' });
   const HEAD = ['.....HHHH.....', '...HHhhHhhHH..', '..HhhhhHhhhH..', '.HhhhhhHhhhhH.', '.HhhhhhHhhhhH.', '.HhhhhhhhhhhH.', '..HhhhhhhhhH..', '...HHHHHHHH...', '......ss......', '....aaaaaa....', '...aAaaaaAa...', '....aaaaaa....', '....bbbbbb....'];
-  const LEG = { A: ['....ll..ll....', '....kk..ll....', '........kk....'], B: ['....ll..ll....', '....ll..kk....', '....kk........'], N: ['....ll..ll....', '....kk..kk....', '..............'] };
+  const LEG = { A: ['...lll..lll...', '...kkk..lll...', '........kkk...'], B: ['...lll..lll...', '...lll..kkk...', '...kkk........'], N: ['...lll..lll...', '...kkk..kkk...', '..............'] };
   const HC = { h: '#f4a9c8', H: '#d987ab', r: '#ff5d73', s: '#f2c7a5', a: '#3a3f5c', A: '#7a83a6', b: '#8a5a2b', l: '#2c2f45', k: '#1d1530' };
   // ---- appearance: race (hair, ears, tail, height) and job (outfit, weapon) ----
   const RACES = {
@@ -33,20 +33,20 @@
     high: { name: 'Highlander', hair: ['#d0482f', '#8c2717'], style: 'ponytail', tall: 2 },
     nelf: { name: 'Night Elf', hair: ['#e2ded8', '#a8a29b'], skin: '#cbbbea', skinTip: '#b3a0de', eye: '#2f5f86', style: 'long', ears: 'long', tall: 3 }
   };
-  const ROBE_LEGS = { A: '....kk........', B: '........kk....', N: '....kk..kk....' };
+  const ROBE_LEGS = { A: '...kkk........', B: '........kkk...', N: '...kkk..kkk...' };
   const JOBS = {
     drk: { name: 'Dark Knight', main: 'a', pal: { a: '#3a3f5c', A: '#7a83a6', b: '#8a5a2b', l: '#2c2f45', k: '#1d1530' },
-      torso: ['....aaaaaa....', '...aAaaaaAa...', '....aaaaaa....', '....bbbbbb....'],
-      legs: (leg, tall) => { const L = LEG[leg]; return [L[0]].concat(Array(tall).fill('....ll..ll....'), L.slice(1)); } },
+      torso: ['...aaaaaaaa...', '..aaAaaaaAaa..', '..aaaaaaaaaa..', '...bbbbbbbb...'],
+      legs: (leg, tall) => { const L = LEG[leg]; return [L[0]].concat(Array(tall).fill('...lll..lll...'), L.slice(1)); } },
     whm: { name: 'White Mage', main: 'c', hood: 1, staff: { wood: '#c9a46a', kind: 'leaf' }, pal: { c: '#f4f1ea', C: '#d6cfbf', t: '#5fae6a', k: '#7a5a3a' },
-      torso: ['....cccccc....', '...cCccccCc...', '....cccccc....', '....cttttc....'],
+      torso: ['...cccccccc...', '..ccCccccCcc..', '..cccccccccc..', '...cttttttc...'],
       legs: (leg, tall) => ['...cccccccc...'].concat(Array(tall).fill('...cccccccc...'), ['..cccccccccc..', '..tttttttttt..', ROBE_LEGS[leg]]) },
     blm: { name: 'Black Mage', main: 'c', hat: 1, staff: { wood: '#3a2a1e', kind: 'fire' }, pal: { c: '#2c2f6b', C: '#474c94', t: '#d9b86a', k: '#1d1530' },
-      torso: ['....cccccc....', '...cCccccCc...', '....cccccc....', '....cttttc....'],
+      torso: ['...cccccccc...', '..ccCccccCcc..', '..cccccccccc..', '...cttttttc...'],
       legs: (leg, tall) => ['...cccccccc...'].concat(Array(tall).fill('...cccccccc...'), ['..cccccccccc..', '..tttttttttt..', ROBE_LEGS[leg]]) },
     war: { name: 'Warrior', main: 'a', tabard: 1, shield: 1, pal: { a: '#8c96a8', A: '#d3d9e4', R: '#8e2a2a', b: '#5a3a20', l: '#4a4f5e', k: '#2c2f3d' },
-      torso: ['....aaaaaa....', '...aARRRRAa...', '....aRRRRa....', '....bbbbbb....'],
-      legs: (leg, tall) => { const L = LEG[leg]; return [L[0]].concat(Array(tall).fill('....ll..ll....'), L.slice(1)); } }
+      torso: ['...aaaaaaaa...', '..aaARRRRAaa..', '..aaaRRRRaaa..', '...bbbbbbbb...'],
+      legs: (leg, tall) => { const L = LEG[leg]; return [L[0]].concat(Array(tall).fill('...lll..lll...'), L.slice(1)); } }
   };
   const HEAD_PLAIN = ['.....HHHH.....', '...HHhhhhHH...', '..HhhhhhhhhH..', '.HhhhhhhhhhhH.', '.HhhhhhhhhhhH.', '.HhhhhhhhhhhH.', '..HhhhhhhhhH..', '...HHHHHHHH...'];
   const HAT = ['.........zz...', '.......zzz....', '......zZzz....', '.....zZzzz....', '....zZzzzz....', '....zzzzzzz...', '...yyyyyyyy...', '.zzzzzzzzzzzz.', 'zzzzzzzzzzzzzz'];
@@ -55,7 +55,7 @@
   const LONG_EARS = [[0, 5], [-1, 4], [-2, 3]];
   function backRows(R, J, leg) {
     const rows = (R.style === 'twintails' ? HEAD.slice(0, 8) : HEAD_PLAIN.slice());
-    rows.push(R.style === 'cat' || R.style === 'long' ? '.....HhhH.....' : J.hood ? '.....cCCc.....' : '......ss......');
+    rows.push(R.style === 'cat' || R.style === 'long' ? '....HhhhhH....' : J.hood ? '....cCCCCc....' : '.....ssss.....');
     rows.push(J.torso[0], J.torso[1], J.torso[2]);
     for (let i = 0; i < R.tall; i++) rows.push(J.torso[2]);
     rows.push(J.torso[3]);
@@ -70,10 +70,11 @@
     const head = ['....HHHHHH....', '..HHhhhhhhHH..', '.HhhhhhhhhhhH.', '.HhhhhhhhhhhH.', '.HhhsssssshhH.', '.HhsesssseshH.', '.HhpessssephH.', '..HhssmmsshH..'];
     // same height as the back view: race height adds torso and leg rows, legs are three rows like the back
     const t = R.tall | 0, rep = (r, n) => Array(n).fill(r);
-    const body = J.main === 'a'
+    const neck = J.hood ? '....cCCCCc....' : '.....ssss.....';
+    const body = [neck].concat(J.main === 'a'
       ? (J.tabard ? ['...aaaaaaaa...', '..aaARRRRAaa..', '..aaaRRRRaaa..'].concat(rep('..aaaRRRRaaa..', t)) : ['...aaaaaaaa...', '..aaAaaaaAaa..', '..aaaaaaaaaa..'].concat(rep('..aaaaaaaaaa..', t)))
-          .concat(['...bbbbbbbb...', '...ll....ll...'], rep('...ll....ll...', t), ['...ll....ll...', '...kk....kk...'])
-      : ['...cccccccc...', '..ccCccccCcc..', '..cccccccccc..'].concat(rep('..cccccccccc..', t), ['...cttttttc...', '...cccccccc...', '...cccccccc...'], rep('...cccccccc...', t), ['..cccccccccc..', '..tttttttttt..', '...kk....kk...']);
+          .concat(['...bbbbbbbb...', '...lll..lll...'], rep('...lll..lll...', t), ['...kkk..kkk...'])
+      : ['...cccccccc...', '..ccCccccCcc..', '..cccccccccc..'].concat(rep('..cccccccccc..', t), ['...cttttttc...', '...cccccccc...'], rep('...cccccccc...', t), ['..cccccccccc..', '..tttttttttt..', '...kkk..kkk...']));
     const out = [], px = (x, y, c) => { if (c) out.push([x, y, c]); };
     if (R.style === 'twintails') { for (let i = 0; i < 6; i++) { px(-1, 3 + i, i > 4 ? pal.H : pal.h); px(0, 3 + i, pal.H); px(14, 3 + i, i > 4 ? pal.H : pal.h); px(13, 3 + i, pal.H); } }
     if (R.style === 'long') { for (let i = 0; i < 7; i++) { px(1, 4 + i, pal.H); px(12, 4 + i, pal.H); px(2, 4 + i, pal.h); px(11, 4 + i, pal.h); } }
@@ -84,10 +85,10 @@
     if (R.ears === 'long') LONG_EARS.forEach(([a, b], i) => { px(a, b, i > 1 ? R.skinTip : pal.s); px(13 - a, b, i > 1 ? R.skinTip : pal.s); });
     if (R.style === 'cat') { [[3, -2, 'H'], [3, -1, 'H'], [4, -1, 'p'], [3, 0, 'H'], [4, 0, 'h'], [10, -2, 'H'], [10, -1, 'H'], [9, -1, 'p'], [10, 0, 'H'], [9, 0, 'h']].forEach(([x, y, c]) => px(x, y, pal[c])); }
     const sl = pal[J.main], sk = pal.s;
-    px(1, 9, sl); px(1, 10, sl); px(1, 11, sk);
-    if (thumb) { px(12, 9, sl); px(13, 8, sl); px(14, 7, sk); px(15, 7, sk); px(14, 6, sk); px(14, 5, sk); }
-    else { px(12, 9, sl); px(12, 10, sl); px(12, 11, sk); }
-    return { px: out, rows: head.length + body.length, legs: J.main === 'a' ? 3 + t : 1, pal };
+    px(1, 10, sl); px(1, 11, sl); px(1, 12, sk);
+    if (thumb) { px(12, 10, sl); px(13, 9, sl); px(14, 8, sk); px(15, 8, sk); px(14, 7, sk); px(14, 6, sk); }
+    else { px(12, 10, sl); px(12, 11, sl); px(12, 12, sk); }
+    return { px: out, rows: head.length + body.length, legs: J.main === 'a' ? 2 + t : 1, pal };
   }
   function cheerSVG(look) {
     const f = frontPx(look, true);
@@ -379,7 +380,7 @@
       if (J.hat) HAT.forEach((r, i) => { for (let c = 0; c < 14; c++) { const ch = r[c]; if (ch !== '.') P(c, i - 5, HAT_PAL[ch]); } });
       if (R.ears === 'long') LONG_EARS.forEach(([a, b], i) => { P(a, b, i > 1 ? R.skinTip : pal.s); P(13 - a, b, i > 1 ? R.skinTip : pal.s); });
       if (R.style === 'cat') [[3, 0], [4, 0], [3, -1], [4, -1], [3, -2], [9, 0], [10, 0], [9, -1], [10, -1], [10, -2]].forEach(([a, b], i) => P(a, b, i === 2 || i === 4 || i === 6 || i === 9 ? pal.H : pal.h));
-      for (let i = 0; i < armL; i++) P(3, 11 + i, i === armL - 1 ? pal.s : sleeve);
+      for (let i = 0; i <= armL; i++) P(1, 10 + i, i === armL ? pal.s : sleeve);
       }
       if (!onFoot) {
         drawMount(M, leg, fi, map, Q);
