@@ -25,7 +25,8 @@
   const PC_FLICK = Object.assign({}, PC, { F: '#ff5d3a', O: '#ffb347' });
   const HEAD = ['.....HHHH.....', '...HHhhHhhHH..', '..HhhhhHhhhH..', '.HhhhhhHhhhhH.', '.HhhhhhHhhhhH.', '.HhhhhhhhhhhH.', '..HhhhhhhhhH..', '...HHHHHHHH...', '......ss......', '....aaaaaa....', '...aAaaaaAa...', '....aaaaaa....', '....bbbbbb....'];
   const LEG = { A: ['...lll..lll...', '...kkk..lll...', '........kkk...'], B: ['...lll..lll...', '...lll..kkk...', '...kkk........'], N: ['...lll..lll...', '...kkk..kkk...', '..............'],
-    Ak: ['...kkk..lll...', '........lll...', '........kkk...'], Bk: ['...lll..kkk...', '...lll........', '...kkk........'] };
+    Ak: ['...kkk..lll...', '........lll...', '........kkk...'], Bk: ['...lll..kkk...', '...lll........', '...kkk........'],
+    S: ['...lll..lll...', '...lll..lll...', '...kkk..kkk...'] };
   const LEGFILL = { Ak: '........lll...', Bk: '...lll........' };
   const HC = { h: '#f4a9c8', H: '#d987ab', r: '#ff5d73', s: '#f2c7a5', a: '#3a3f5c', A: '#7a83a6', b: '#8a5a2b', l: '#2c2f45', k: '#1d1530' };
   // ---- appearance: race (hair, ears, tail, height) and job (outfit, weapon) ----
@@ -207,7 +208,7 @@
       const nw = Math.max(110, Math.min(420, Math.round(r.width / s))), nh = Math.max(90, Math.min(420, Math.round(r.height / s)));
       if (nw === W && nh === CH && canvas.width === nw * GK && canvas.height === nh * GK) return;
       W = nw; CX = W >> 1; CH = nh;
-      H = CH - Math.max(3, Math.round(CH * .15)); HZ = Math.round(CH * .5); if (H - HZ < 44) HZ = H - 44; HZ = Math.max(30, HZ);
+      H = CH - Math.max(3, Math.round(CH * .15)); HZ = Math.round(CH * .5); if (H - HZ < 44) HZ = H - 44; HZ = Math.max(30, HZ); HZ0 = HZ;
       K = HZ / 44; KM = Math.max(1, Math.min(2.2, K * .85));
       canvas.width = W * GK; canvas.height = CH * GK; x.imageSmoothingEnabled = false;
       flakes = Array.from({ length: Math.round(40 * CH / 90) }, () => ({ x: rnd(0, W), y: rnd(0, CH), v: rnd(6, 14) }));
@@ -217,6 +218,8 @@
     const rnd = (a, b) => a + Math.random() * (b - a);
     let resting = false, restCfg = { act: 'auto', spot: 'auto' }, rAct = 'campfire', rSpot = 'meadow', rLastAct = 0, rLastSpot = 0, preRestZone = 'meadow', onRestInfo = null, rParts = [], lastRestDraw = 0;
     let gait = { pace: .4, bounce: .5 };
+    // steering and gestures: drag to steer, swipe up to jump, hold to sprint, swipe down to stop
+    let steer = 0, steerT = 0, held = false, sprint = false, stopped = false, hopT = -9, dist = 0, HZ0 = 44, onFind = null, nextLook = 0;
     let Zn = ZONES[0], mount = MOUNTS[0], minion = '', look = { race: 'lala', job: 'drk' }, embers = [], flying = false, running = true, props = [], dets = [], dust = [], lastLeg = '', last = performance.now(), t0 = last, raf = 0;
     fit();
     try { new ResizeObserver(fit).observe(canvas); } catch (e) { addEventListener('resize', fit); }
@@ -275,7 +278,12 @@
     function draw(now) {
       x.setTransform(GK, 0, 0, GK, 0, 0);
       const dt = Math.max(0, Math.min(.05, (now - last) / 1000)); last = now; dtR = dt;
-      const t = Math.max(0, (now - t0) / 1000), still = reduce(), sp = (still || resting) ? 0 : mount.sp * (flying ? 1.3 : 1) * (mount.id === 'foot' && !flying ? .75 + gait.pace * .7 : 1);
+      const t = Math.max(0, (now - t0) / 1000), still = reduce(), pace = Math.min(1.4, gait.pace + (sprint ? .6 : 0));
+      // rolling road: the horizon rises as you climb and drops as you go downhill; a little slower uphill
+      const elev = (still || resting) ? 0 : .7 * Math.sin(dist * .14) + .3 * Math.sin(dist * .37 + 1);
+      const sp = (still || resting || stopped) ? 0 : mount.sp * (flying ? 1.3 : 1) * (mount.id === 'foot' && !flying ? .75 + pace * .7 : 1) * (sprint ? 1.5 : 1) * (1 - .15 * elev);
+      dist += sp * dt; HZ = HZ0 - q(elev * Math.max(2, (H - HZ0) * .14));
+      steer += (steerT - steer) * Math.min(1, dt * (held ? 7 : 1.6)); if (resting) { steer = 0; steerT = 0; }
       drawSky(t, still);
       const seed = ZONES.indexOf(Zn) * 1.7;
       for (let xp = 0; xp < W; xp++) {
@@ -312,12 +320,13 @@
       if (!minion) minBox = null;
       if (resting) { drawRest(t, dt, still, now); drawFx(t, dt); return; }
       // hero (on foot or mounted, grounded or flying), built from race + job
-      const M = mount, ps = 2, fly = flying, fi = still ? 1 : Math.abs(Math.floor(t * M.fps)) % 4;
+      const M = mount, ps = 2, fly = flying, fi = (still || stopped) ? 1 : Math.abs(Math.floor(t * M.fps)) % 4, ST = q(steer);
       // on foot: a 6-pose jog (contact, push-off with the back foot kicked up, float) at the chosen pace and bounce
-      const jog = M.id === 'foot' && !fly && !still, amp = 1.5 + gait.bounce * 4.5, gfps = 7 + gait.pace * 9;
+      const jog = M.id === 'foot' && !fly && !still && !stopped, amp = 1.5 + gait.bounce * 4.5, gfps = 7 + pace * 9;
       const ph = jog ? (t * gfps / 6) % 1 : 0, bodyB = p => -Math.abs(Math.sin(p * 2 * Math.PI)) * amp;
-      const leg = jog ? ['B', 'Bk', 'N', 'A', 'Ak', 'N'][Math.floor(ph * 6) % 6] : fly ? 'N' : ['A', 'N', 'B', 'N'][fi];
-      const bob = jog ? q(bodyB(ph)) : (still || fly) ? 0 : M.bob[fi], up = bob < -.5;
+      const leg = jog ? ['B', 'Bk', 'N', 'A', 'Ak', 'N'][Math.floor(ph * 6) % 6] : (M.id === 'foot' && !fly && stopped) ? 'S' : fly ? 'N' : ['A', 'N', 'B', 'N'][fi];
+      const bob = jog ? q(bodyB(ph)) : (still || fly || stopped) ? 0 : M.bob[fi], up = bob < -.5;
+      if (stopped && !react && t > nextLook) { react = { t: nowT(), emo: '', kind: 'none', turn: true }; nextLook = t + 4 + Math.random() * 3; }
       // hair and tails trail the body slightly: where the body was a moment ago, relative to where it is now
       const trailY = jog ? (bodyB(ph - .1) - bodyB(ph)) * .9 : 0, trailX = jog ? Math.sin((ph - .14) * 2 * Math.PI) * (.6 + gait.bounce * .9) : 0;
       const lift = fly ? q(10 + (still ? 0 : Math.sin(t * 2.2) * 1.5)) : 0;
@@ -325,18 +334,18 @@
       const pal = Object.assign({ h: R.hair[0], H: R.hair[1], s: R.skin || HC.s, r: HC.r }, J.pal);
       const body = backRows(R, J, leg), onFoot = M.id === 'foot';
       if (!fly && leg !== lastLeg && (leg === 'A' || leg === 'B') && !still && M.dust) {
-        const fx = leg === 'A' ? CX + 3 : CX - 5;
+        const fx = (leg === 'A' ? CX + 3 : CX - 5) + ST;
         for (let i = 0; i < 3 * M.dust; i++) dust.push({ x: fx + rnd(-3, 3), y: H - 3, vx: rnd(-8, 8), vy: rnd(-9, -3), life: .5 });
       }
       lastLeg = leg;
       dust = dust.filter(p => (p.life -= dt) > 0);
       for (const p of dust) { p.x += p.vx * dt; p.y += p.vy * dt; x.fillStyle = 'rgba(230,225,240,' + (p.life * 1.6).toFixed(2) + ')'; x.fillRect(q(p.x), q(p.y), 2, 2); }
-      const mw = M.w || 14, mh = M.h || 0, mx = CX - mw, my = H - 3 - mh * ps - lift;
+      const mw = M.w || 14, mh = M.h || 0, mx = CX + ST - mw, my = H - 3 - mh * ps - lift;
       const shw = fly ? Math.round((mw * 2 - 8) * .6) : mw * 2 - 8;
-      x.fillStyle = fly ? 'rgba(20,10,40,.16)' : 'rgba(20,10,40,.25)'; x.fillRect(CX - (shw >> 1), H - 3, shw, 2); x.fillRect(CX - (shw >> 1) + 2, H - 4, Math.max(2, shw - 4), 1);
-      if (M.trail && !fly) { x.fillStyle = 'rgba(255,255,255,.35)'; x.fillRect(CX - 6, H - 3, 12, 3); }
+      x.fillStyle = fly ? 'rgba(20,10,40,.16)' : 'rgba(20,10,40,.25)'; x.fillRect(CX + ST - (shw >> 1), H - 3, shw, 2); x.fillRect(CX + ST - (shw >> 1) + 2, H - 4, Math.max(2, shw - 4), 1);
+      if (M.trail && !fly) { x.fillStyle = 'rgba(255,255,255,.35)'; x.fillRect(CX + ST - 6, H - 3, 12, 3); }
       const wob = onFoot && !fly ? (leg[0] === 'A' ? -1 : leg[0] === 'B' ? 1 : 0) : 0;
-      const hx = CX - 14 + wob, hy = (onFoot ? H - 3 - body.rows.length * ps - lift : my - (body.upper - 2) * ps) + bob + jumpY(t);
+      const hx = CX + ST - 14 + wob, hy = (onFoot ? H - 3 - body.rows.length * ps - lift : my - (body.upper - 2) * ps) + bob + jumpY(t);
       heroBox = [hx - 4, hy - (J.hat ? 12 : 4), hx + 32, H]; heroTop = [hx + 14, hy + (J.hat ? -5 : R.style === 'cat' ? -2 : 0) * ps];
       const P = (a, b, c) => { x.fillStyle = c; x.fillRect(hx + q(a * ps), hy + q(b * ps), ps, ps); };
       // hair that trails sits between pixel rows, so its blocks overlap slightly to stay solid
@@ -436,7 +445,7 @@
         // steady position: ignores the jog bob, the side wobble and the flying float
         const top = J.hat ? -5 : R.style === 'cat' ? -2 : 0, liftB = fly ? 10 : 0;
         const baseY = onFoot ? H - 3 - body.rows.length * ps - liftB : (H - 3 - mh * ps - liftB) - (body.upper - 2) * ps;
-        const ax = (CX - 14 + 7 * ps) / W, ay = (baseY + top * ps - 5) / CH;
+        const ax = (CX + q(steer) - 14 + 7 * ps) / W, ay = (baseY + top * ps - 5) / CH;
         if (Math.abs(ax - lastA[0]) > .001 || Math.abs(ay - lastA[1]) > .001) { lastA = [ax, ay]; onAnchor(ax, ay); } }
       embers = embers.filter(p => (p.life -= dt) > 0);
       for (const p of embers) { p.y += p.vy * dt; x.fillStyle = p.life > .5 ? '#ffd166' : '#ff7a2a'; x.fillRect(Math.round(p.x), Math.round(p.y), 1, 1); }
@@ -612,7 +621,7 @@
       if (react && t - react.t > 1.6) react = null;
       if (react && heroTop) {
         const k = t - react.t, [hcx, hty] = heroTop;
-        if (k < 1.4) bubble(hcx, hty - (k < .5 ? jumpY(t) : 0), react.emo, t);
+        if (k < 1.4 && react.emo) bubble(hcx, hty - (k < .5 ? jumpY(t) : 0), react.emo, t);
       }
       if (shoot) { shoot.life -= dt; shoot.x += shoot.vx * dt; shoot.y += shoot.vy * dt; if (shoot.life <= 0) shoot = null; else { x.fillStyle = '#ffffff'; x.fillRect(q(shoot.x), q(shoot.y), 2, 2); for (let i = 1; i < 8; i++) { x.fillStyle = 'rgba(255,255,255,' + (.6 - i * .07).toFixed(2) + ')'; x.fillRect(q(shoot.x - shoot.vx * i * .012), q(shoot.y - shoot.vy * i * .012), 1, 1); } } }
       fxp = fxp.filter(p => (p.life -= dt) > 0);
@@ -622,11 +631,16 @@
         else { x.fillStyle = p.c; x.fillRect(q(p.x), q(p.y), p.s, p.s); }
       }
     }
-    function jumpY(t) { if (!react || resting) return 0; const k = (t - react.t) / .5; return k >= 0 && k < 1 ? -q(Math.sin(k * Math.PI) * (react.big ? 10 : 7)) : 0; }
+    function jumpY(t) {
+      if (resting) return 0; let y = 0;
+      if (react && react.emo !== '') { const k = (t - react.t) / .5; if (k >= 0 && k < 1) y = -q(Math.sin(k * Math.PI) * (react.big ? 10 : 7)); }
+      const hk = (t - hopT) / .62; if (hk >= 0 && hk < 1) y = Math.min(y, -q(Math.sin(hk * Math.PI) * (10 + gait.bounce * 8)));
+      return y;
+    }
     function drawFinds(t, dt, sp) {
       if (!resting && !reduce() && t > nextFind && !finds.length) { const ks = Object.keys(FINDS); finds.push({ X: (Math.random() < .5 ? -1 : 1) * rnd(20, 34), z: 13, k: ks[Math.floor(Math.random() * ks.length)] }); nextFind = t + rnd(25, 55); }
       for (const f of finds) f.z -= sp * dt;
-      finds = finds.filter(f => f.z > .55);
+      finds = finds.filter(f => f.z > .55 && !f.got);
       for (const f of finds) {
         const d = 1 / f.z, y = HZ + (H - HZ) * d, sx = CX + f.X * d, F = FINDS[f.k], ps = Math.max(1, d * 3.4), w = F.rows[0].length * ps, h = F.rows.length * ps;
         if (y <= HZ + 2) continue;
@@ -635,14 +649,19 @@
         const tw = Math.floor(t * 5) % 4, sp4 = (a, b) => { x.fillStyle = '#ffffff'; x.fillRect(a, b - 1, 1, 3); x.fillRect(a - 1, b, 3, 1); };
         if (tw === 0) sp4(q(sx + w / 2 + 1), q(y - h - 2)); else if (tw === 2) sp4(q(sx - w / 2 - 2), q(y - h / 2));
         f.box = [sx - w / 2 - 6, y - h - 6, sx + w / 2 + 6, y + 4];
+        if (!resting && heroBox && f.z < 1.3 && f.z > .6 && Math.abs(sx - (heroBox[0] + heroBox[2]) / 2) < 13) {
+          f.got = 1; burst(sx, y - h / 2, ['#ffd166', '#ffffff', '#fff3b0'], 18, 30);
+          if (onFind) try { onFind({ what: FINDS[f.k].name, fx: sx / W, fy: (y - h) / CH }); } catch (e) { }
+        }
       }
     }
     // fx, fy: where the tap landed across the canvas (0..1). Returns what was tapped.
     function tap(fx, fy) {
       const px = fx * W, py = fy * CH, t = nowT(), inBox = b => b && px >= b[0] && px <= b[2] && py >= b[1] && py <= b[3];
-      for (const f of finds) if (inBox(f.box)) { finds = finds.filter(v => v !== f); burst(px, py, ['#ffd166', '#ffffff', '#fff3b0'], 18, 30); return { kind: 'find', what: FINDS[f.k].name }; }
+      for (const f of finds) if (!f.got && inBox(f.box)) { finds = finds.filter(v => v !== f); burst(px, py, ['#ffd166', '#ffffff', '#fff3b0'], 18, 30); return { kind: 'find', what: FINDS[f.k].name }; }
       if (inBox(minBox)) { pet = { t }; hearts((minBox[0] + minBox[2]) / 2, minBox[1]); return { kind: 'pet' }; }
       if (inBox(heroBox)) { heroReact(false); return { kind: 'hero' }; }
+      if (stopped) { stopped = false; return { kind: 'go' }; }
       if (py < HZ) {
         if (Zn.stars) { shoot = { x: px, y: py, vx: -70, vy: 30, life: .9 }; return { kind: 'star' }; }
         burst(px, py, ['#ffffff', 'rgba(255,255,255,.7)'], 12, 14); return { kind: 'sky' };
@@ -650,6 +669,34 @@
       return { kind: '' };
     }
     const celebrate = () => heroReact(true);
+    let pd = null, holdTimer = 0, suppress = false;
+    canvas.addEventListener('pointerdown', e => {
+      if (resting) return; pd = { x: e.clientX, y: e.clientY, t: performance.now(), mode: '' };
+      try { canvas.setPointerCapture(e.pointerId); } catch (_) { }
+      clearTimeout(holdTimer); holdTimer = setTimeout(() => { if (pd && !pd.mode) { pd.mode = 'hold'; sprint = true; stopped = false; } }, 320);
+    });
+    canvas.addEventListener('pointermove', e => {
+      if (!pd) return; const dx = e.clientX - pd.x, dy = e.clientY - pd.y, r = canvas.getBoundingClientRect();
+      if (!pd.mode && Math.abs(dy) > 26 && Math.abs(dy) > Math.abs(dx) * 1.3 && performance.now() - pd.t < 450) {
+        clearTimeout(holdTimer); pd.mode = dy < 0 ? 'up' : 'down';
+        if (dy < 0) { stopped = false; hopT = nowT(); } else { stopped = true; steerT = 0; nextLook = nowT() + 1.5; }
+        return;
+      }
+      if (pd.mode === 'up' || pd.mode === 'down') return;
+      if (pd.mode || Math.abs(dx) > 10) { clearTimeout(holdTimer); if (pd.mode !== 'hold') pd.mode = 'steer'; held = true; steerT = Math.max(-26, Math.min(26, (e.clientX - r.left) / r.width * W - CX)); }
+    });
+    const endPtr = () => { clearTimeout(holdTimer); if (!pd) return; if (pd.mode) suppress = true; sprint = false; held = false; steerT = 0; pd = null; };
+    canvas.addEventListener('pointerup', endPtr); canvas.addEventListener('pointercancel', endPtr);
+    // a drag, swipe or hold is not a tap: swallow the click that follows it
+    canvas.addEventListener('click', e => { if (suppress) { suppress = false; e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+    // keyboard on a PC: arrows steer, up jumps, down stops, shift sprints
+    addEventListener('keydown', e => {
+      if (!running || resting || /INPUT|SELECT|TEXTAREA/.test((document.activeElement || {}).tagName || '')) return;
+      if (e.key === 'ArrowLeft') { held = true; steerT = -26; } else if (e.key === 'ArrowRight') { held = true; steerT = 26; }
+      else if (e.key === 'ArrowUp') { stopped = false; hopT = nowT(); } else if (e.key === 'ArrowDown') { stopped = !stopped; if (stopped) nextLook = nowT() + 1.5; } else if (e.key === 'Shift') sprint = true; else return;
+      e.preventDefault();
+    });
+    addEventListener('keyup', e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { held = false; steerT = 0; } else if (e.key === 'Shift') sprint = false; });
     const setGait = g => { if (g) { if (g.pace != null) gait.pace = Math.max(0, Math.min(1, +g.pace)); if (g.bounce != null) gait.bounce = Math.max(0, Math.min(1, +g.bounce)); } };
     const setMount = id => { mount = MOUNTS.find(m => m.id === id) || MOUNTS[0]; dust = []; };
     const setFly = on => { flying = !!on; dust = []; };
@@ -662,7 +709,7 @@
     const resume = () => { if (running) return; running = true; last = performance.now(); raf = requestAnimationFrame(loop); };
     setZone('meadow');
     raf = requestAnimationFrame(loop);
-    return { tap, celebrate, setGait, setZone, setMount, setFly, setLook, setMinion, setAnchor, setRest, setRestInfo, isResting: () => resting, pause, resume, ZONES, MOUNTS, zoneForLevel };
+    return { tap, celebrate, setGait, setOnFind: fn => { onFind = fn; }, isStopped: () => stopped, setZone, setMount, setFly, setLook, setMinion, setAnchor, setRest, setRestInfo, isResting: () => resting, pause, resume, ZONES, MOUNTS, zoneForLevel };
   };
   window.QuestScene.ZONES = ZONES;
   window.QuestScene.MOUNTS = MOUNTS;

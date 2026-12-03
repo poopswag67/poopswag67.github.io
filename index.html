@@ -1074,7 +1074,7 @@ html:has(body.onadv),html:has(body.onhouse),body.onadv,body.onhouse{overflow:hid
   <div class="row" id="e_delc" hidden><span>Delete this quest?</span><button type="button" id="e_dely" class="danger">Yes, delete</button></div>
 </form></div>
 
-<script src="scene.js?v=18"></script>
+<script src="scene.js?v=19"></script>
 <script src="house.js?v=8"></script>
 <script>
 {
@@ -1936,6 +1936,7 @@ addEventListener('resize',fitStage);
 // floating text over the scene (EXP and Gil numbers, little finds)
 function floatText(lines,fx,fy,cls){const st=$('#stage');if(!st||curPage!=='adventure')return;lines.forEach((t,i)=>{const d=document.createElement('div');d.className='ftext '+(cls||'')+' l'+i;d.textContent=t;d.style.left=(fx*100)+'%';d.style.top=`calc(${fy*100}% - ${(lines.length-1-i)*20}px)`;d.style.animationDelay=(i*.12)+'s';st.appendChild(d);setTimeout(()=>d.remove(),1900+i*120)})}
 let anchorPt=[.5,.6];
+if(scene&&scene.setOnFind)scene.setOnFind(r=>{S.fun.find++;floatText(['You spotted '+r.what+'!'],r.fx,r.fy-.04,'find');save()});
 $('#scene').addEventListener('click',e=>{if(!scene||!scene.tap)return;const r=$('#scene').getBoundingClientRect(),fx=(e.clientX-r.left)/r.width,fy=(e.clientY-r.top)/r.height,res=scene.tap(fx,fy);if(!res||!res.kind)return;
  const F=S.fun;
  if(res.kind==='hero')F.hero++;else if(res.kind==='pet')F.pet++;
