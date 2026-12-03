@@ -189,7 +189,10 @@
       }
       const doing = act && act.at != null ? act.kind : '', k = doing ? t - act.at : 0;
       const jit = doing === 'dummy' ? (Math.floor(t * 8) % 2 ? 1 : -1) : 0;
-      const hy = FLOOR + 20 - f.rows * ps + (moving ? (Math.floor(t * 6) % 2) : 0) + jump;
+      // stepping walk: 4 poses (left foot up, pass, right foot up, pass) at the chosen pace, with a gentle bob
+      const G = M.gait || { pace: .4, bounce: .5 }, wph = moving ? (t * (5 + G.pace * 5) / 4) % 1 : 0, wpose = moving ? Math.floor(wph * 4) % 4 : -1;
+      const wbob = moving ? -q(Math.abs(Math.sin(wph * 2 * Math.PI)) * (.5 + G.bounce * 1.5)) : 0;
+      const hy = FLOOR + 20 - f.rows * ps + wbob + jump, legTop = f.rows - f.legs;
       heroBox = [heroX - 2, hy - 4, heroX + 30, FLOOR + 22];
       if (doing === 'bed') {
         // tucked in: just the head on the pillow, with the quilt pulled up
@@ -200,7 +203,11 @@
         return;
       }
       R(heroX - 2, FLOOR + 19, 30, 3, 'rgba(0,0,0,.18)');
-      for (const [a, b, c] of f.px) R(heroX + a * ps + jit, hy + b * ps, ps, ps, c);
+      for (const [a, b, c] of f.px) {
+        let dy = 0;
+        if (b >= legTop && wpose >= 0) { const left = a <= 6; if ((wpose === 0 && left) || (wpose === 2 && !left)) dy = -1; }
+        R(heroX + a * ps + jit, hy + (b + dy) * ps, ps, ps, c);
+      }
       if (doing === 'read') { R(heroX + 8, hy + 20, 12, 7, '#8e2a2a'); R(heroX + 9, hy + 21, 5, 5, '#f3ede2'); R(heroX + 14, hy + 21, 5, 5, '#f3ede2'); }
       if (doing === 'cuppa') { R(heroX + 18, hy + 22, 5, 5, '#f3ede2'); R(heroX + 23, hy + 23, 2, 2, '#f3ede2'); if (Math.random() < .3 * dt * 14) fxp.push({ x: heroX + 20 + rnd(-1, 2), y: hy + 20, vx: rnd(-2, 2), vy: rnd(-10, -6), life: .8, c: 'rgba(255,255,255,.6)' }); }
       if (doing === 'desk' && Math.random() < .4 * dt * 14) fxp.push({ x: 72 + rnd(0, 8), y: FLOOR - 20, vx: rnd(-6, 6), vy: rnd(-8, -2), life: .5, c: '#2f3f6b' });

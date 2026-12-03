@@ -874,6 +874,12 @@ html:has(body.onadv),html:has(body.onhouse),body.onadv,body.onhouse{overflow:hid
 .cowname input{min-height:26px;font-size:12px!important;padding:2px 6px}
 .cowname button{min-height:26px;font-size:11px;padding:2px 8px}
 .hflip{margin-top:6px}
+
+/* jog pace and bounce sliders */
+.gaitl{display:grid;gap:4px}
+.gaitl input[type=range]{width:100%;accent-color:var(--title);min-height:28px;padding:0;border:0;background:none;box-shadow:none}
+.gaitl small{display:flex;justify-content:space-between;color:var(--mute);font-size:11px}
+.gaitl small i{font-style:normal}
 </style>
 </head>
 <body>
@@ -1068,8 +1074,8 @@ html:has(body.onadv),html:has(body.onhouse),body.onadv,body.onhouse{overflow:hid
   <div class="row" id="e_delc" hidden><span>Delete this quest?</span><button type="button" id="e_dely" class="danger">Yes, delete</button></div>
 </form></div>
 
-<script src="scene.js?v=17"></script>
-<script src="house.js?v=7"></script>
+<script src="scene.js?v=18"></script>
+<script src="house.js?v=8"></script>
 <script>
 {
 const K='questlog2-save';
@@ -1148,7 +1154,7 @@ function norm(d){
  d.stats=(d.stats&&d.stats.length?d.stats:f.stats).map(s=>Object.assign({min:0,xp:0},s,s.short==='GOLD'?{short:'GIL'}:{}));
  d.quests=(d.quests||[]).map(x=>Object.assign({min:PRESET[x.type]?PRESET[x.type][1]:0,link:null,why:'',cx:0,ch:0,lm:0},x));
  if(d.cnt.q==null)d.cnt.q=d.log.length;
- d.fun=Object.assign({hero:0,pet:0,find:0,sky:0,wish:0,home:0,play:0,use:0,visit:0,letter:0,vday:null,lday:null,ln:0,wday:null},d.fun||{});d.home.fx=Object.assign({curtains:false,lightOff:false},d.home.fx||{});d.home.area=d.home.area||'inside';d.home.cow=Object.assign({name:'Daisy',hearts:0,last:null},d.home.cow||{});d.fun.cow=d.fun.cow||0;d.fun.brush=d.fun.brush||0;
+ d.fun=Object.assign({hero:0,pet:0,find:0,sky:0,wish:0,home:0,play:0,use:0,visit:0,letter:0,vday:null,lday:null,ln:0,wday:null},d.fun||{});d.home.fx=Object.assign({curtains:false,lightOff:false},d.home.fx||{});d.home.area=d.home.area||'inside';if(d.scene.pace==null)d.scene.pace=.4;if(d.scene.bounce==null)d.scene.bounce=.5;d.home.cow=Object.assign({name:'Daisy',hearts:0,last:null},d.home.cow||{});d.fun.cow=d.fun.cow||0;d.fun.brush=d.fun.brush||0;
  d.quests.forEach(x=>{if(x.n==null){const L=d.log.filter(e=>e.q===x.id);x.n=L.length;x.tm=L.reduce((a,e)=>a+(e.m|0),0);x.tx=L.reduce((a,e)=>a+(e.xp|0),0);x.f=L.length?Math.min(...L.map(e=>e.at)):null}});
  return d;
 }
@@ -1269,6 +1275,7 @@ function applyScene(){
  if(!scene)return false;const z=sceneZone();
  if(z.id!==shown.z){scene.setZone(z.id);shown.z=z.id}
  if(S.scene.mount!==shown.m){scene.setMount(S.scene.mount);shown.m=S.scene.mount}
+ if(scene.setGait)scene.setGait({pace:S.scene.pace,bounce:S.scene.bounce});
  if(S.scene.fly!==shown.f){scene.setFly(S.scene.fly);shown.f=S.scene.fly}
  const mnn=minionOpen(S.scene.minion)?S.scene.minion:'';if(mnn!==shown.n){scene.setMinion(mnn);shown.n=mnn}
  $('#sminion').innerHTML=`<option value="">${esc(T('noMinion'))}</option>`+Object.keys(QuestScene.MINIONS).filter(minionOpen).map(k=>`<option value="${k}">${esc(QuestScene.MINIONS[k].name)}</option>`).join('');$('#sminion').value=mnn;
@@ -1381,7 +1388,7 @@ function hGrowth(){const g={};Object.values(HGROW).forEach(([k,,max,st,per])=>g[
 function renderHousing(){
  if(!house){$('#housing').hidden=true;return}
  const slots=Object.assign({},QuestHouse.DEFAULT_SLOTS,S.home.slots),growth=hGrowth();
- house.update({area:S.home.area,cow:S.home.cow,style:S.home.style,slots,growth,trophies:Object.keys(S.ach).length,look:S.look,minion:minionOpen(S.scene.minion)?S.scene.minion:'',minions:Object.keys(MINION_ACH).filter(minionOpen),fx:S.home.fx,letter:S.fun.lday!==today(),visitor:{k:visitorToday(),talked:S.fun.vday===today()}});
+ house.update({gait:{pace:S.scene.pace,bounce:S.scene.bounce},area:S.home.area,cow:S.home.cow,style:S.home.style,slots,growth,trophies:Object.keys(S.ach).length,look:S.look,minion:minionOpen(S.scene.minion)?S.scene.minion:'',minions:Object.keys(MINION_ACH).filter(minionOpen),fx:S.home.fx,letter:S.fun.lday!==today(),visitor:{k:visitorToday(),talked:S.fun.vday===today()}});
  $('#gil').textContent=`${(S.gil|0).toLocaleString()} ${T('money')}`;
  document.querySelectorAll('#harea button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===S.home.area));$('#hdecor').hidden=S.home.area==='back';
  renderHPanel();
@@ -1909,6 +1916,13 @@ const PAGES=[['adventure',()=>'Adventure','sword'],['journal',()=>navT('journal'
  // stats and appearance move from the character card to the Character page
  const box=$('#statsbox');box.appendChild($('#stats'));
  const looks=$('#looks');[['srace','Race'],['sjob','Job'],['smount','Mount'],['sminion','Minion']].forEach(([id,l])=>{const el=document.getElementById(id);if(!el)return;const lab=document.createElement('label');const sp=document.createElement('span');sp.textContent=l;lab.appendChild(sp);lab.appendChild(el);looks.appendChild(lab)});
+ // jog pace and bounce: two sliders under Appearance; they apply live as you drag
+ [['space','pace','Jog pace','Light jog','Brisk run'],['sbounce','bounce','Bounce','Subtle','Chibi']].forEach(([id,key,l,lo,hi])=>{
+  const lab=document.createElement('label');lab.className='gaitl';lab.innerHTML=`<span>${l}</span><input type="range" id="${id}" min="0" max="100" step="1" aria-label="${l}"><small><i>${lo}</i><i>${hi}</i></small>`;looks.appendChild(lab);
+  const inp=lab.querySelector('input');inp.value=Math.round((S.scene[key]??.5)*100);
+  inp.oninput=()=>{S.scene[key]=inp.value/100;if(scene&&scene.setGait)scene.setGait({[key]:S.scene[key]});if(house)house.update({gait:{pace:S.scene.pace,bounce:S.scene.bounce}})};
+  inp.onchange=()=>save();
+ });
 })();
 function renderNav(){
  $('#nav').innerHTML=PAGES.map(([id,lab,ic])=>`<button data-act="page" data-id="${id}" ${curPage===id?'aria-current="page"':''}>${icon(ic)}<span>${esc(lab())}</span></button>`).join('')

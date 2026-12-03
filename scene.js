@@ -24,7 +24,9 @@
   const PC = { g: '#3f8f3a', G: '#62b34f', t: '#6b4a2b', p: '#2c5e3a', w: '#ffffff', c: '#4f8f45', r: '#8b8a94', R: '#a6a5ae', f: '#ff7aa8', y: '#ffe066', s: '#3f8f3a', m: '#e05a4f', W: '#ffffff', F: '#ffb347', O: '#ff5d3a', b: '#c0405a' };
   const PC_FLICK = Object.assign({}, PC, { F: '#ff5d3a', O: '#ffb347' });
   const HEAD = ['.....HHHH.....', '...HHhhHhhHH..', '..HhhhhHhhhH..', '.HhhhhhHhhhhH.', '.HhhhhhHhhhhH.', '.HhhhhhhhhhhH.', '..HhhhhhhhhH..', '...HHHHHHHH...', '......ss......', '....aaaaaa....', '...aAaaaaAa...', '....aaaaaa....', '....bbbbbb....'];
-  const LEG = { A: ['...lll..lll...', '...kkk..lll...', '........kkk...'], B: ['...lll..lll...', '...lll..kkk...', '...kkk........'], N: ['...lll..lll...', '...kkk..kkk...', '..............'] };
+  const LEG = { A: ['...lll..lll...', '...kkk..lll...', '........kkk...'], B: ['...lll..lll...', '...lll..kkk...', '...kkk........'], N: ['...lll..lll...', '...kkk..kkk...', '..............'],
+    Ak: ['...kkk..lll...', '........lll...', '........kkk...'], Bk: ['...lll..kkk...', '...lll........', '...kkk........'] };
+  const LEGFILL = { Ak: '........lll...', Bk: '...lll........' };
   const HC = { h: '#f4a9c8', H: '#d987ab', r: '#ff5d73', s: '#f2c7a5', a: '#3a3f5c', A: '#7a83a6', b: '#8a5a2b', l: '#2c2f45', k: '#1d1530' };
   // ---- appearance: race (hair, ears, tail, height) and job (outfit, weapon) ----
   const RACES = {
@@ -34,19 +36,21 @@
     nelf: { name: 'Night Elf', hair: ['#e2ded8', '#a8a29b'], skin: '#cbbbea', skinTip: '#b3a0de', eye: '#2f5f86', style: 'long', ears: 'long', tall: 3 }
   };
   const ROBE_LEGS = { A: '...kkk........', B: '........kkk...', N: '...kkk..kkk...' };
+  const robeLegs = (leg, tall) => { const s = leg[0], sh = s === 'A' ? -1 : s === 'B' ? 1 : 0, mv = r => sh < 0 ? r.slice(1) + '.' : sh > 0 ? '.' + r.slice(0, -1) : r;
+    return ['...cccccccc...'].concat(Array(tall).fill('...cccccccc...'), [mv('..cccccccccc..'), mv('..tttttttttt..'), ROBE_LEGS[s] || ROBE_LEGS.N]); };
   const JOBS = {
     drk: { name: 'Dark Knight', main: 'a', pal: { a: '#3a3f5c', A: '#7a83a6', b: '#8a5a2b', l: '#2c2f45', k: '#1d1530' },
       torso: ['...aaaaaaaa...', '..aaAaaaaAaa..', '..aaaaaaaaaa..', '...bbbbbbbb...'],
-      legs: (leg, tall) => { const L = LEG[leg]; return [L[0]].concat(Array(tall).fill('...lll..lll...'), L.slice(1)); } },
+      legs: (leg, tall) => { const L = LEG[leg]; return [L[0]].concat(Array(tall).fill(LEGFILL[leg] || '...lll..lll...'), L.slice(1)); } },
     whm: { name: 'White Mage', main: 'c', hood: 1, staff: { wood: '#c9a46a', kind: 'leaf' }, pal: { c: '#f4f1ea', C: '#d6cfbf', t: '#5fae6a', k: '#7a5a3a' },
       torso: ['...cccccccc...', '..ccCccccCcc..', '..cccccccccc..', '...cttttttc...'],
-      legs: (leg, tall) => ['...cccccccc...'].concat(Array(tall).fill('...cccccccc...'), ['..cccccccccc..', '..tttttttttt..', ROBE_LEGS[leg]]) },
+      legs: (leg, tall) => robeLegs(leg, tall) },
     blm: { name: 'Black Mage', main: 'c', hat: 1, staff: { wood: '#3a2a1e', kind: 'fire' }, pal: { c: '#2c2f6b', C: '#474c94', t: '#d9b86a', k: '#1d1530' },
       torso: ['...cccccccc...', '..ccCccccCcc..', '..cccccccccc..', '...cttttttc...'],
-      legs: (leg, tall) => ['...cccccccc...'].concat(Array(tall).fill('...cccccccc...'), ['..cccccccccc..', '..tttttttttt..', ROBE_LEGS[leg]]) },
+      legs: (leg, tall) => robeLegs(leg, tall) },
     war: { name: 'Warrior', main: 'a', tabard: 1, shield: 1, pal: { a: '#8c96a8', A: '#d3d9e4', R: '#8e2a2a', b: '#5a3a20', l: '#4a4f5e', k: '#2c2f3d' },
       torso: ['...aaaaaaaa...', '..aaARRRRAaa..', '..aaaRRRRaaa..', '...bbbbbbbb...'],
-      legs: (leg, tall) => { const L = LEG[leg]; return [L[0]].concat(Array(tall).fill('...lll..lll...'), L.slice(1)); } }
+      legs: (leg, tall) => { const L = LEG[leg]; return [L[0]].concat(Array(tall).fill(LEGFILL[leg] || '...lll..lll...'), L.slice(1)); } }
   };
   const HEAD_PLAIN = ['.....HHHH.....', '...HHhhhhHH...', '..HhhhhhhhhH..', '.HhhhhhhhhhhH.', '.HhhhhhhhhhhH.', '.HhhhhhhhhhhH.', '..HhhhhhhhhH..', '...HHHHHHHH...'];
   const HAT = ['.........zz...', '.......zzz....', '......zZzz....', '.....zZzzz....', '....zZzzzz....', '....zzzzzzz...', '...yyyyyyyy...', '.zzzzzzzzzzzz.', 'zzzzzzzzzzzzzz'];
@@ -212,6 +216,7 @@
     let sky = [], flakes = [];
     const rnd = (a, b) => a + Math.random() * (b - a);
     let resting = false, restCfg = { act: 'auto', spot: 'auto' }, rAct = 'campfire', rSpot = 'meadow', rLastAct = 0, rLastSpot = 0, preRestZone = 'meadow', onRestInfo = null, rParts = [], lastRestDraw = 0;
+    let gait = { pace: .4, bounce: .5 };
     let Zn = ZONES[0], mount = MOUNTS[0], minion = '', look = { race: 'lala', job: 'drk' }, embers = [], flying = false, running = true, props = [], dets = [], dust = [], lastLeg = '', last = performance.now(), t0 = last, raf = 0;
     fit();
     try { new ResizeObserver(fit).observe(canvas); } catch (e) { addEventListener('resize', fit); }
@@ -270,7 +275,7 @@
     function draw(now) {
       x.setTransform(GK, 0, 0, GK, 0, 0);
       const dt = Math.max(0, Math.min(.05, (now - last) / 1000)); last = now; dtR = dt;
-      const t = Math.max(0, (now - t0) / 1000), still = reduce(), sp = (still || resting) ? 0 : mount.sp * (flying ? 1.3 : 1);
+      const t = Math.max(0, (now - t0) / 1000), still = reduce(), sp = (still || resting) ? 0 : mount.sp * (flying ? 1.3 : 1) * (mount.id === 'foot' && !flying ? .75 + gait.pace * .7 : 1);
       drawSky(t, still);
       const seed = ZONES.indexOf(Zn) * 1.7;
       for (let xp = 0; xp < W; xp++) {
@@ -308,13 +313,18 @@
       if (resting) { drawRest(t, dt, still, now); drawFx(t, dt); return; }
       // hero (on foot or mounted, grounded or flying), built from race + job
       const M = mount, ps = 2, fly = flying, fi = still ? 1 : Math.abs(Math.floor(t * M.fps)) % 4;
-      const leg = fly ? 'N' : ['A', 'N', 'B', 'N'][fi];
-      const bob = (still || fly) ? 0 : M.bob[fi], up = bob < 0;
+      // on foot: a 6-pose jog (contact, push-off with the back foot kicked up, float) at the chosen pace and bounce
+      const jog = M.id === 'foot' && !fly && !still, amp = 1.5 + gait.bounce * 4.5, gfps = 7 + gait.pace * 9;
+      const ph = jog ? (t * gfps / 6) % 1 : 0, bodyB = p => -Math.abs(Math.sin(p * 2 * Math.PI)) * amp;
+      const leg = jog ? ['B', 'Bk', 'N', 'A', 'Ak', 'N'][Math.floor(ph * 6) % 6] : fly ? 'N' : ['A', 'N', 'B', 'N'][fi];
+      const bob = jog ? q(bodyB(ph)) : (still || fly) ? 0 : M.bob[fi], up = bob < -.5;
+      // hair and tails trail the body slightly: where the body was a moment ago, relative to where it is now
+      const trailY = jog ? (bodyB(ph - .1) - bodyB(ph)) * .9 : 0, trailX = jog ? Math.sin((ph - .14) * 2 * Math.PI) * (.6 + gait.bounce * .9) : 0;
       const lift = fly ? q(10 + (still ? 0 : Math.sin(t * 2.2) * 1.5)) : 0;
       const R = RACES[look.race] || RACES.lala, J = JOBS[look.job] || JOBS.drk;
       const pal = Object.assign({ h: R.hair[0], H: R.hair[1], s: R.skin || HC.s, r: HC.r }, J.pal);
       const body = backRows(R, J, leg), onFoot = M.id === 'foot';
-      if (!fly && leg !== lastLeg && leg !== 'N' && !still && M.dust) {
+      if (!fly && leg !== lastLeg && (leg === 'A' || leg === 'B') && !still && M.dust) {
         const fx = leg === 'A' ? CX + 3 : CX - 5;
         for (let i = 0; i < 3 * M.dust; i++) dust.push({ x: fx + rnd(-3, 3), y: H - 3, vx: rnd(-8, 8), vy: rnd(-9, -3), life: .5 });
       }
@@ -325,10 +335,12 @@
       const shw = fly ? Math.round((mw * 2 - 8) * .6) : mw * 2 - 8;
       x.fillStyle = fly ? 'rgba(20,10,40,.16)' : 'rgba(20,10,40,.25)'; x.fillRect(CX - (shw >> 1), H - 3, shw, 2); x.fillRect(CX - (shw >> 1) + 2, H - 4, Math.max(2, shw - 4), 1);
       if (M.trail && !fly) { x.fillStyle = 'rgba(255,255,255,.35)'; x.fillRect(CX - 6, H - 3, 12, 3); }
-      const wob = onFoot && !fly ? (leg === 'A' ? -1 : leg === 'B' ? 1 : 0) : 0;
+      const wob = onFoot && !fly ? (leg[0] === 'A' ? -1 : leg[0] === 'B' ? 1 : 0) : 0;
       const hx = CX - 14 + wob, hy = (onFoot ? H - 3 - body.rows.length * ps - lift : my - (body.upper - 2) * ps) + bob + jumpY(t);
       heroBox = [hx - 4, hy - (J.hat ? 12 : 4), hx + 32, H]; heroTop = [hx + 14, hy + (J.hat ? -5 : R.style === 'cat' ? -2 : 0) * ps];
-      const P = (a, b, c) => { x.fillStyle = c; x.fillRect(hx + Math.round(a) * ps, hy + Math.round(b) * ps, ps, ps); };
+      const P = (a, b, c) => { x.fillStyle = c; x.fillRect(hx + q(a * ps), hy + q(b * ps), ps, ps); };
+      // hair that trails sits between pixel rows, so its blocks overlap slightly to stay solid
+      const PH = (a, b, c) => { x.fillStyle = c; x.fillRect(hx + q(a * ps), hy + q(b * ps), ps + 1 / 3, ps + 2 / 3); };
       const Q = (a, b, c) => { x.fillStyle = c; x.fillRect(mx + Math.round(a) * ps, my + Math.round(b) * ps + (onFoot ? 0 : Math.round(bob / 2)), ps, ps); };
       const map = (rows, mp, oy) => { for (let r = 0; r < rows.length; r++) for (let c = 0; c < rows[r].length; c++) { const ch = rows[r][c]; if (mp[ch]) Q(c, r + (oy || 0), mp[ch]); } };
       const wings = (D, lc, rc, row) => {
@@ -353,15 +365,16 @@
         if (fly && !MN.float) { x.fillStyle = '#ffffff'; x.fillRect(bx - mp, by + (fl ? 0 : mp), mp, mp); x.fillRect(bx + mrw * mp, by + (fl ? 0 : mp), mp, mp); }
       }
       const turned = !!(react && react.turn && t - react.t < 1.8);
-      const sleeve = pal[J.main], armL = leg === 'A' ? 1 : 2;
+      const sleeve = pal[J.main], armL = leg[0] === 'A' ? 1 : 2;
       if (fly && onFoot) wings(P, -2, 15, 8);
       if (!turned) {
-      const tailY = up ? 1 : 0, sway = fly ? (Math.floor(t * 3) % 2 ? -1 : 0) : (leg === 'A' ? -1 : leg === 'B' ? 1 : 0);
+      const tailY = jog ? 0 : up ? 1 : 0, sway = fly ? (Math.floor(t * 3) % 2 ? -1 : 0) : jog ? 0 : (leg === 'A' ? -1 : leg === 'B' ? 1 : 0);
+      const tr = k => [trailX * k, trailY * k]; // follow-through, stronger towards the tips
       if (R.style === 'twintails') {
         [[-1, -1], [14, 1]].forEach(([col, dir]) => {
           for (let i = 0; i < 7; i++) {
-            const cx = col + (i > 2 ? sway : 0) + (i > 5 ? dir : 0), cy = 3 + i + tailY;
-            P(cx, cy, i > 5 ? pal.H : pal.h); P(cx - dir, cy, i < 6 ? pal.H : pal.h);
+            const [fx2, fy2] = tr(i / 6), cx = col + (i > 2 ? sway : 0) + (i > 5 ? dir : 0) + fx2 * .8, cy = 3 + i + tailY + fy2;
+            PH(cx, cy, i > 5 ? pal.H : pal.h); PH(cx - dir, cy, i < 6 ? pal.H : pal.h);
           }
           if (!J.hat) { P(col === -1 ? 0 : 13, 2, pal.r); P(col === -1 ? 1 : 12, 2, pal.r); P(col === -1 ? 0 : 13, 3, pal.r); }
         });
@@ -370,19 +383,19 @@
       for (let ry = 0; ry < rows.length; ry++) for (let rx = 0; rx < rows[ry].length; rx++) { const ch = rows[ry][rx]; if (pal[ch]) P(rx, ry, pal[ch]); }
       if (R.style === 'ponytail') {
         const n = 6 + R.tall;
-        for (let i = 0; i < n; i++) { const w = i < 3 ? 3 : i < n - 2 ? 2 : 1, x0 = (w === 3 ? 5 : 6) + (i > 2 ? sway : 0), py = 6 + i + tailY; for (let k = 0; k < w; k++) P(x0 + k, py, k === w - 1 && w > 1 ? pal.H : pal.h); }
+        for (let i = 0; i < n; i++) { const [fx2, fy2] = tr(i / (n - 1) * 1.6), w = i < 3 ? 3 : i < n - 2 ? 2 : 1, x0 = (w === 3 ? 5 : 6) + (i > 2 ? sway : 0) + fx2, py = 6 + i + tailY + fy2 * .7; for (let k = 0; k < w; k++) PH(x0 + k, py, k === w - 1 && w > 1 ? pal.H : pal.h); }
         if (!J.hat) { P(6, 5, '#3a2a20'); P(7, 5, '#3a2a20'); }
       }
       if (R.style === 'cat') {
         const base = body.upper;
-        [[8, 0], [9, 1], [10, 1], [11, 0], [12, -1], [12, -2], [11, -3]].forEach(([a, b], i) => P(a + (i > 2 ? sway : 0), base + b + tailY, i === 6 ? pal.H : pal.h));
+        [[8, 0], [9, 1], [10, 1], [11, 0], [12, -1], [12, -2], [11, -3]].forEach(([a, b], i) => { const [fx2, fy2] = tr(i / 6 * 1.4); PH(a + (i > 2 ? sway : 0) + fx2, base + b + tailY + fy2, i === 6 ? pal.H : pal.h); });
       }
       if (R.style === 'long') {
-        for (let i = 0; i < 7; i++) { const w = i < 4 ? 6 : i < 6 ? 4 : 2, x0 = 7 - w / 2 + (i > 3 ? sway : 0); for (let k = 0; k < w; k++) P(x0 + k, 6 + i + tailY, k === 0 || k === w - 1 ? pal.H : pal.h); }
+        for (let i = 0; i < 7; i++) { const [fx2, fy2] = tr(i / 6 * .9), w = i < 4 ? 6 : i < 6 ? 4 : 2, x0 = 7 - w / 2 + (i > 3 ? sway : 0) + fx2 * .7; for (let k = 0; k < w; k++) PH(x0 + k, 6 + i + tailY + fy2 * .6, k === 0 || k === w - 1 ? pal.H : pal.h); }
       }
       if (J.shield) for (const [a, b, c] of SHIELD) P(7 + a, 12 + b + (up ? 1 : 0), c);
       if (J.hat) HAT.forEach((r, i) => { for (let c = 0; c < 14; c++) { const ch = r[c]; if (ch !== '.') P(c, i - 5, HAT_PAL[ch]); } });
-      if (R.ears === 'long') LONG_EARS.forEach(([a, b], i) => { P(a, b, i > 1 ? R.skinTip : pal.s); P(13 - a, b, i > 1 ? R.skinTip : pal.s); });
+      if (R.ears === 'long') LONG_EARS.forEach(([a, b], i) => { const e = trailY * .25 * i; P(a, b + e, i > 1 ? R.skinTip : pal.s); P(13 - a, b + e, i > 1 ? R.skinTip : pal.s); });
       if (R.style === 'cat') [[3, 0], [4, 0], [3, -1], [4, -1], [3, -2], [9, 0], [10, 0], [9, -1], [10, -1], [10, -2]].forEach(([a, b], i) => P(a, b, i === 2 || i === 4 || i === 6 || i === 9 ? pal.H : pal.h));
       for (let i = 0; i <= armL; i++) P(1, 10 + i, i === armL ? pal.s : sleeve);
       }
@@ -637,6 +650,7 @@
       return { kind: '' };
     }
     const celebrate = () => heroReact(true);
+    const setGait = g => { if (g) { if (g.pace != null) gait.pace = Math.max(0, Math.min(1, +g.pace)); if (g.bounce != null) gait.bounce = Math.max(0, Math.min(1, +g.bounce)); } };
     const setMount = id => { mount = MOUNTS.find(m => m.id === id) || MOUNTS[0]; dust = []; };
     const setFly = on => { flying = !!on; dust = []; };
     let onAnchor = null, lastA = [-1, -1];
@@ -648,7 +662,7 @@
     const resume = () => { if (running) return; running = true; last = performance.now(); raf = requestAnimationFrame(loop); };
     setZone('meadow');
     raf = requestAnimationFrame(loop);
-    return { tap, celebrate, setZone, setMount, setFly, setLook, setMinion, setAnchor, setRest, setRestInfo, isResting: () => resting, pause, resume, ZONES, MOUNTS, zoneForLevel };
+    return { tap, celebrate, setGait, setZone, setMount, setFly, setLook, setMinion, setAnchor, setRest, setRestInfo, isResting: () => resting, pause, resume, ZONES, MOUNTS, zoneForLevel };
   };
   window.QuestScene.ZONES = ZONES;
   window.QuestScene.MOUNTS = MOUNTS;
