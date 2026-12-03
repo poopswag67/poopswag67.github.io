@@ -849,6 +849,31 @@ html:has(body.onadv),html:has(body.onhouse),body.onadv,body.onhouse{overflow:hid
 [data-skin=ashen] .ptag .pname{letter-spacing:.1em;text-transform:uppercase;font-size:clamp(20px,4.6vw,26px)}
 @media(max-width:520px){.portrait{grid-template-columns:none}}
 #pimg{left:8%;width:84%;height:80%;transform:none}
+
+/* live portrait */
+#pcan{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;cursor:pointer}
+#pmin{animation:pbob 1.6s ease-in-out infinite;z-index:1}
+@keyframes pbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6%)}}
+@media(prefers-reduced-motion:reduce){#pmin{animation:none}}
+.pframe{aspect-ratio:3/4}
+/* housing pop-ups: a compact card in the corner instead of a tall side panel */
+.hpanel{top:auto;bottom:10px;right:10px;width:min(232px,36%);max-height:62%;padding:6px 9px 8px;font-size:12px}
+.hph{margin-bottom:3px}
+.hph h3{font-size:14px}
+.hpx{width:24px;height:24px;font-size:15px}
+.hlist li{padding:4px 0;gap:6px}
+.hlist b{font-size:12px}
+.hlist b small,.hlist small{font-size:10.5px}
+.hlist button{min-height:24px;padding:2px 8px;font-size:11px}
+.huse{min-height:28px;font-size:12px;margin:0 0 6px}
+.hnote{font-size:11px;margin:3px 0 6px}
+.hsay{font-size:13px;margin:3px 0 6px}
+.hstyles{gap:4px;margin-bottom:4px}
+.hstyles button{min-height:24px;font-size:11px;padding:2px 4px}
+.hearts{gap:2px;margin:0 0 6px}.hearts i{width:11px;height:10px}
+.cowname input{min-height:26px;font-size:12px!important;padding:2px 6px}
+.cowname button{min-height:26px;font-size:11px;padding:2px 8px}
+.hflip{margin-top:6px}
 </style>
 </head>
 <body>
@@ -856,7 +881,7 @@ html:has(body.onadv),html:has(body.onhouse),body.onadv,body.onhouse{overflow:hid
 <nav class="nav" id="nav" aria-label="Pages"></nav>
 
 <section class="panel portrait" id="portrait" aria-label="Character portrait">
-  <div class="pframe" id="pframe"><svg id="pimg" shape-rendering="crispEdges" preserveAspectRatio="xMidYMax meet" aria-hidden="true"></svg><svg id="pmin" shape-rendering="crispEdges" aria-hidden="true"></svg></div>
+  <div class="pframe" id="pframe"><canvas id="pcan" width="60" height="80" role="img" aria-label="Your hero, live. Tap to say hello."></canvas><svg id="pmin" shape-rendering="crispEdges" aria-hidden="true"></svg></div>
   <div class="pinfo">
     <small class="ptitle" id="ptitle"></small>
     <div class="ptag"><span class="plv"><small>LV</small><b id="plv">1</b></span><b class="pname" id="pname"></b></div>
@@ -1042,8 +1067,8 @@ html:has(body.onadv),html:has(body.onhouse),body.onadv,body.onhouse{overflow:hid
   <div class="row" id="e_delc" hidden><span>Delete this quest?</span><button type="button" id="e_dely" class="danger">Yes, delete</button></div>
 </form></div>
 
-<script src="scene.js?v=14"></script>
-<script src="house.js?v=5"></script>
+<script src="scene.js?v=15"></script>
+<script src="house.js?v=6"></script>
 <script>
 {
 const K='questlog2-save';
@@ -1285,14 +1310,47 @@ if(scene){
 // cheer: a front-facing chibi of your hero (race + job) pops up with a thumbs up
 // character portrait: a big front-facing hero on a backdrop of the current zone, with name, title, race, job and level
 function renderPortrait(){if(!window.QuestScene||!QuestScene.frontPx)return;
- const f=QuestScene.frontPx(S.look,false);let x0=99,x1=-99,y0=99,y1=-99;f.px.forEach(([a,b])=>{x0=Math.min(x0,a);x1=Math.max(x1,a);y0=Math.min(y0,b);y1=Math.max(y1,b)});
- const pad=2,sv=$('#pimg');sv.setAttribute('viewBox',`${x0-pad} ${y0-pad} ${x1-x0+1+pad*2} ${y1-y0+1+pad}`);
- sv.innerHTML=f.px.map(([a,b,c])=>`<rect x="${a}" y="${b}" width="1.02" height="1.02" fill="${c}"/>`).join('');
+ portraitLook=QuestScene.frontPx(S.look,false);
  const mn=minionOpen(S.scene.minion)?S.scene.minion:'',ms=$('#pmin');if(mn&&QuestScene.minionSVG){const c=QuestScene.minionSVG(mn,false);ms.setAttribute('viewBox',c.viewBox);ms.innerHTML=c.svg;ms.style.display=''}else ms.style.display='none';
- const z=scene?sceneZone():null;if(z)$('#pframe').style.background=`linear-gradient(${z.sky[0]} 0%,${z.sky[2]} 58%,${z.hill} 58%,${z.g} 66%,${z.gd} 100%)`;
+ portraitZone=scene?sceneZone():null;portraitDraw();portraitLoop();
  const ta=ACH.find(a=>a.id===S.title&&S.ach[a.id]),L=lvl(S.xp).l,R=QuestScene.RACES[S.look.race]||{},J=QuestScene.JOBS[S.look.job]||{};
  $('#ptitle').textContent=ta?'«'+ta.title+'»':'';$('#pname').textContent=S.name;$('#plook').textContent=(R.name||'')+' · '+(J.name||'');$('#plv').textContent=L;$('#prank').textContent=ta?ta.title:rank(L);
 }
+// ---- live portrait: the hero breathes, blinks and sways in front of the current zone; tap to say hello ----
+let portraitLook=null,portraitZone=null,pRaf=0,pLast=0,pHop=-9;const pT0=performance.now();
+const pReduce=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+function portraitDraw(){
+ const c=$('#pcan'),f=portraitLook,z=portraitZone;if(!c||!f)return;const x=c.getContext('2d'),W=60,H=80,t=(performance.now()-pT0)/1000,still=pReduce();
+ x.imageSmoothingEnabled=false;const R=(a,b,w,h,col)=>{x.fillStyle=col;x.fillRect(Math.round(a),Math.round(b),w,h)};
+ const sky=z?z.sky:['#6ec0f0','#8fd0f5','#bfe6fa'],g=z?z.g:'#5ea84a',gd=z?z.gd:'#4e9a3e',hill=z?z.hill:'#7ab566',far=z?z.far:'#9bbbd6';
+ R(0,0,W,18,sky[0]);R(0,18,W,14,sky[1]);R(0,32,W,16,sky[2]);
+ if(z&&z.stars){for(let i=0;i<16;i++)if((i+Math.floor(t*2))%6)R((i*23)%W,(i*13)%34,1,1,'#ffffff')}
+ if(z&&z.moon){R(44,6,5,5,z.moon);R(46,5,4,4,sky[0])}
+ if(z&&z.sun){R(45,7,5,5,z.sun);R(44,8,7,3,z.sun);R(46,6,3,7,z.sun)}
+ if(z&&z.clouds)for(let i=0;i<2;i++){const cx=((i*37+(still?0:t*2.2))%(W+24))-12;R(cx,8+i*9,11,2,'rgba(255,255,255,.85)');R(cx+3,7+i*9,5,1,'rgba(255,255,255,.85)')}
+ for(let xp=0;xp<W;xp++){const fy=Math.round(5+3*Math.sin(xp*.17+1)+2*Math.sin(xp*.07));R(xp,48-fy,1,fy,far)}
+ for(let xp=0;xp<W;xp++){const hy=Math.round(2+1.5*Math.sin(xp*.21));R(xp,50-hy,1,hy,hill)}
+ R(0,50,W,H-50,g);for(let r=56;r<H;r+=6)R(0,r,W,1,gd);
+ if(z&&z.flakes&&!still)for(let i=0;i<14;i++)R((i*17+Math.sin(t+i)*3)%W,((i*29)+t*10)%H,1,1,'#ffffff');
+ // the hero: 3 canvas pixels per sprite pixel, feet on the ground
+ const ps=f.rows*3>64?2.6:3,w=14*ps,ox=Math.round((W-w)/2),base=74;
+ const hk=t-pHop,hop=hk>=0&&hk<.5?-Math.round(Math.sin(hk/.5*Math.PI)*8):0;
+ const breathe=still?0:(Math.sin(t*2.4)>0?1:0),sway=still?0:Math.round(Math.sin(t*1.6)*.8);
+ const blink=(t%4.2)<.14,top=base-f.rows*ps+hop;
+ x.fillStyle='rgba(0,0,0,.18)';x.fillRect(ox+4,base-1,w-8,3);
+ for(const [a,b,col] of f.px){
+  let c2=col,dx=0,dy=0;
+  if(b<8)dy=breathe;
+  if(b>=4&&b<=10&&(a<=1||a>=12))dx=sway;
+  if(blink&&col===f.pal.e&&b<8){const below=f.px.some(([a2,b2,c3])=>a2===a&&b2===b+1&&c3===f.pal.e);if(below)c2=f.pal.s}
+  x.fillStyle=c2;x.fillRect(Math.round(ox+a*ps+dx),Math.round(top+b*ps+dy),Math.ceil(ps),Math.ceil(ps));
+ }
+ if(hk>=0&&hk<1.6){const bx=W/2-5,by=top-13;R(bx-1,by-1,11,11,'#1d1530');R(bx,by,9,9,'#ffffff');R(bx+3,by+9,2,2,'#ffffff');
+  const hm=['.x.x.','xxxxx','xxxxx','.xxx.','..x..'];x.fillStyle='#e0456a';for(let r=0;r<5;r++)for(let q=0;q<5;q++)if(hm[r][q]==='x')x.fillRect(bx+2+q,by+2+r,1,1)}
+}
+function portraitLoop(){if(pRaf)return;const step=now=>{pRaf=0;if(curPage!=='character'||document.hidden)return;if(now-pLast>=66){pLast=now;portraitDraw()}pRaf=requestAnimationFrame(step)};pRaf=requestAnimationFrame(step)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&curPage==='character')portraitLoop()});
+$('#pcan').addEventListener('click',()=>{pHop=(performance.now()-pT0)/1000;S.fun.hero++;save()});
 function setCheerSprite(){if(!window.QuestScene||!QuestScene.cheerSVG)return;const c=QuestScene.cheerSVG(S.look),sv=$('#cheersp');sv.setAttribute('viewBox',c.viewBox);sv.innerHTML=c.svg}
 setCheerSprite();
 const CHEERS=['Nice!','Well done!','Onwards!','Too easy!','Another one down!','Look at you go!','Keep it up!','Splendid!'];
@@ -1886,7 +1944,7 @@ function go(p,push){
  document.querySelectorAll('.page').forEach(el=>el.classList.toggle('on',el.dataset.page===p));
  document.body.classList.toggle('onadv',p==='adventure');document.body.classList.toggle('onhouse',p==='housing');
  if(p==='config'){const c=document.querySelector('[data-fold=config]');if(c&&c.classList.contains('folded'))c.querySelector('.fold').click()}
- renderNav();syncScenePlay();fitStage();fitHouse();if(p==='records')renderSummary();
+ renderNav();syncScenePlay();fitStage();fitHouse();if(p==='character')portraitLoop();if(p==='records')renderSummary();
  if(p!=='config')try{localStorage.setItem(K+'-page',p)}catch(e){}
  if(push!==false&&location.hash!=='#'+p){try{history.pushState(null,'','#'+p)}catch(e){location.hash=p}}
  window.scrollTo(0,0);
