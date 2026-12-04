@@ -880,6 +880,10 @@ html:has(body.onadv),html:has(body.onhouse),body.onadv,body.onhouse{overflow:hid
 .gaitl input[type=range]{width:100%;accent-color:var(--title);min-height:28px;padding:0;border:0;background:none;box-shadow:none}
 .gaitl small{display:flex;justify-content:space-between;color:var(--mute);font-size:11px}
 .gaitl small i{font-style:normal}
+
+/* no text selection, callout menu or grey tap flash when pressing and holding on the scenes */
+.adv .stage,.adv .stage *,.hbox,.hbox *,#pcan,.pframe{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.adv .stage canvas,.hbox canvas,#pcan{outline:none}
 </style>
 </head>
 <body>
@@ -1936,6 +1940,8 @@ addEventListener('resize',fitStage);
 // floating text over the scene (EXP and Gil numbers, little finds)
 function floatText(lines,fx,fy,cls){const st=$('#stage');if(!st||curPage!=='adventure')return;lines.forEach((t,i)=>{const d=document.createElement('div');d.className='ftext '+(cls||'')+' l'+i;d.textContent=t;d.style.left=(fx*100)+'%';d.style.top=`calc(${fy*100}% - ${(lines.length-1-i)*20}px)`;d.style.animationDelay=(i*.12)+'s';st.appendChild(d);setTimeout(()=>d.remove(),1900+i*120)})}
 let anchorPt=[.5,.6];
+// long-press on a scene should never open the browser's own menu
+['#scene','#room','#pcan'].forEach(sel=>{const el=$(sel);if(el)el.addEventListener('contextmenu',e=>e.preventDefault())});
 if(scene&&scene.setOnFind)scene.setOnFind(r=>{S.fun.find++;floatText(['You spotted '+r.what+'!'],r.fx,r.fy-.04,'find');save()});
 $('#scene').addEventListener('click',e=>{if(!scene||!scene.tap)return;const r=$('#scene').getBoundingClientRect(),fx=(e.clientX-r.left)/r.width,fy=(e.clientY-r.top)/r.height,res=scene.tap(fx,fy);if(!res||!res.kind)return;
  const F=S.fun;
